@@ -81,7 +81,7 @@
   <script>document.documentElement.classList.toggle('has-overlay-header', /^\/(?:tarifs\/?|upgrade\/?)?$/.test(location.pathname.toLowerCase()));</script>
   
   <link rel="stylesheet" href="/assets/conversion-flow.css?v=9" />
-  <link rel="stylesheet" href="/assets/site-ui.css?v=6" />
+  <link rel="stylesheet" href="/assets/site-ui.css?v=7" />
   <link rel="stylesheet" href="/assets/account.css?v=10" />
   <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=15" />
   <script src="/assets/audio-source.js?v=7" defer></script>
@@ -2730,9 +2730,12 @@
   function showLockedTrack(job,id){
     const tab=job.format==='tablature',kind=tab?'tablature':'partition',kindEn=tab?'tab':'sheet music';
     const notation=window.SongToSheetFlow?.placeholderNotation(job.instrument,tab)||'';
+    const google=state.oauth?.google?`<a class="oauth-btn oauth-google guest-teaser-google" href="/api/auth/oauth/google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continuer avec Google</span></a>`:'';
+    // Psychology of this screen: the work is already done (endowed progress), the first line is
+    // the proof, the blurred rest is the curiosity gap, and a single action finishes it.
     $('result-content').innerHTML=`<div class="result-hero guest-ready-hero">
       <span class="guest-ready-badge"><span aria-hidden="true">✓</span> ${L(`Ta ${kind} est prête`,`Your ${kindEn} is ready`)}</span>
-      <h1>${safe(job.title)}</h1>
+      <h1 class="guest-ready-title" title="${safe(job.title)}">${safe(job.title)}</h1>
       <p class="result-meta">${instrumentIcon[job.instrument]||'♫'} ${safe(job.instrument)} · ${tab?'Tablature':'Partition'} · Aperçu de 30&nbsp;s</p>
     </div>
     <section class="guest-teaser" aria-label="${L(`Début de ta ${kind}`,`Start of your ${kindEn}`)}">
@@ -2741,16 +2744,39 @@
       </div>
       <div class="guest-teaser-veil">
         <div class="guest-teaser-card">
-          <span class="guest-teaser-lock" aria-hidden="true">🔒</span>
+          <ol class="guest-teaser-steps" aria-label="${L('Progression','Progress')}">
+            <li class="is-done"><span aria-hidden="true">✓</span>${L('Morceau analysé','Song analysed')}</li>
+            <li class="is-done"><span aria-hidden="true">✓</span>${L(tab?'Tablature générée':'Partition générée',tab?'Tab generated':'Sheet music generated')}</li>
+            <li class="is-current"><span aria-hidden="true">3</span>${L('Accès gratuit','Free access')}</li>
+          </ol>
           <h2>${L(`Plus qu’une étape pour jouer ta ${kind}`,`One more step to play your ${kindEn}`)}</h2>
           <p>Crée ton compte gratuit : tes 30&nbsp;s s’ouvrent aussitôt, avec la lecture audio synchronisée.</p>
           <a class="btn btn-primary guest-teaser-cta" data-nav="signup" href="/inscription">${L(`Voir ma ${kind} gratuitement`,`See my ${kindEn} for free`)} <span aria-hidden="true">→</span></a>
-          <a class="guest-teaser-login" href="/connexion" data-nav="login">J’ai déjà un compte</a>
+          ${google}
           <ul class="guest-teaser-trust"><li>Gratuit</li><li>Sans carte bancaire</li><li>Gardée dans ton compte</li></ul>
+          <a class="guest-teaser-login" href="/connexion" data-nav="login">J’ai déjà un compte</a>
         </div>
       </div>
-    </section>`;
+    </section>
+    <div class="guest-sticky-cta" id="guest-sticky-cta" aria-hidden="true">
+      <span class="guest-sticky-text"><b>${L(`Ta ${kind} est prête`,`Your ${kindEn} is ready`)}</b><small>${L('Gratuit · sans carte bancaire','Free · no credit card')}</small></span>
+      <a class="btn btn-primary" data-nav="signup" href="/inscription" tabindex="-1">${L('Voir gratuitement','See it free')} <span aria-hidden="true">→</span></a>
+    </div>`;
+    watchGuestCta();
     if(job.teaser)renderTeaser(id);
+  }
+  // Keeps the sign-up action in reach: a bar slides up whenever the card's button is off screen.
+  function watchGuestCta(){
+    const cta=document.querySelector('.guest-teaser-cta'),bar=$('guest-sticky-cta');
+    if(!cta||!bar||!('IntersectionObserver' in window))return;
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!bar.isConnected){observer.disconnect();return;}
+      const show=!entry.isIntersecting;
+      bar.classList.toggle('is-visible',show);
+      bar.setAttribute('aria-hidden',String(!show));
+      bar.querySelector('a').tabIndex=show?0:-1;
+    });
+    observer.observe(cta);
   }
   // The real opening bars of the visitor's preview, engraved like in the studio.
   let osmdLoading=null;
@@ -2781,9 +2807,10 @@
         backend:'svg',autoResize:false,drawTitle:false,drawSubtitle:false,drawComposer:false,drawCredits:false,drawPartNames:false});
       await display.load(xml);
       if(!box.isConnected)return;
-      display.Zoom=window.innerWidth<640?.6:.85;
-      // Two lines of four bars: the first one sharp, the second one blurred under the card.
-      if(display.EngravingRules)display.EngravingRules.RenderXMeasuresPerLineAkaSystem=4;
+      // Phones: two bars per line so the sharp line stays readable; desktop: four.
+      const narrow=window.innerWidth<640;
+      display.Zoom=narrow?.75:.85;
+      if(display.EngravingRules){display.EngravingRules.RenderXMeasuresPerLineAkaSystem=narrow?2:4;display.EngravingRules.PageTopMargin=1;}
       display.render();
       box.classList.add('is-rendered');
       // Keep the first line of music sharp: the blur starts right under it.
@@ -2791,7 +2818,10 @@
       const lines=systems[0]?.StaffLines;
       const section=box.closest('.guest-teaser'),veil=section?.querySelector('.guest-teaser-veil');
       if(lines?.length&&systems.length>1&&veil){
-        const last=lines.at(-1),scale=10*display.Zoom;
+        // The SVG is shrunk by CSS to fit narrow screens: apply that same ratio to the position.
+        const svg=engraving.querySelector('svg'),drawn=parseFloat(svg?.getAttribute('width'));
+        const fit=drawn>0?svg.getBoundingClientRect().width/drawn:1;
+        const last=lines.at(-1),scale=10*display.Zoom*fit;
         const bottom=(last.PositionAndShape.AbsolutePosition.y+last.StaffHeight)*scale;
         const top=engraving.getBoundingClientRect().top-section.getBoundingClientRect().top;
         veil.style.marginTop=Math.round(top+bottom+10)+'px';

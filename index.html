@@ -14,7 +14,7 @@
   <link rel="alternate" hreflang="fr" href="https://tablurio.com/" data-home-alt />
   <link rel="alternate" hreflang="en" href="https://tablurio.com/en" data-home-alt />
   <link rel="alternate" hreflang="x-default" href="https://tablurio.com/" data-home-alt />
-  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=4"><\/script>')})();</script>
+  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=5"><\/script>')})();</script>
   <script src="/assets/i18n.js?v=2"></script>
   <script>(function(){var p=location.pathname.replace(/\/+$/,'')||'/';var pub={'/':1,'/fonctionnalites':1,'/resultats':1,'/tarifs':1,'/faq':1,'/legal':1};var l=document.getElementById('canonical-link');if(l){if(pub[p])l.href='https://tablurio.com'+p;else l.remove();}if(p!=='/')document.querySelectorAll('[data-home-alt]').forEach(function(e){e.remove()});})();</script>
   <meta property="og:type" content="website" />
@@ -690,6 +690,37 @@
 .wait-survey-note,.wait-survey-error{font-size:11px;color:#665777;margin:9px 0 0}
 .wait-survey-error:empty{display:none}
 .lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:100px;border:1px solid #8b7fae55;background:#ffffff10}.lang-switch button{border:0;background:none;color:#a99bd0;font:inherit;font-size:11px;font-weight:800;letter-spacing:.04em;padding:6px 9px;border-radius:100px;cursor:pointer;line-height:1}.lang-switch button:hover{color:#fff}.lang-switch button.active{background:#7549eb;color:#fff}.mobile-menu .lang-switch{justify-self:start;margin:4px 0}
+
+/* Hero CTA labels: desktop keeps "Continuer →"; phones get an explicit verb-object label. */
+.hero-action-panel #hero-generate .hg-label{font-size:inherit}
+.hero-action-panel #hero-generate .hg-label-m{display:none}
+
+/* Phones only (≤650px): compact centred hero, generator higher, always-visible CTA,
+   upload demoted to a secondary text link. Desktop and tablet are untouched. */
+@media (max-width:650px){
+  #landing .split-inner{padding-top:calc(22px + 84px);padding-bottom:30px}
+  #landing .split-copy{text-align:center;margin-inline:auto}
+  #landing .split-copy h1{font-size:clamp(34px,9.6vw,44px);line-height:1.06;letter-spacing:-.055em;margin:0 0 14px}
+  #landing .split-subtitle{font-size:14px;line-height:1.55;max-width:none;margin:0 auto 20px;text-wrap:balance}
+
+  .hero-action-panel{max-width:none;gap:4px}
+  .hero-action-row,.hero-action-row:has(#upload-panel.hidden){grid-template-columns:minmax(0,1fr);gap:6px;padding:6px;border-radius:22px;border-color:#c5acff80;background:#2d2343;box-shadow:0 14px 40px #130b2d80,0 0 0 4px #7848e71a}
+  .hero-action-panel .hero-input,.hero-action-panel .hero-upload{min-height:52px;padding-inline:12px;border-radius:16px;background:#ffffff0d;text-align:left}
+  .hero-action-panel .hero-input>span{font-size:18px}
+  .hero-action-panel .hero-upload b{font-size:13px}.hero-action-panel .hero-upload small{font-size:11px}
+
+  .hero-action-panel #hero-generate.hidden{display:flex!important}
+  .hero-action-panel #hero-generate{width:100%;min-height:52px;padding:0 18px;border-radius:16px;justify-content:center;gap:10px;font-size:15px;font-weight:850;background:linear-gradient(105deg,#7552ec,#2f8afa);box-shadow:0 10px 28px #4021ad66}
+  .hero-action-panel #hero-generate .hg-label{display:none}
+  .hero-action-panel #hero-generate .hg-label-m{display:inline;font-size:inherit}
+
+  .hero-action-panel .rev-mode{order:3;display:flex;justify-content:center;margin:0}
+  .hero-action-panel .rev-mode button.active{display:none}
+  .hero-action-panel .rev-mode button{min-height:44px;padding:10px 12px;background:none!important;color:#cbbfe3;font-size:13px;font-weight:650;text-decoration:underline;text-decoration-color:#cbbfe366;text-underline-offset:4px}
+  .hero-action-panel .rev-mode button::before{content:"ou ";text-decoration:none;display:inline-block;white-space:pre;color:#a99bc4}
+  html:lang(en) .hero-action-panel .rev-mode button::before{content:"or "}
+  #landing .flow-source-error{text-align:left}
+}
 </style>
 
 
@@ -922,7 +953,7 @@
    <div class="hero-action-row">
      <div id="link-panel" class="hero-source-panel"><label class="hero-input" for="hero-link"><span aria-hidden="true">↗</span><input id="hero-link" type="url" inputmode="url" autocomplete="off" aria-label="Lien du morceau" placeholder="Colle un lien (YouTube, Spotify, Deezer)"></label></div>
      <div id="upload-panel" class="hero-source-panel hidden"><label id="hero-drop" class="hero-upload" for="hero-file"><span aria-hidden="true">⇧</span><span><b id="hero-file-label">Déposer ou choisir un audio</b><small>MP3, WAV, M4A, FLAC · 25 Mo</small></span><input id="hero-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac"></label></div>
-     <button id="hero-generate" class="split-submit hidden" type="button">Continuer <span aria-hidden="true">→</span></button>
+     <button id="hero-generate" class="split-submit hidden" type="button"><span class="hg-label">Continuer</span><span class="hg-label-m">Créer ma partition</span> <span aria-hidden="true">→</span></button>
    </div>
    <select id="hero-instrument" aria-label="Instrument" hidden><option value="piano">Piano</option><option value="guitare">Guitare</option><option value="violon">Violon</option><option value="voix">Voix</option><option value="basse">Basse</option></select>
  </div>
@@ -3259,6 +3290,10 @@
     const audioSource=window.SongToSheetAudioSource;
     if(audioSource?.platformLogos)$('hero-link').insertAdjacentHTML('afterend',audioSource.platformLogos);
     audioSource?.advanceOnPaste?.($('hero-link'),heroGenerate);
+    // Phones: a placeholder short enough to be read whole next to the platform logos.
+    {const field=$('hero-link'),full=field.getAttribute('placeholder'),phone=matchMedia('(max-width:650px)');
+     const fit=()=>field.setAttribute('placeholder',phone.matches?'Colle ton lien ici…':full);
+     fit();phone.addEventListener?.('change',fit);}
     $('hero-link').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();heroGenerate();}});
     $('hero-file').onchange=e=>{const file=e.target.files[0];if(file){state.file=file;$('hero-file-label').textContent=file.name;}};
     $('workspace-file').onchange=e=>{const file=e.target.files[0];if(file){state.file=file;$('workspace-file-name').textContent=file.name;}};

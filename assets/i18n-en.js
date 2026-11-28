@@ -349,6 +349,7 @@ window.TABLURIO_EN={
 "Colle le lien direct d’un morceau SoundCloud.": "Paste the direct link to a SoundCloud song.",
 "Colle le lien du morceau ou sélectionne ton propre fichier audio.": "Paste the song link or select your own audio file.",
 "Colle un lien (YouTube, Spotify, Deezer)": "Paste a link (YouTube, Spotify, Deezer)",
+"Colle ton lien ici…": "Paste your link here…",
 "Colle un lien HTTPS public vers un fichier audio.": "Paste a public HTTPS link to an audio file.",
 "Colle un lien HTTPS valide.": "Paste a valid HTTPS link.",
 "Colle un lien HTTPS vers ton morceau.": "Paste an HTTPS link to your song.",

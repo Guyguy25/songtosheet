@@ -504,7 +504,8 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         <section class="panel"><h2>Jour par jour</h2><p>Visiteurs réels, inscriptions, générations et comptes revenus.</p>${chart(data.series)}</section>
       </div></section>
       <section class="section" id="tunnel"><div class="section-head"><h2>Tunnel</h2><p>Combien de personnes arrivent, jusqu’où elles vont, et où elles partent.</p></div>${data.tunnel?tunnelSection():'<div class="state">Pas encore de donnée.</div>'}</section>
-      <section class="section" id="utilisateurs"><div class="section-head"><h2>Utilisateurs</h2><p>Tous les comptes depuis le début, avec leur activité. Recherche, filtres et tri.</p></div>${usersSection()}</section>
+      <section class="section" id="utilisateurs"><div class="section-head"><h2>Utilisateurs</h2><p>Tous les comptes depuis le début, avec leur activité. Recherche, filtres et tri.</p></div>${usersSection()}
+        <div class="panel" style="margin-top:14px"><h2>Comptes supprimés à la main</h2><p>Sons, visites et abonnements restés en base après la suppression d’un compte directement dans <code>users</code>. Le nettoyage arrête d’abord leurs renouvellements Whop, puis efface tout pour que les KPI ne comptent plus ces comptes.</p><div id="orphans"><button type="button" class="btn" id="orphans-scan">Analyser</button></div></div></section>
       <section class="section" id="sons"><div class="section-head"><h2>Sons</h2><p>Ce qui est écouté et généré sur la période.</p></div>${sounds()}</section>
       <section class="section" id="retours"><div class="section-head"><h2>Retours & notes</h2><p>Qui revient un autre jour, et la note donnée via la pop-up de retour. <a href="/app?noter" target="_blank" rel="noopener">Voir la pop-up ↗</a></p></div>
         ${data.returning?returning(data.returning,data.ratings):''}</section>
@@ -541,6 +542,32 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     const tabButton=event.target.closest('[data-tab]');
     if(tabButton&&data){tab=tabButton.dataset.tab;$('breakdown').innerHTML=breakdown();return;}
     if(event.target.closest('#refresh')){load();return;}
+    if(event.target.closest('#orphans-scan')){
+      $('orphans').textContent='Analyse…';
+      try{
+        const response=await fetch('/api/admin/cleanup',{credentials:'same-origin'});
+        if(!response.ok)throw new Error();
+        const {orphans}=await response.json();
+        if(!orphans.length){$('orphans').innerHTML='<p>Rien à nettoyer : chaque donnée appartient à un compte existant.</p>';return;}
+        const renewing=orphans.reduce((n,o)=>n+o.renewing.length,0);
+        $('orphans').innerHTML=`<ul class="facts">${orphans.map(o=>`<li>${esc(o.email||o.id)} : ${num(o.songs)} son(s), ${num(o.visits)} visite(s)${o.renewing.length?' · <b>abonnement encore en renouvellement</b>':''}</li>`).join('')}</ul>
+          <p>${num(orphans.length)} compte(s) supprimé(s)${renewing?`, dont ${num(renewing)} abonnement(s) Whop qui se renouvellerai(en)t`:''}.</p>
+          <button type="button" class="btn" id="orphans-clean">Nettoyer ces données</button>`;
+      }catch{$('orphans').innerHTML='<p>L’analyse n’a pas pu se faire. Réessaie.</p><button type="button" class="btn" id="orphans-scan">Analyser</button>';}
+      return;
+    }
+    if(event.target.closest('#orphans-clean')){
+      if(!confirm('Arrêter les renouvellements Whop de ces comptes et effacer définitivement leurs sons, déblocages et visites ?'))return;
+      $('orphans').textContent='Nettoyage…';
+      try{
+        const response=await fetch('/api/admin/cleanup',{method:'POST',credentials:'same-origin'});
+        if(!response.ok)throw new Error();
+        const r=await response.json();
+        $('orphans').innerHTML=`<p>${num(r.accounts)} compte(s) nettoyé(s) : ${num(r.songs)} son(s) et ${num(r.visits)} visite(s) effacés, ${num(r.renewals_stopped)} renouvellement(s) Whop arrêté(s).${r.renewals_failed.length?` <b>${num(r.renewals_failed.length)} compte(s) gardé(s)</b> : Whop n’a pas pu arrêter leur abonnement, fais-le depuis Whop puis relance.`:''}</p><button type="button" class="btn" id="orphans-scan">Analyser à nouveau</button>`;
+        load();
+      }catch{$('orphans').innerHTML='<p>Le nettoyage n’a pas pu se faire. Réessaie.</p><button type="button" class="btn" id="orphans-scan">Analyser</button>';}
+      return;
+    }
     const copy=event.target.closest('[data-copy]');
     if(copy){try{await navigator.clipboard.writeText(copy.dataset.copy);copy.textContent='Copié ✓';setTimeout(()=>copy.textContent='Copier',1600);}catch{}return;}
     if(event.target.closest('#make-link')){

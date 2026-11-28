@@ -2201,7 +2201,7 @@
         <p class="profile-note">Télécharge tout ce que ton compte contient (compte, partitions, historique), au format JSON.</p>
         <a class="btn btn-outline" href="/api/auth/me?export=1" download>Télécharger mes données</a>
         <h3>Supprimer mon compte</h3>
-        <p class="profile-note">Ton compte, tes partitions et ton historique sont effacés définitivement.${user.plan&&user.plan!=='free'?' <b>Résilie d’abord ton abonnement</b> depuis « Mon abonnement » : la suppression du compte n’arrête pas le paiement chez Whop.':''}</p>
+        <p class="profile-note">Ton compte, tes partitions et ton historique sont effacés définitivement.${user.plan&&user.plan!=='free'?' Ton abonnement est arrêté automatiquement : aucun nouveau paiement ne sera prélevé.':''}</p>
         <form id="profile-delete" class="profile-delete" novalidate>
           ${user.has_password===false?`<label for="profile-delete-password">Confirme en tapant l’adresse email de ton compte</label>
           <input id="profile-delete-password" class="field" type="email" autocomplete="off" placeholder="${safe(user.email)}">`:`<label for="profile-delete-password">Confirme avec ton mot de passe</label>

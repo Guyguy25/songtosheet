@@ -2,6 +2,7 @@
 // Also serves the funnel analytics (the Hobby plan caps the number of functions):
 //   /api/collect      → ?route=collect (browser reports)
 //   /api/admin/stats  → ?route=stats   (admin dashboard)
+//   /api/admin/cleanup → ?route=cleanup (GET: orphaned data of deleted accounts, POST: clean it)
 const {database}=require('../lib/mongodb');
 const {ensureIndexes}=require('../lib/generations');
 const {authenticated,json}=require('../lib/session');
@@ -74,6 +75,17 @@ async function statsRoute(req,res){
   return json(res,200,data);
 }
 
+// Accounts deleted by hand from `users`: what they left behind (GET), then cleaned (POST).
+async function cleanupRoute(req,res){
+  if(!['GET','POST'].includes(req.method)){res.setHeader('Allow','GET, POST');return json(res,405,{detail:'Méthode non autorisée.'});}
+  const user=await authenticated(req);
+  if(user?.role!=='admin')return json(res,403,{detail:'Réservé à l’administrateur.'});
+  const db=await database();
+  if(req.method==='GET')return json(res,200,{orphans:await findOrphans(db)});
+  return json(res,200,await cleanOrphans(db));
+}
+
+const {findOrphans,cleanOrphans}=require('../lib/account-cleanup');
 const {learnStats}=require('../lib/learn');
 const {ratingStats}=require('../lib/ratings');
 const {playStats}=require('../lib/plays');
@@ -87,6 +99,10 @@ module.exports=async(req,res)=>{
   if(route==='nudges'){
     if(!method(req,res,'POST'))return;
     try{return await nudgesRoute(req,res);}catch(error){console.error('relances :',error.message);return json(res,500,{detail:error.message});}
+  }
+  if(route==='cleanup'){
+    try{return await cleanupRoute(req,res);}
+    catch(error){console.error('nettoyage :',error.message);return json(res,500,{detail:'Nettoyage indisponible.'});}
   }
   if(route==='stats'){
     try{return await statsRoute(req,res);}

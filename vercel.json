@@ -52,6 +52,10 @@
       "destination": "/api/health?route=stats"
     },
     {
+      "source": "/api/admin/cleanup",
+      "destination": "/api/health?route=cleanup"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     },

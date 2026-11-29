@@ -154,7 +154,6 @@
       <div class="sp-lock-strip" hidden>
         <span class="sp-lock-strip-icon" aria-hidden="true">🔒</span>
         <span class="sp-lock-strip-text"><strong></strong><span class="sp-lock-strip-progress" aria-hidden="true"><span></span></span></span>
-        <button type="button" class="sp-lock-strip-cta"></button>
       </div>
       <div class="sp-body">
         <div class="sp-sheet" tabindex="0" aria-label="Notation musicale"><p>Chargement de la partition…</p><div class="sp-engraving"></div>
@@ -185,8 +184,6 @@
       <p class="sp-source-duration sp-technique-key" hidden><strong>Lire la tablature</strong> · Cases alignées : ensemble · Cases décalées : une à une · Gratté : un coup sur plusieurs cordes · sl. : glissé · P : pull-off</p>
       <p class="sp-status" role="status" hidden></p>`;
     const get=selector=>root.querySelector(selector);
-    // The strip at the top opens the same offer as the button under the blurred rest.
-    get('.sp-lock-strip-cta')?.addEventListener('click',()=>get('.sp-lock-cta').click(),{signal});
     const body=get('.sp-body'),pageScroll=root.closest('.app-scroll'),controls=get('.sp-dock');
     const sheet=get('.sp-sheet'),engraving=get('.sp-engraving'),sheetStatus=get('.sp-sheet p');
     const roll=get('.sp-roll'),scroll=get('.sp-roll-scroll'),play=get('.sp-play'),seek=get('.sp-seek');
@@ -685,7 +682,8 @@
         arrow.textContent='↗';
         cta.append(arrow);
       }
-      // Visible from the opening, without scrolling: what is locked and the action to unlock it.
+      // Discreet line from the opening: how much of the song this preview covers. No button here:
+      // the offer comes after the value, under the blurred rest and when the preview ends.
       const strip=get('.sp-lock-strip');
       if(strip){
         strip.hidden=continuation.hidden;
@@ -695,10 +693,9 @@
           get('.sp-lock-strip-icon').textContent=waitingAccess?'⏳':paidAccess?'✦':'🔒';
           const longer=sourceDuration>previewDuration+.05,seconds=Math.round(previewDuration);
           get('.sp-lock-strip-text strong').textContent=waitingAccess||paidAccess?get('.sp-continuation-label strong').textContent
-            :longer?`Aperçu : ${time(seconds)} sur ${time(Math.round(sourceDuration))} · la suite est masquée`:`Aperçu de ${seconds} s · la suite est masquée`;
+            :longer?`Aperçu gratuit : ${time(seconds)} sur ${time(Math.round(sourceDuration))}`:`Aperçu gratuit de ${seconds} s`;
           get('.sp-lock-strip-progress').hidden=!longer;
           if(longer)get('.sp-lock-strip-progress span').style.width=Math.max(4,Math.min(100,previewDuration/sourceDuration*100))+'%';
-          get('.sp-lock-strip-cta').textContent=get('.sp-lock-cta').firstChild.textContent.trim();
         }
       }
       if(sheet.hidden||signal.aborted)return;

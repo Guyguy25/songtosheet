@@ -86,9 +86,9 @@
   <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=15" />
   <script src="/assets/audio-source.js?v=7" defer></script>
   <script src="/backend/web/track-onboarding.js?v=34" defer></script>
-  <link rel="stylesheet" href="/backend/web/score-player.css?v=21" />
+  <link rel="stylesheet" href="/backend/web/score-player.css?v=22" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
-  <script src="/backend/web/score-player.js?v=28" defer></script>
+  <script src="/backend/web/score-player.js?v=29" defer></script>
   <link rel="stylesheet" href="/assets/guitar-comparison.css?v=11" />
   <script src="/assets/guitar-result-comparison.js?v=16" defer></script>
   <script src="/assets/wait-survey.js?v=3" defer></script>
@@ -724,7 +724,7 @@
 </style>
 
 
-<link rel="stylesheet" href="/assets/upgrade.css?v=6">
+<link rel="stylesheet" href="/assets/upgrade.css?v=7">
 <style id="lp2-style">
 .lp2{--bg:#07050f;--line:rgba(170,150,255,.18);--v:#7549eb;--v2:#a78bfa;--lilac:#c9bcff;--grad:linear-gradient(90deg,#6d4cf5,#3b82f6);--mute:#b4aecb;--ink:#211c35;--ink-mute:#6b6780;--soft:#f6f3ff;--ok:#5eead4;color:#fff;line-height:1.55}
 .lp2 section{padding:104px 0;margin:0}
@@ -1361,15 +1361,23 @@
   <div id="unlock-intro">
     <p class="unlock-ended" id="unlock-ended" hidden>Ton aperçu de 30 s est terminé.</p>
     <p class="unlock-track" id="unlock-track" hidden></p>
+    <div class="unlock-heard" id="unlock-heard" hidden>
+      <p><span>Tu as écouté</span> <b id="unlock-heard-text"></b></p>
+      <div class="unlock-heard-bar" aria-hidden="true"><span id="unlock-heard-bar"></span></div>
+    </div>
     <div class="unlock-includes">
       <p>Ce que tu vas débloquer</p>
       <ul>
-        <li><span aria-hidden="true">✓</span><span id="unlock-notation">Ta partition complète</span></li>
-        <li><span aria-hidden="true">✓</span> La lecture du relevé complet</li>
-        <li><span aria-hidden="true">✓</span> Les exports PDF, MIDI et MusicXML</li>
+        <li><span aria-hidden="true">🔒</span><span id="unlock-notation">Ta partition complète</span></li>
+        <li><span aria-hidden="true">🔒</span> La lecture du morceau entier</li>
+        <li><span aria-hidden="true">🔒</span> Le mode Apprendre sur tout le morceau</li>
+        <li><span aria-hidden="true">🔒</span> Les exports PDF, MIDI et MusicXML</li>
       </ul>
     </div>
+    <p class="unlock-proof" id="unlock-proof" hidden></p>
     <button type="button" id="unlock-continue" class="unlock-primary">Débloquer la partition complète</button>
+    <p class="unlock-reassure">Accès immédiat après le paiement · morceau entier prêt en général en moins d’une minute</p>
+    <p class="unlock-left" id="unlock-left" hidden></p>
   </div>
   <div id="unlock-offers" hidden>
     <p class="unlock-offers-copy">Choisis ton offre pour accéder au relevé complet.</p>
@@ -2358,6 +2366,15 @@
       ||trigger.closest('#flow-preview')?.querySelector('#flow-preview-source')?.textContent.trim()||'';
     track.hidden=!track.textContent;
     $('unlock-ended').hidden=!ended;
+    // What was heard against the whole song (real durations of this preview).
+    const current=trigger.closest('#result-page')&&state.currentTrack?.id===state.resultId?state.currentTrack:null;
+    const heard=current?.preview_limit&&current.duration>(current.preview_duration||0)+1?current:null;
+    $('unlock-heard').hidden=!heard;
+    if(heard){
+      $('unlock-heard-text').textContent=`${timeFmt(Math.round(heard.preview_duration||heard.preview_limit))} sur ${timeFmt(Math.round(heard.duration))}`;
+      $('unlock-heard-bar').style.width=Math.max(4,Math.min(100,(heard.preview_duration||heard.preview_limit)/heard.duration*100))+'%';
+    }
+    fillUnlockStats();
     $('unlock-notation').textContent='Ta '+format+' complète';
     $('unlock-continue').textContent='Débloquer la '+format+' complète';
     showUnlockStep(false);
@@ -2375,6 +2392,28 @@
     if(cta?.isConnected)openUnlock(cta,{ended:true});
   }
   window.SongToSheetPreviewEnded=previewEnded;
+  // Real figures only: songs transcribed this week (shown above a threshold) and free previews left.
+  async function fillUnlockStats(){
+    const proof=$('unlock-proof'),left=$('unlock-left');
+    proof.hidden=left.hidden=true;
+    if(!state.user)return;
+    try{
+      const stats=await api('/api/track?unlock=1');
+      if(!$('unlock-dialog').open)return;
+      if(stats.songs_week){
+        proof.innerHTML=L(`<b>${Number(stats.songs_week).toLocaleString(LOC)}</b> morceaux transcrits sur Tablurio ces 7 derniers jours`,
+          `<b>${Number(stats.songs_week).toLocaleString(LOC)}</b> songs transcribed on Tablurio in the last 7 days`);
+        proof.hidden=false;
+      }
+      if(Number.isFinite(stats.previews_left)){
+        const n=stats.previews_left,total=stats.free_previews;
+        left.textContent=n>0
+          ?L(`Il te reste ${n} aperçu${n>1?'s':''} gratuit${n>1?'s':''} sur ${total}.`,`${n} free preview${n>1?'s':''} left out of ${total}.`)
+          :L(`Tu as utilisé tes ${total} aperçus gratuits.`,`You have used your ${total} free previews.`);
+        left.hidden=false;
+      }
+    }catch{}
+  }
   function showUnlockOffers(){
     const dialog=$('unlock-dialog');
     const plans=$('unlock-plans');

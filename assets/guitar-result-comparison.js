@@ -418,6 +418,7 @@
           instrument: job.instrument, sourceDuration: job.duration, previewDuration: job.preview_duration, excerpt: Boolean(job.preview_limit && job.excerpt),
           preferTab: !piano, soloSustain: version.key.startsWith('solo-'),
           accompaniment: /^(held|rhythm)-/.test(version.key), comparison: piano || !single, loadVocals,
+          onPreviewEnd: cta => window.SongToSheetPreviewEnded?.(job.id, cta),
           onNotation: piano ? undefined : function(source) {
             if (item.chords) return;
             item.chords = readChords(source);

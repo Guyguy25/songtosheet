@@ -138,6 +138,8 @@
 #result-page.is-score .guitar-comparison:not(.is-single) .sp-continuation{height:215px}
 #result-page.is-score .guitar-comparison:not(.is-single) .sp-continuation-label{padding:16px 18px}
 #result-page.is-score .guitar-comparison:not(.is-single) :is(.sp-lock-progress,.sp-continuation-label p){display:none}
+/* Bandeau du haut : seulement quand une seule version est affichée (pas dans la grille de comparaison) */
+.guitar-comparison:not(.is-single) .sp-lock-strip{display:none!important}
 #result-page.is-score .guitar-comparison:not(.is-single) .sp-continuation-label strong{margin-bottom:12px;font-size:1rem}
 #result-page.is-score .guitar-comparison:not(.is-single) .sp-lock-badge{margin-bottom:9px}
 #result-page.is-score .guitar-comparison:not(.is-single) .sp-lock-cta{min-height:38px;font-size:.8rem}

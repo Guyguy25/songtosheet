@@ -218,6 +218,7 @@ body:has(.unlock-dialog[open]) { overflow: hidden; }
   font-size: 24px;
 }
 .unlock-close:hover, .unlock-back:hover { background: #ffffff14; color: #fff; }
+.unlock-ended { margin: -6px 0 8px; color: #f3edff; font-size: 15px; font-weight: 700; }
 .unlock-track, .unlock-offers-copy { margin: 0 0 20px; color: #d6c9e7; font-size: 14px; overflow-wrap: anywhere; }
 .unlock-includes {
   margin-top: 22px;

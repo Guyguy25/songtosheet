@@ -15,7 +15,7 @@ function scenario(){
   ];
   const visitors=[
     {_id:'v1',first_seen:new Date('2026-11-20T10:00:00Z'),source:'tiktok',landing:'/',human:true,user_id:'a',steps:{preview:1}},
-    {_id:'v2',first_seen:new Date('2026-11-21T08:58:00Z'),source:'tiktok',landing:'/',human:true,user_id:'b',steps:{preview:1,pricing:1,checkout:1}},
+    {_id:'v2',first_seen:new Date('2026-11-21T08:58:00Z'),source:'tiktok',landing:'/',human:true,user_id:'b',steps:{preview:1,preview_end:1,pricing:1,checkout:1}},
     {_id:'v3',first_seen:new Date('2026-11-22T08:55:00Z'),source:'google',landing:'/youtube-en-partition',human:true,user_id:'c',steps:{}},
     {_id:'v4',first_seen:new Date('2026-11-23T08:00:00Z'),source:'tiktok',landing:'/',human:false,steps:{}},                 // parti tout de suite
     {_id:'v5',first_seen:new Date('2026-11-23T09:00:00Z'),source:'tiktok',landing:'/',human:true,steps:{preview:1}},           // généré sans compte
@@ -39,6 +39,8 @@ test('le tunnel compte chaque personne une fois, étapes emboîtées',()=>{
   assert.equal(t.generated_rate,50);
   assert.equal(t.account_rate,50);
   assert.equal(t.paywall_rate,66.7);
+  assert.equal(t.preview_end,1,'aperçu écouté jusqu’au bout, mesuré à côté');
+  assert.equal(t.preview_end_rate,33.3);
   assert.equal(t.paid_rate,50);
   assert.equal(t.account_without_generation,1);
   assert.equal(t.generated_without_account,1);

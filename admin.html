@@ -419,8 +419,12 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     ['back','Revenus',u=>u.return_days>0],
     ['generated','Ont généré',u=>u.previews+u.full>0],
     ['never','Jamais généré',u=>u.previews+u.full===0],
-    ['phone','Avec téléphone',u=>Boolean(u.phone)]
+    ['phone','Avec téléphone',u=>Boolean(u.phone)],
+    ['paywall','Paywall vu',u=>Boolean(u.paywall)],
+    ['nopaywall','Pas de paywall',u=>!u.paywall]
   ];
+  const PAYWALL_LABEL={pricing:'A vu les tarifs',checkout:'A cliqué sur payer',paid:'A payé'};
+  const METHOD_LABEL={google:'Google',apple:'Apple',email:'Email'};
   const USER_SORTS={created:['Inscription la plus récente',u=>-new Date(u.created_at||0)],seen:['Passage le plus récent',u=>-new Date(u.last_seen_at||0)],
     gens:['Le plus de générations',u=>-(u.previews+u.full)],plays:['Le plus d’écoutes',u=>-u.plays],back:['Le plus de retours',u=>-u.return_days]};
   function usersSection(){
@@ -438,19 +442,21 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     const by=USER_SORTS[userView.sort][1];
     const rows=all.filter(u=>test(u)&&match(u)).sort((a,b)=>by(a)-by(b));
     const shown=rows.slice(0,userView.shown);
-    $('users-table').innerHTML=`<div class="table-wrap"><table><thead><tr><th>Compte</th><th>Inscrit</th><th>Source</th><th>Offre</th><th class="n">Aperçus</th><th class="n">Entiers</th><th class="n">Écoutes</th><th>Dernière génération</th><th>Dernier passage</th><th class="n">Retours</th><th>Note</th></tr></thead><tbody>
+    $('users-table').innerHTML=`<div class="table-wrap"><table><thead><tr><th>Compte</th><th>Inscrit</th><th>Source</th><th>Offre</th><th>Paywall</th><th class="n">Aperçus</th><th class="n">Entiers</th><th class="n">Écoutes</th><th>Dernière génération</th><th>Dernier passage</th><th class="n">Retours</th><th>Note</th></tr></thead><tbody>
       ${shown.length?shown.map(u=>`<tr>
         <td><div class="email" title="${esc(u.email)}">${esc(u.pseudo||u.email)}</div>${u.pseudo?`<div class="email line2">${esc(u.email)}</div>`:''}
-          ${u.phone?`<div class="contact line2"><a href="tel:${esc(u.phone)}">${esc(u.phone)}</a> · <a href="https://wa.me/${esc(u.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp</a>${u.consent?' · <span class="pill pro">Accord</span>':''}</div>`:''}</td>
+          ${u.phone?`<div class="contact line2"><a href="tel:${esc(u.phone)}">${esc(u.phone)}</a> · <a href="https://wa.me/${esc(u.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp</a>${u.consent?' · <span class="pill pro">Accord</span>':''}</div>`:''}
+          <div class="line2">via ${esc(METHOD_LABEL[u.signup_method]||u.signup_method||'Email')}${u.phone_missing?' · <span style="color:var(--amber);font-weight:700">numéro non renseigné</span>':''}</div></td>
         <td class="muted">${date(u.created_at)}</td>
         <td>${u.source==='direct'?'Direct':label('source',u.source)}${u.content?`<div class="line2">${esc(u.content)}</div>`:''}<div class="line2">${[u.device,u.country?country(u.country):''].filter(Boolean).join(' · ')}</div></td>
         <td><span class="pill ${esc(u.plan)}">${esc(PLAN_LABEL[u.plan]||u.plan)}</span></td>
+        <td>${u.paywall?`<span class="pill pro">Oui</span><div class="line2">${esc(PAYWALL_LABEL[u.paywall]||'')}</div>`:'<span class="pill free">Non</span>'}</td>
         <td class="n">${num(u.previews)}</td><td class="n">${num(u.full)}</td><td class="n">${num(u.plays)}</td>
         <td>${u.last_job_at?`<div class="email" style="max-width:220px" title="${esc(u.last_job)}">${esc(u.last_job||'Sans titre')}</div><div class="line2">${ago(u.last_job_at)}</div>`:'<span class="muted">—</span>'}</td>
         <td>${u.last_seen_at?`${ago(u.last_seen_at)}`:'<span class="muted">—</span>'}</td>
         <td class="n">${u.return_days?num(u.return_days):'<span class="muted">0</span>'}</td>
         <td>${u.rating!=null?`${starText(Math.round(u.rating))}<div class="line2">${String(u.rating).replace('.',',')} · ${num(u.rated)} note${u.rated>1?'s':''}</div>`:'<span class="muted">—</span>'}</td></tr>`).join('')
-        :'<tr><td colspan="11" class="muted">Aucun utilisateur ne correspond.</td></tr>'}
+        :'<tr><td colspan="12" class="muted">Aucun utilisateur ne correspond.</td></tr>'}
       </tbody></table></div>
       <div class="more"><span class="count">${num(shown.length)} affichés sur ${num(rows.length)}</span>${rows.length>shown.length?'<button type="button" class="btn" id="users-more" style="margin-left:12px">Afficher 100 de plus</button>':''}</div>`;
   }

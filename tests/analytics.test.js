@@ -116,3 +116,27 @@ test('channelOf groups sources into SEO, AI, social, direct and other sites',()=
   assert.strictEqual(channelOf('inconnue'),'direct');
   assert.strictEqual(channelOf('lepetitmusicien.fr'),'referral');
 });
+
+test('the user list says who reached the paywall and how each account signed up',async()=>{
+  const db=fakeDb();
+  const day=new Date('2026-11-19T09:00:00Z');
+  const seen={_id:new ObjectId(),email:'seen@b.fr',created_at:day,signup_method:'google',phone_pending:true};
+  const clicked={_id:new ObjectId(),email:'clicked@b.fr',created_at:day,phone:'+33600000000'};
+  const paid={_id:new ObjectId(),email:'paid@b.fr',created_at:day,first_paid_at:day,phone:'+33600000001'};
+  const none={_id:new ObjectId(),email:'none@b.fr',created_at:day,phone:'+33600000002'};
+  db.data.users=[seen,clicked,paid,none];
+  // The pricing step can sit on a later visit than the first one (another device or browser).
+  db.data.analytics_visitors=[
+    {user_id:seen._id,first_seen:new Date('2026-11-19T08:00:00Z'),source:'tiktok',steps:{}},
+    {user_id:seen._id,first_seen:new Date('2026-11-19T10:00:00Z'),source:'direct',steps:{pricing:day}},
+    {user_id:clicked._id,first_seen:day,source:'direct',steps:{pricing:day,checkout:day}},
+    {user_id:none._id,first_seen:day,source:'direct',steps:{preview:day}}];
+  const {users}=await stats(db,{days:7},NOW);
+  const by=Object.fromEntries(users.map(u=>[u.email,u]));
+  assert.deepStrictEqual([by['seen@b.fr'].paywall,by['clicked@b.fr'].paywall,by['paid@b.fr'].paywall,by['none@b.fr'].paywall],['pricing','checkout','paid',null]);
+  assert.strictEqual(by['seen@b.fr'].source,'tiktok');
+  assert.strictEqual(by['seen@b.fr'].signup_method,'google');
+  assert.strictEqual(by['seen@b.fr'].phone_missing,true);
+  assert.strictEqual(by['none@b.fr'].signup_method,'email');
+  assert.strictEqual(by['none@b.fr'].phone_missing,false);
+});

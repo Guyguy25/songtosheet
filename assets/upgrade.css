@@ -231,6 +231,16 @@ body:has(.unlock-dialog[open]) { overflow: hidden; }
 .unlock-includes ul { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; font-size: 14px; }
 .unlock-includes li { display: flex; align-items: baseline; gap: 9px; }
 .unlock-includes li > span[aria-hidden] { color: #c8acff; font-weight: 800; }
+.unlock-heard { margin: 0 0 16px; }
+.unlock-heard p { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 8px; color: #d6c9e7; font-size: 13px; }
+.unlock-heard b { color: #fff; font-weight: 800; }
+.unlock-heard-bar { height: 7px; overflow: hidden; border-radius: 10px; background: #ffffff1f; }
+.unlock-heard-bar span { display: block; height: 100%; border-radius: 10px; background: linear-gradient(90deg, #8054e8, #ad8bf7); }
+.unlock-proof { margin: 14px 0 0; color: #d6c9e7; font-size: 13px; text-align: center; }
+.unlock-proof b { color: #fff; }
+.unlock-reassure { margin: 10px 0 0; color: #b9abcf; font-size: 12px; line-height: 1.45; text-align: center; }
+.unlock-left { margin: 8px 0 0; color: #f6c77a; font-size: 12.5px; font-weight: 700; text-align: center; }
+.unlock-dialog.has-offers :is(.unlock-reassure, .unlock-left, .unlock-proof) { display: none; }
 .unlock-primary {
   width: 100%;
   min-height: 48px;

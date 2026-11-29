@@ -4,6 +4,7 @@ const {teaserMusicXml,teaserSource,TEASER_FILES}=require('../lib/teaser');
 const {coveredRecommendation}=require('../lib/score-coverage');
 const {previewEta}=require('../lib/track-eta');
 const {freePreviewsLeft,FREE_LIMIT_MESSAGE}=require('../lib/free-previews');
+const {unlockStats}=require('../lib/unlock-stats');
 const {youtubeTooLong,TOO_LONG_MESSAGE}=require('../lib/audio-limit');
 const {compareGuitar,sourceKey,candidates}=require('../lib/guitar-comparison');
 const {ObjectId}=require('mongodb');
@@ -565,6 +566,10 @@ module.exports=async(req,res)=>{
     const uploadAction=req.method==='POST'&&['begin','chunk','queue','cancel'].includes(body.action);
     const owner=user||(uploadAction&&guestSession(req,res,body.action==='begin'));
     if(!owner)return json(res,401,{detail:'Connexion requise.'});
+    if(req.method==='GET'&&req.query.unlock==='1'&&user){
+      // Fenêtre « Tu veux jouer la suite ? » : chiffres réels (morceaux de la semaine, aperçus gratuits restants).
+      return json(res,200,await unlockStats(await database(),user));
+    }
     if(req.method==='POST'&&body.action==='played'){
       // Appui sur « lecture » (liste « Sons écoutés » du tableau de bord) : sans effet pour un invité.
       await recordPlay(await database(),user,body.id).catch(()=>false);

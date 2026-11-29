@@ -453,6 +453,7 @@ window.TABLURIO_EN={
 "Débloquer la": "Unlock the",
 "Débloquer la partition complète": "Unlock the full sheet music",
 "Débloquer la suite du morceau": "Unlock the rest of the song",
+"Ton aperçu de 30 s est terminé.": "Your 30-second preview is over.",
 "Débloquer le relevé complet": "Unlock the full transcription",
 "Débloquer les exports": "Unlock exports",
 "Début": "Start",

@@ -374,11 +374,12 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
       {key:'landing',name:'Landing',sub:`${num(st.engaged)} ont interagi${st.earlier||st.untracked?` · dont ${num((st.earlier||0)+(st.untracked||0))} inscrits venus avant ou sans suivi`:''}`,value:st.landing,rate:videos?{v:videos?st.landing/videos*100:0,of:'des vues'}:null},
       {key:'generated',name:'A généré un son',sub:'Aperçu ou morceau lancé',value:st.generated,rate:{v:st.generated_rate,of:'de la landing'},muted:true},
       {key:'account',name:'Compte',sub:'Inscription',value:st.account,rate:{v:st.account_rate,of:'de la landing'}},
+      {key:'preview_end',name:'Aperçu écouté en entier',sub:'Lecture arrivée au bout des 30 s',value:st.preview_end||0,rate:{v:st.preview_end_rate||0,of:'des comptes'},muted:true},
       {key:'paywall',name:'Paywall',sub:'Tarifs ou « Débloquer » vus',value:st.paywall,rate:{v:st.paywall_rate,of:'des comptes'}},
       {key:'paid',name:'Paiement',sub:`${num(st.checkout)} ont cliqué sur Payer`,value:st.paid,rate:{v:st.paid_rate,of:'du paywall'}}
     ];
     // Les parts qui partent entre deux étapes principales (A généré est une étape à côté, pas dans la chaîne).
-    const chain=rows.filter(row=>row.key!=='generated');
+    const chain=rows.filter(row=>!row.muted);
     const drops=new Map();
     chain.forEach((row,i)=>{if(i){const prev=chain[i-1];drops.set(row.key,{lost:Math.max(0,prev.value-row.value),share:prev.value?(prev.value-row.value)/prev.value*100:0});}});
     const worst=[...drops.entries()].filter(([key])=>key!=='landing').sort((a,b)=>b[1].share-a[1].share)[0]?.[0];
@@ -388,15 +389,16 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     const rateText=v=>`${String(Math.round(v*10)/10).replace('.',',')} %`;
     $('tunnel-chart').innerHTML=`<div class="tun">${rows.map(row=>{
       const drop=drops.get(row.key);
-      const dropLine=drop&&row.key!=='generated'?`<div class="tun-drop${row.key===worst&&drop.lost?' leak':''}"><span></span><div>↓ ${num(drop.lost)} partis (${rateText(drop.share)})${row.key===worst&&drop.lost?' · plus grosse fuite':''}</div><span></span></div>`:'';
+      const dropLine=drop&&!row.muted?`<div class="tun-drop${row.key===worst&&drop.lost?' leak':''}"><span></span><div>↓ ${num(drop.lost)} partis (${rateText(drop.share)})${row.key===worst&&drop.lost?' · plus grosse fuite':''}</div><span></span></div>`:'';
       return `${dropLine}<div class="tun-row ${row.key}${row.muted?' muted':''}"><div class="tun-name">${row.name}<small>${row.sub}</small></div>
         <div class="tun-bar"><span style="width:${width(row.value,row.key)}%">${num(row.value)}</span></div>
         <div class="tun-rate">${row.rate?rateText(row.rate.v):'—'}<small>${row.rate?row.rate.of:'point de départ'}</small></div></div>`;
     }).join('')}</div>
-    <p class="note">Chaque personne est comptée une fois, robots exclus. Les étapes s’emboîtent : le paywall ne compte que les personnes qui ont créé un compte, le paiement celles qui ont vu le paywall. « A généré un son » est mesuré à côté (on peut créer son compte avant ou après).</p>`;
+    <p class="note">Chaque personne est comptée une fois, robots exclus. Les étapes s’emboîtent : le paywall ne compte que les personnes qui ont créé un compte, le paiement celles qui ont vu le paywall. « A généré un son » est mesuré à côté (on peut créer son compte avant ou après), comme « Aperçu écouté en entier » (comptes gratuits dont la lecture est allée au bout des 30 s ; on peut voir le paywall sans aller au bout).</p>`;
     $('tunnel-facts').innerHTML=`<h2>À retenir</h2><p>Sur la période.</p><ul class="facts">
       <li><b>${num(st.generated_without_account)}</b> ont généré un son sans créer de compte.</li>
       <li><b>${num(st.account_without_generation)}</b> ont créé un compte sans jamais générer.</li>
+      <li><b>${num(Math.max(0,st.account-(st.preview_end||0)))}</b> comptes n’ont jamais écouté leur aperçu jusqu’au bout.</li>
       <li><b>${num(Math.max(0,st.account-st.paywall))}</b> comptes n’ont jamais vu le paywall.</li>
       <li><b>${num(Math.max(0,st.checkout-st.paid))}</b> ont cliqué sur Payer sans finaliser.</li>
       <li>De la landing au paiement : <b>${pct(st.overall_rate)}</b>.</li></ul>`;

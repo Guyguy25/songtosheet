@@ -86,11 +86,11 @@
   <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=15" />
   <script src="/assets/audio-source.js?v=7" defer></script>
   <script src="/backend/web/track-onboarding.js?v=34" defer></script>
-  <link rel="stylesheet" href="/backend/web/score-player.css?v=20" />
+  <link rel="stylesheet" href="/backend/web/score-player.css?v=21" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
-  <script src="/backend/web/score-player.js?v=27" defer></script>
+  <script src="/backend/web/score-player.js?v=28" defer></script>
   <link rel="stylesheet" href="/assets/guitar-comparison.css?v=11" />
-  <script src="/assets/guitar-result-comparison.js?v=15" defer></script>
+  <script src="/assets/guitar-result-comparison.js?v=16" defer></script>
   <script src="/assets/wait-survey.js?v=3" defer></script>
   <link rel="stylesheet" href="/assets/rating-prompt.css?v=1" />
   <script src="/assets/rating-prompt.js?v=1" defer></script>
@@ -724,7 +724,7 @@
 </style>
 
 
-<link rel="stylesheet" href="/assets/upgrade.css?v=5">
+<link rel="stylesheet" href="/assets/upgrade.css?v=6">
 <style id="lp2-style">
 .lp2{--bg:#07050f;--line:rgba(170,150,255,.18);--v:#7549eb;--v2:#a78bfa;--lilac:#c9bcff;--grad:linear-gradient(90deg,#6d4cf5,#3b82f6);--mute:#b4aecb;--ink:#211c35;--ink-mute:#6b6780;--soft:#f6f3ff;--ok:#5eead4;color:#fff;line-height:1.55}
 .lp2 section{padding:104px 0;margin:0}
@@ -866,7 +866,7 @@
 .track-guest-lock-content{display:grid;justify-items:center;gap:14px;padding:24px;text-align:center}
 .track-guest-lock-content .btn{white-space:normal}
 </style>
-<link rel="stylesheet" href="/assets/score-view.css?v=5" />
+<link rel="stylesheet" href="/assets/score-view.css?v=6" />
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1359,6 +1359,7 @@
   <button class="unlock-close" type="button" data-unlock-close aria-label="Fermer">×</button>
   <h2 id="unlock-dialog-title" tabindex="-1">Tu veux jouer la suite ?</h2>
   <div id="unlock-intro">
+    <p class="unlock-ended" id="unlock-ended" hidden>Ton aperçu de 30 s est terminé.</p>
     <p class="unlock-track" id="unlock-track" hidden></p>
     <div class="unlock-includes">
       <p>Ce que tu vas débloquer</p>
@@ -2334,7 +2335,7 @@
       return true;
     }
   }
-  async function openUnlock(trigger){
+  async function openUnlock(trigger,{ended=false}={}){
     const dialog=$('unlock-dialog');
     if(dialog.open)return;
     const paid=(state.user?.plan||'free')!=='free';
@@ -2356,6 +2357,7 @@
     track.textContent=trigger.closest('#result-page')?.querySelector('.score-bar-title h1')?.textContent.trim()
       ||trigger.closest('#flow-preview')?.querySelector('#flow-preview-source')?.textContent.trim()||'';
     track.hidden=!track.textContent;
+    $('unlock-ended').hidden=!ended;
     $('unlock-notation').textContent='Ta '+format+' complète';
     $('unlock-continue').textContent='Débloquer la '+format+' complète';
     showUnlockStep(false);
@@ -2363,6 +2365,16 @@
     window.tbTrack?.('pricing'); // paywall vu (tunnel du tableau de bord)
     $('unlock-dialog-title').focus({preventScroll:true});
   }
+  // A free account's preview played to its end: counted once, and the offer opens by itself,
+  // once per song, right when the music stops (no need to scroll to the button).
+  const previewEndSeen=new Set();
+  function previewEnded(jobId,cta){
+    if(!state.user||(state.user.plan||'free')!=='free'||previewEndSeen.has(jobId))return;
+    previewEndSeen.add(jobId);
+    window.tbTrack?.('preview_end');
+    if(cta?.isConnected)openUnlock(cta,{ended:true});
+  }
+  window.SongToSheetPreviewEnded=previewEnded;
   function showUnlockOffers(){
     const dialog=$('unlock-dialog');
     const plans=$('unlock-plans');
@@ -3019,6 +3031,7 @@
                 preferTab:chords||solo||tab,findEntry:j.instrument==='guitare'&&!chords,
                 entryMidiUrl:solo?exportUrl('mid'):null,soloSustain:solo,accompaniment:chords,
                 // Isolated voice to play along, only for songs where a voice was found.
+                onPreviewEnd:cta=>previewEnded(id,cta),
                 voiceControl:true,loadVocals:j.downloads.includes('vocals')&&!j.preview_limit
                   ?()=>fetch(exportUrl('vocals'),{credentials:'same-origin'}).then(r=>{if(!r.ok)throw new Error('Voix indisponible.');return r.arrayBuffer();}):null
             });

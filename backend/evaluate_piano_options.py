@@ -140,9 +140,9 @@ def similarity(evidence, step, notes, vocal_evidence=None):
     return score / weight
 
 
-def recommend(audio, candidates, vocals=None, *, has_voice=False, references=None, version=4, sources=None,
+def recommend(audio, candidates, vocals=None, *, has_voice=False, references=None, version=5, sources=None,
               stems=None):
-    if version == 4:
+    if version in (4, 5):
         return recommend_v4(audio, candidates, vocals, has_voice=has_voice, references=references,
                             sources=sources, stems=stems)
     if version == 3:
@@ -458,9 +458,10 @@ def recommend_v3(audio, candidates, vocals=None, *, has_voice=False, references=
 # - "rhythm" correlated onset curves of the whole mix, drums included: every version
 #   scored 26-40. It is now the share of attacks heard in the drum-free mix that the score
 #   plays (and of the score's attacks that are heard), within 90 ms.
-# - "melody" counted the vocal line as found when any played note had the same pitch
-#   class, which rewarded versions that play everything. It now follows the score's top
-#   line, the right hand's melody.
+# - v5: "melody" is again "is the sung line heard in the score" (any played note of the
+#   same pitch class). v4 required it on the score's top line, but in ballads the piano
+#   plays above the voice (Adele, Someone Like You: voice A3-E4, arpeggios up to F#4), so
+#   the version containing the voice scored 10 % while it sounded the closest.
 # - "playability" (about 100 for every version) no longer counts in the score; it is
 #   kept as its own criterion and only breaks ties.
 
@@ -519,22 +520,14 @@ def onset_f1(heard, played, tolerance=ONSET_TOLERANCE):
     return 2 * precision * recall / max(precision + recall, 1e-8)
 
 
-def top_line(played):
-    """The highest sounding pitch of every frame: the melody a pianist's right hand plays."""
-    line = np.zeros(played.shape, dtype=np.float32)
-    columns = np.flatnonzero(played.any(axis=0))
-    if columns.size:
-        highest = len(played) - 1 - np.argmax(played[::-1, columns], axis=0)
-        line[highest, columns] = 1
-    return line
-
 
 def melody_match(reference, played):
-    """Weighted share of the reference melody that the score's top line follows."""
+    """Weighted share of the reference melody (strongest sung note of each frame) that the
+    score plays, in any octave and any voice."""
     length = min(reference.shape[1], played.shape[1])
     if length == 0:
         return None
-    return coverage(chroma_grid(register_line(reference[:, :length])), chroma_grid(top_line(played[:, :length])))
+    return coverage(chroma_grid(register_line(reference[:, :length])), chroma_grid(played[:, :length]))
 
 
 def fidelity(values):
@@ -620,7 +613,7 @@ def recommend_v4(audio, candidates, vocals=None, *, has_voice=False, references=
     # The most faithful version; the easier one to play when two are equally faithful.
     best = max(scores, key=lambda key: (scores[key], table[key].get("playability", 0)))
     return {
-        "version": 4, "recommended": best, "scores": scores,
+        "version": 5, "recommended": best, "scores": scores,
         "criteria": {key: {name: round(100 * value) for name, value in values.items()} for key, values in table.items()},
         "summary": explain(best, table, has_voice),
     }

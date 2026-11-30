@@ -574,7 +574,7 @@ def claim_payload(engines, guided_guitar_only=False, piano_only=False):
                 guitar_goals=True, guitar_chords=piano, guitar_compare=piano and guitar,
                 guitar_judge=True, guitar_vocals=True, guided_guitar_only=guided_guitar_only,
                 piano_only=piano_only, piano_compare=piano, piano_playable=piano,
-                piano_judge_version=4 if piano else None,
+                piano_judge_version=5 if piano else None,
                 piano_vocals=piano and find_spec("demucs") is not None,
                 excerpts=True, preview=piano_only or guitar)
 

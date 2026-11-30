@@ -388,9 +388,11 @@
         if (piano) {
           if (version.hint) add(card, 'p', 'piano-option-hint', version.hint);
           const measured = version.criteria || {};
-          const parts = [['melody', 'Mélodie'], ['harmony', 'Accords'], ['playability', 'Jouabilité']]
+          const parts = [['melody', 'Mélodie'], ['harmony', 'Accords'], ['rhythm', 'Rythme'], ['playability', 'Jouabilité']]
             .filter(([name]) => Number.isInteger(measured[name]))
             .map(([name, label]) => `${label} ${measured[name]} %`);
+          // Overall fidelity to the recording first: the number the AI ranks the versions on.
+          if (Number.isInteger(version.fidelity)) parts.unshift(`Fidélité ${version.fidelity} %`);
           if (parts.length) {
             const row = add(card, 'p', 'piano-option-criteria', parts.join(' · '));
             row.title = 'Mesures de l’analyse audio comparée au morceau original';

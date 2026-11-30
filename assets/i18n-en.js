@@ -311,6 +311,7 @@ window.TABLURIO_EN={
 "Choisir cette tablature": "Choose this tab",
 "Choisir cette version": "Choose this version",
 "Choisis ta version": "Pick your version",
+"Télécharger la partition (PDF, MIDI, MusicXML)": "Download the sheet music (PDF, MIDI, MusicXML)",
 "Réglages de lecture": "Playback settings",
 "Vitesse": "Speed",
 "Voix (chant)": "Vocals",

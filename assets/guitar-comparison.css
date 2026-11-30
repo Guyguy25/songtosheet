@@ -140,8 +140,7 @@
   /* En-tête : titre, retour et une simple icône Télécharger. */
   body.cmp-playing .score-bar .score-bar-controls { display:contents; }
   body.cmp-playing .score-bar :is(.guitar-comparison-transport,.score-learn) { display:none; }
-  body.cmp-playing .score-bar .score-download summary { gap:0; padding:0 11px; font-size:0; }
-  body.cmp-playing .score-bar .score-download summary span { font-size:17px; }
+  body.cmp-playing .score-bar .score-download summary { gap:6px; min-height:38px; padding:0 12px; font-size:13px; }
 
   .guitar-comparison:not(.is-picking) { padding-bottom:150px; }
   .guitar-comparison:not(.is-picking) .cmp-chosen:not([hidden]) { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; }

@@ -162,3 +162,23 @@
 .account-error{color:#c24b4b;font-size:13px}
 .upgrade-plan-action[aria-busy="true"]{opacity:.6;pointer-events:none}
 .score-compare{flex:none;min-height:36px;font-size:12px;white-space:nowrap}
+
+/* Bouton Télécharger : icône de téléchargement + libellé */
+.score-download summary{display:inline-flex;align-items:center}
+.score-download-icon{flex:none}
+.score-download[open] summary{background:#5a36c4}
+
+/* Menu latéral mobile : prioritaire, se ferme en touchant à côté, avec ✕, Échap ou en glissant */
+.sidebar-backdrop[hidden],.sidebar-close{display:none}
+@media(max-width:650px){
+  .sidebar{z-index:90;width:min(300px,84vw);overflow-y:auto;overscroll-behavior:contain;box-shadow:12px 0 40px #1510264d}
+  .sidebar-close{display:grid;place-items:center;position:absolute;top:22px;right:12px;width:38px;height:38px;border:0;border-radius:10px;background:#f4f1fa;color:#4e475e;font-size:16px;cursor:pointer}
+  .sidebar-close:hover{background:#ebe4fb;color:#5a36c4}
+  .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:89;background:#1d173373;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:sidebar-fade .2s ease-out}
+  body.sidebar-open .app-scroll{overflow:hidden}
+  body.sidebar-open :is(.cmp-dock,.cmp-cta,.score-tools){visibility:hidden}
+}
+@keyframes sidebar-fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.sidebar-backdrop{animation:none}}
+.score-download summary .score-download-label{font-size:13px;font-weight:750}
+@media(max-width:650px){.score-download summary{gap:6px;padding:0 11px}.score-download summary .score-download-label{font-size:12.5px}}

@@ -7,7 +7,8 @@ def pitch_evidence(audio):
     import librosa
 
     rate, hop = 22050, 512
-    signal, _ = librosa.load(audio, sr=rate, mono=True)
+    # A path, or a mono signal already at 22 050 Hz (the drum-free mix of judge v4).
+    signal = audio if isinstance(audio, np.ndarray) else librosa.load(audio, sr=rate, mono=True)[0]
     lowest = librosa.midi_to_hz(21)
     spectrum = np.abs(librosa.cqt(y=signal, sr=rate, hop_length=hop, fmin=lowest,
                                   n_bins=306, bins_per_octave=36)).astype(np.float32)
@@ -139,7 +140,11 @@ def similarity(evidence, step, notes, vocal_evidence=None):
     return score / weight
 
 
-def recommend(audio, candidates, vocals=None, *, has_voice=False, references=None, version=3):
+def recommend(audio, candidates, vocals=None, *, has_voice=False, references=None, version=4, sources=None,
+              stems=None):
+    if version == 4:
+        return recommend_v4(audio, candidates, vocals, has_voice=has_voice, references=references,
+                            sources=sources, stems=stems)
     if version == 3:
         return recommend_v3(audio, candidates, vocals, has_voice=has_voice, references=references)
     return recommend_v2(audio, candidates, vocals)
@@ -437,6 +442,185 @@ def recommend_v3(audio, candidates, vocals=None, *, has_voice=False, references=
     return {
         "version": 3, "recommended": best,
         "scores": {key: round(100 * score) for key, score in scores.items()},
+        "criteria": {key: {name: round(100 * value) for name, value in values.items()} for key, values in table.items()},
+        "summary": explain(best, table, has_voice),
+    }
+
+
+# --- Judge v4: one score that only measures "does it sound like the original" ----------
+#
+# What changed from v3, and why (measured on the production data, 2026-11-30):
+# - "notes" was compared with a consensus that included YourMT3+ itself, so YourMT3+'s own
+#   version won 13 songs out of 13 and the arrangement (built from it, simplified on
+#   purpose) got 19/100. The reference now only uses transcription models that built
+#   none of the versions being ranked (usually Basic Pitch, run on the drum-free mix);
+#   without one, the model-free harmonic decomposition of the audio is used.
+# - "rhythm" correlated onset curves of the whole mix, drums included: every version
+#   scored 26-40. It is now the share of attacks heard in the drum-free mix that the score
+#   plays (and of the score's attacks that are heard), within 90 ms.
+# - "melody" counted the vocal line as found when any played note had the same pitch
+#   class, which rewarded versions that play everything. It now follows the score's top
+#   line, the right hand's melody.
+# - "playability" (about 100 for every version) no longer counts in the score; it is
+#   kept as its own criterion and only breaks ties.
+
+FIDELITY = {"melody": .30, "notes": .25, "harmony": .20, "bass": .10, "rhythm": .15}
+ONSET_TOLERANCE = .09
+
+
+def drum_free(path):
+    """The drum-free mix written by the worker (Demucs vocals + bass + other), or None."""
+    if path is None:
+        return None
+    from pathlib import Path
+
+    import librosa
+
+    path = Path(path)
+    if not path.is_file():
+        return None
+    signal, _ = librosa.load(path, sr=RATE, mono=True)
+    return signal if signal.size and np.abs(signal).max() > 1e-4 else None
+
+
+def independent_reference(references, sources):
+    """Notes from the transcription models that built none of the ranked versions."""
+    used = set().union(*sources.values()) if sources else set(references or {})
+    free = [notes for key, notes in (references or {}).items() if key not in used and notes]
+    if len(free) >= 2:
+        return consensus(free)
+    return free[0] if free else None
+
+
+def attack_times(notes, merge=.05):
+    times = []
+    for start in sorted(note["start"] for note in notes):
+        if not times or start - times[-1] > merge:
+            times.append(start)
+    return times
+
+
+def onset_f1(heard, played, tolerance=ONSET_TOLERANCE):
+    """F-measure of one-to-one matches between heard and played attack times."""
+    if not len(heard):
+        return None
+    if not len(played):
+        return 0.0
+    i = j = hits = 0
+    while i < len(heard) and j < len(played):
+        gap = played[j] - heard[i]
+        if abs(gap) <= tolerance:
+            hits, i, j = hits + 1, i + 1, j + 1
+        elif gap < 0:
+            j += 1
+        else:
+            i += 1
+    precision, recall = hits / len(played), hits / len(heard)
+    return 2 * precision * recall / max(precision + recall, 1e-8)
+
+
+def top_line(played):
+    """The highest sounding pitch of every frame: the melody a pianist's right hand plays."""
+    line = np.zeros(played.shape, dtype=np.float32)
+    columns = np.flatnonzero(played.any(axis=0))
+    if columns.size:
+        highest = len(played) - 1 - np.argmax(played[::-1, columns], axis=0)
+        line[highest, columns] = 1
+    return line
+
+
+def melody_match(reference, played):
+    """Weighted share of the reference melody that the score's top line follows."""
+    length = min(reference.shape[1], played.shape[1])
+    if length == 0:
+        return None
+    return coverage(chroma_grid(register_line(reference[:, :length])), chroma_grid(top_line(played[:, :length])))
+
+
+def fidelity(values):
+    kept = {key: value for key, value in values.items() if key in FIDELITY}
+    weight = sum(FIDELITY[key] for key in kept)
+    return sum(FIDELITY[key] * value for key, value in kept.items()) / max(weight, 1e-8)
+
+
+def criteria_v4(evidence, step, notes, melody_reference, source, length, reference, heard):
+    grid = note_grid(evidence, step, notes)
+    if grid is None:
+        return None
+    played, starts = grid
+    alike = sound_alike(source, spectral_profile(render(notes, length)))
+    values = {
+        "notes": agreement(notes, reference) if reference else pitch_score(evidence, played, starts),
+        "harmony": alike.get("harmony"),
+        "bass": alike.get("bass"),
+        "melody": melody_match(melody_reference, played),
+        "rhythm": onset_f1(heard, attack_times(notes)),
+        "playability": playability(notes),
+    }
+    return {key: float(value) for key, value in values.items() if value is not None}
+
+
+def recommend_v4(audio, candidates, vocals=None, *, has_voice=False, references=None, sources=None,
+                 stems=None, workers=None):
+    """stems: the drum-free mix (a wav file), when Demucs separated the recording.
+    sources: {version key: set of reference keys (yourmt3, solo, basic) it was built from}."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from pretty_midi import PrettyMIDI
+    from transcribe_track import midi_events
+
+    import librosa
+
+    mix, _ = librosa.load(audio, sr=RATE, mono=True)
+    clean = drum_free(stems)
+    if clean is not None:
+        analysed, source = clean, spectral_profile(clean)
+        attacks_from = clean
+    else:
+        # No stems: the harmonic part of the mix (HPSS) stands in for the drum-free mix.
+        analysed, source = mix, spectral_profile(mix, separate=True)
+        attacks_from = librosa.effects.harmonic(mix, margin=2) if mix.any() else mix
+
+    def vocal_pitch():
+        if vocals is None or not vocals.is_file():
+            return None
+        try:
+            return pitch_evidence(vocals)[0]
+        except (OSError, ValueError):
+            return None
+
+    def heard_attacks():
+        return list(librosa.onset.onset_detect(y=attacks_from, sr=RATE, hop_length=HOP, units="time"))
+
+    with ThreadPoolExecutor(max_workers=workers or 3) as pool:
+        evidence_future = pool.submit(pitch_evidence, analysed if clean is not None else audio)
+        vocal_future, heard_future = pool.submit(vocal_pitch), pool.submit(heard_attacks)
+        evidence, step = evidence_future.result()
+        vocal_evidence, heard = vocal_future.result(), heard_future.result()
+    if vocal_evidence is not None and vocal_evidence.any():
+        has_voice = True
+        melody_reference = vocal_evidence
+    else:
+        melody_reference = evidence.copy()
+        melody_reference[:39] = 0  # no separated voice: the strongest note from middle C up
+    reference = independent_reference(references, sources)
+
+    def score(path):
+        notes = midi_events(PrettyMIDI(str(path)), float("inf"))
+        return criteria_v4(evidence, step, notes, melody_reference, source, len(analysed), reference, heard)
+
+    with ThreadPoolExecutor(max_workers=workers or max(1, len(candidates))) as pool:
+        results = dict(zip(candidates, pool.map(score, candidates.values())))
+    table = {key: values for key, values in results.items() if values}
+    if len(table) < 2 or len(table) != len(candidates):
+        return None
+    scores = {key: round(100 * fidelity(values)) for key, values in table.items()}
+    if max(scores.values()) <= 0:
+        return None
+    # The most faithful version; the easier one to play when two are equally faithful.
+    best = max(scores, key=lambda key: (scores[key], table[key].get("playability", 0)))
+    return {
+        "version": 4, "recommended": best, "scores": scores,
         "criteria": {key: {name: round(100 * value) for name, value in values.items()} for key, values in table.items()},
         "summary": explain(best, table, has_voice),
     }

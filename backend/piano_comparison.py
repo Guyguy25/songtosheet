@@ -114,8 +114,11 @@ def write_version(notes, directory, key, title, grid, quantized=False):
 
 
 def generate(audio, directory, title, report, piano_engine, *, vocals=None, solo_engine=None,
-             wait_vocals=None, judge=True):
-    """Return (duration, {key: (xml, midi, note_count)}, recommendation or None)."""
+             wait_vocals=None, judge=True, drumless=None):
+    """Return (duration, {key: (xml, midi, note_count)}, recommendation or None).
+
+    drumless: the Demucs mix without drums, written by the worker while the notes are
+    transcribed (see wait_vocals); the judge listens to it instead of the full mix."""
     duration = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                           "-of", "csv=p=0", str(audio)], timeout=15))
     if not math.isfinite(duration) or duration < .5:
@@ -123,11 +126,12 @@ def generate(audio, directory, title, report, piano_engine, *, vocals=None, solo
     report("detect")
     raw, prepared, references = {}, {}, {}
     melody, instruments, piano_share = [], [], 0.0
+    harmony_model = "yourmt3"  # the transcription the instrument notes come from
 
-    def basic_pitch():
+    def basic_pitch(path=audio):
         from basic_pitch.inference import predict
 
-        _, midi, _ = predict(audio, load_note_model())
+        _, midi, _ = predict(path, load_note_model())
         return piano_midi_events(midi, duration)
 
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -158,6 +162,7 @@ def generate(audio, directory, title, report, piano_engine, *, vocals=None, solo
             raw["basic"] = references["basic"]
             raw["reduction"] = reduce_notes(raw["basic"])
             instruments = raw["basic"]
+            harmony_model = "basic"
         if solo is not None:
             try:
                 references["solo"] = raw["solo"] = piano_midi_events(solo.result(), duration)
@@ -172,6 +177,8 @@ def generate(audio, directory, title, report, piano_engine, *, vocals=None, solo
     report("arrange")
     if grid is not None and (instruments or melody):
         harmony = raw.get("solo") if piano_share >= .5 and raw.get("solo") else instruments
+        if harmony is raw.get("solo"):
+            harmony_model = "solo"
         for key, level in (("arrangement", "full"), ("playable", "easy")):
             try:
                 notes, _ = timed_call(f"arrangement {key}", arrange)(melody, harmony, grid, duration, level)
@@ -196,11 +203,24 @@ def generate(audio, directory, title, report, piano_engine, *, vocals=None, solo
     recommendation = None
     if judge and len(files) >= 2:
         report("judge")
+        # Which transcription each version is built from: the judge never checks a version
+        # against the model that produced it.
+        built = {"yourmt3": {"yourmt3"}, "solo": {"solo"}, "basic": {"basic"}, "reduction": {"basic"}}
+        arranged = {harmony_model} | ({"yourmt3"} if melody else set())
+        sources = {key: built.get(key, arranged) for key in files}
+        clean = drumless if drumless is not None and drumless.is_file() else None
+        if clean is not None and references.get("basic") and not any("basic" in used for used in sources.values()):
+            try:
+                # The judge's independent reference: Basic Pitch on the mix without drums.
+                references["basic"] = timed_call("Basic Pitch sans batterie", basic_pitch)(clean)
+            except Exception as error:
+                print(f"Basic Pitch sans batterie indisponible : {error}", flush=True)
         try:
             from evaluate_piano_options import recommend
 
             recommendation = timed_call("juge piano", recommend)(audio, {key: values[1] for key, values in files.items()}, vocals,
-                                       has_voice=bool(melody), references=references)
+                                       has_voice=bool(melody), references=references,
+                                       sources=sources, stems=clean)
         except Exception as error:
             print(f"Comparaison audio piano indisponible : {error}", flush=True)
     return duration, files, recommendation

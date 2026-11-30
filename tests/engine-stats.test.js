@@ -26,3 +26,16 @@ test('counts generated, recommended and chosen versions per engine',async()=>{
   assert.deepStrictEqual([held.recommended,held.community_votes],[1,4]);
   assert.strictEqual(stats.guitar.versions[0].key,'original-v1');
 });
+
+test('piano scores are averaged on the latest judge version only',async()=>{
+  const piano=['pianoarrxml','pianoarrmid','pianoyourxml','pianoyourmid'];
+  const jobs=[
+    {instrument:'piano',downloads:piano,piano_recommendation:{version:3,recommended:'yourmt3',scores:{arrangement:20,yourmt3:90}}},
+    {instrument:'piano',downloads:piano,piano_recommendation:{version:4,recommended:'arrangement',scores:{arrangement:82,yourmt3:78}}},
+  ];
+  const stats=await engineStats(fakeDb(jobs));
+  const score=key=>stats.piano.versions.find(row=>row.key===key).average_score;
+  assert.deepStrictEqual([score('arrangement'),score('yourmt3'),stats.piano.score_version,stats.piano.scored],[82,78,4,1]);
+  // Recommendations of every judge version still count.
+  assert.strictEqual(stats.piano.judged,2);
+});

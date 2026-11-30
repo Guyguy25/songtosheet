@@ -22,3 +22,13 @@ test('a clear winner is recommended without the close flag',()=>{
   assert.strictEqual(result.piano_recommendation_status,undefined);
   assert.strictEqual(result.piano_versions[0].recommended,true);
 });
+
+test('judge v4 shows its pick, summary and criteria like v3',()=>{
+  const value=job({arrangement:81,yourmt3:81},'arrangement');
+  value.piano_recommendation.version=4;
+  value.piano_recommendation.criteria={arrangement:{melody:80,playability:100}};
+  const result=pianoComparison(value);
+  assert.strictEqual(result.piano_versions[0].key,'arrangement');
+  assert.deepStrictEqual(result.piano_versions[0].criteria,{melody:80,playability:100});
+  assert.strictEqual(result.piano_recommendation_summary,'Mélodie mieux suivie.');
+});

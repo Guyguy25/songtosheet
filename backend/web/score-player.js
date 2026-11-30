@@ -157,7 +157,7 @@
       </div>
       <div class="sp-body">
         <div class="sp-sheet" tabindex="0" aria-label="Notation musicale"><p>Chargement de la partition…</p><div class="sp-engraving"></div>
-          <div class="sp-continuation" hidden><div class="sp-continuation-notation" aria-hidden="true"></div>
+          <div class="sp-continuation" hidden><div class="sp-continuation-notation" aria-hidden="true"></div><div class="sp-continuation-marks" aria-hidden="true"></div>
           <div class="sp-continuation-label"><span class="sp-lock-badge"><span aria-hidden="true">🔒</span> Suite masquée</span>
             <strong></strong><div class="sp-lock-progress" aria-hidden="true"><span></span></div><p></p>
             <a class="sp-lock-cta" href="/upgrade" data-unlock="partition" aria-haspopup="dialog">Débloquer la suite du morceau <span aria-hidden="true">↗</span></a></div></div>
@@ -633,6 +633,45 @@
       }
       onReady?.(0);
     }
+    // La suite floutée a la longueur du reste du morceau : 30 s sur 2 min → les 3/4 de la page sont flous.
+    // Le décor reprend l'aperçu lui-même, flouté dans l'image : la suite n'est jamais envoyée au navigateur.
+    function sizeContinuation(){
+      const continuation=get('.sp-continuation');
+      if(!continuation||continuation.hidden)return;
+      const base=engraving.offsetHeight;
+      if(!base)return;
+      const longer=sourceDuration>previewDuration+.05;
+      const rest=longer?(sourceDuration-previewDuration)/previewDuration:1;
+      const height=Math.round(Math.min(base*rest,base*12,26000));
+      continuation.style.setProperty('--sp-cont-h',Math.max(430,height)+'px');
+      const art=engraving.querySelector('svg');
+      const notation=get('.sp-continuation-notation');
+      if(art){
+        let markup=new XMLSerializer().serializeToString(art);
+        const open=markup.indexOf('>')+1;
+        markup=markup.slice(0,open)+'<defs><filter id="sp-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="5"/></filter></defs><g filter="url(#sp-blur)">'+
+          markup.slice(open,markup.lastIndexOf('</svg>'))+'</g></svg>';
+        notation.replaceChildren();
+        notation.classList.add('is-score');
+        notation.style.backgroundImage=`url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}")`;
+        notation.style.backgroundSize=`${art.getBoundingClientRect().width||engraving.clientWidth}px auto`;
+      }
+      const marks=get('.sp-continuation-marks');
+      marks.replaceChildren();
+      if(!longer)return;
+      const total=Math.max(430,height),span=sourceDuration-previewDuration;
+      const step=span>240?60:30;
+      const add=(at,text,end)=>{
+        const mark=document.createElement('span');
+        mark.className='sp-continuation-mark'+(end?' is-end':'');
+        mark.style.top=Math.round(at)+'px';
+        mark.textContent=text;
+        marks.append(mark);
+      };
+      for(let t=Math.ceil((previewDuration+1)/step)*step;t<sourceDuration-step/2;t+=step)
+        if((t-previewDuration)/span*total>360)add((t-previewDuration)/span*total,time(t));
+      add(total-34,`🔒 Fin du morceau · ${time(Math.round(sourceDuration))}`,true);
+    }
     async function drawSheet(){
       get('.sp-technique-key').hidden=!guitar||kind?.value!=='tab';
       const continuation=get('.sp-continuation');
@@ -645,13 +684,14 @@
           instrument,kind?kind.value==='tab':preferTab)||'').repeat(3);
         get('.sp-lock-cta').dataset.unlock=(kind?kind.value==='tab':preferTab)?'tablature':'partition';
         const seconds=Math.round(previewDuration);
+        const share=Math.max(1,Math.min(99,Math.round(previewDuration/sourceDuration*100)));
         get('.sp-continuation-label strong').textContent=longer
-          ?`Tu n’as accès qu’aux ${seconds} premières secondes`:`Tu n’as accès qu’à un extrait de ${seconds} secondes`;
+          ?`Tu n’as accès qu’à ${share} % du morceau`:`Tu n’as accès qu’à un extrait de ${seconds} secondes`;
         get('.sp-lock-progress').hidden=!longer;
         if(longer)get('.sp-lock-progress span').style.width=Math.max(4,Math.min(100,previewDuration/sourceDuration*100))+'%';
         get('.sp-continuation-label p').textContent=(longer
-          ?`Ton aperçu couvre ${time(seconds)} sur ${time(Math.round(sourceDuration))}.`:'La suite du morceau est masquée.')+
-          ' Découvre les offres pour accéder au morceau complet.';
+          ?`Ton aperçu couvre ${time(seconds)} sur ${time(Math.round(sourceDuration))}. Tout ce qui est flouté en dessous, c’est la suite de ta partition.`
+          :'La suite du morceau est masquée, juste en dessous.')+' Débloque-la pour jouer le morceau jusqu’au bout.';
         // A paying account is not locked out: the whole song is one click away, launched by them.
         const user=window.SongToSheetCurrentUser;
         const paid=(user?.plan||'free')!=='free';
@@ -719,6 +759,7 @@
         scoreLine.setAttribute('aria-hidden','true');
         engraving.append(scoreLine);
         sheetStatus.hidden=true;syncScore(now(),playing);
+        sizeContinuation();
       }catch{
         if(current!==loadId||signal.aborted)return;
         sheetStatus.hidden=false;sheetStatus.textContent='La notation ne s’affiche pas. Tu peux utiliser le PDF ou le MusicXML.';

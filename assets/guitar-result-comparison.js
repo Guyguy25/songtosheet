@@ -356,6 +356,23 @@
       change.onclick = () => back.onclick();
       const dock = add(root, 'div', 'cmp-dock');
       const dockLearn = add(dock, 'div', 'cmp-dock-learn');
+      // Piano sur mobile : le clavier de la version choisie vit dans la barre du bas, visible pendant la lecture.
+      const dockKeys = add(dock, 'div', 'cmp-dock-keys');
+      const mobile = matchMedia('(max-width: 720px)');
+      const placeKeyboard = () => {
+        const current = focused || (single ? cards[0] : null);
+        for (const card of cards) {
+          const keys = card.keyboard ??= card.element.querySelector('.sp-keyboard');
+          if (!keys) continue;
+          card.keyboardHome ??= keys.parentElement;
+          const docked = piano && mobile.matches && card === current;
+          if (docked && keys.parentElement !== dockKeys) dockKeys.append(keys);
+          else if (!docked && keys.parentElement !== card.keyboardHome) card.keyboardHome.prepend(keys);
+        }
+        root.classList.toggle('has-dock-keys', dockKeys.childElementCount > 0);
+      };
+      mobile.addEventListener('change', placeKeyboard);
+      signal.addEventListener('abort', () => mobile.removeEventListener('change', placeKeyboard));
       const dockRow = add(dock, 'div', 'cmp-dock-row');
       const dockPlay = add(dockRow, 'button', 'cmp-dock-play');
       dockPlay.type = 'button';
@@ -456,6 +473,7 @@
           link.textContent = '🎮 Apprendre en jouant';
           dockLearn.append(link);
         }
+        placeKeyboard();
         syncPicker();
         if (!piano) for (const card of cards) card.player?.setZoom((item || single) && matchMedia('(min-width: 900px)').matches ? 1.3 : 1);
         showChords();

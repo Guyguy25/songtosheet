@@ -264,24 +264,15 @@ body:has(.unlock-dialog[open]) { overflow: hidden; }
   #pricing-view .upgrade-grid { row-gap: 25px; }
 }
 
-.sp-continuation::after,
+/* La suite floutée du lecteur (.sp-continuation) a son propre style clair : voir score-player.css. */
 .flow-score-continuation.flow-paywall-area::after {
   background: linear-gradient(180deg, #2b1a46a8, #191022e8 35%, #20152cc4 76%, #160e24eb);
 }
-.sp-continuation .sp-continuation-label {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #fff;
-}
-.sp-continuation .sp-continuation-label p,
 .flow-score-continuation .flow-paywall-overlay p {
   color: #e6ddf3;
   text-shadow: none;
 }
 .flow-score-continuation .flow-paywall-overlay h2 { color: #fff; text-shadow: none; }
-.sp-continuation .sp-lock-progress,
 .flow-score-continuation .flow-paywall-progress { background: #ffffff35; }
-.sp-continuation .sp-lock-cta { width: auto; }
 .upgrade-notice{max-width:760px;margin:0 auto 18px;padding:12px 16px;border-radius:12px;background:#fff4e5;color:#7a4b12;font-size:14px;font-weight:650;text-align:center}
 .upgrade-notice[hidden]{display:none}

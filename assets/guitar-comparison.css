@@ -177,3 +177,13 @@
   body.cmp-playing.cmp-settings-open .score-tools .guitar-comparison-back:not([hidden]) { margin-top:12px; height:42px; }
   body.cmp-playing.cmp-settings-open .score-tools .cmp-sheet-close { display:flex; justify-content:center; margin-top:12px; min-height:46px; }
 }
+
+/* Piano : clavier compact fixé dans la barre du bas (il suit les notes jouées tout seul). */
+@media (max-width: 720px) {
+  .guitar-comparison.has-dock-keys:not(.is-picking) { padding-bottom:225px; }
+  .cmp-dock-keys:empty { display:none; }
+  .cmp-dock-keys .sp-keyboard { margin:0 -14px 8px; padding:6px 0; background:#161220; scrollbar-width:none; }
+  .cmp-dock-keys .sp-keyboard::-webkit-scrollbar { display:none; }
+  .cmp-dock-keys .sp-keyboard svg { width:560px; min-width:560px; }
+  .has-dock-keys .cmp-dock-learn-btn { min-height:38px; margin-bottom:8px; font-size:14px; }
+}

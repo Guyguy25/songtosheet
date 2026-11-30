@@ -1,6 +1,9 @@
 {
   "version": 2,
   "framework": null,
+  "regions": [
+    "cdg1"
+  ],
   "functions": {
     "api/player-assets.js": {
       "includeFiles": "node_modules/{opensheetmusicdisplay/{LICENSE,build/opensheetmusicdisplay.min.js},@tonejs/midi/{LICENSE.md,build/Midi.js}}"

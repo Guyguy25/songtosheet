@@ -70,3 +70,65 @@
 .guitar-option.is-complete .guitar-option-vote { display:none; }
 .guitar-option-open { box-sizing:border-box; width:100%; justify-content:center; text-align:center; text-decoration:none; }
 .piano-comparison-grid .guitar-option-open { margin-top:auto; }
+
+/* ---------- Mobile : choisir sa version en une étape claire ----------
+   Desktop inchangé : ces éléments n'existent visuellement que sous 720 px. */
+.cmp-steps,.cmp-intro,.cmp-tabs,.cmp-meters,.cmp-listen,.cmp-cta { display:none; }
+@media (max-width: 720px) {
+  .guitar-comparison.is-picking { margin-top:0; }
+  .guitar-comparison.is-picking .cmp-steps { display:flex; gap:6px; margin:0 0 16px; padding:0; list-style:none; }
+  .cmp-steps li { flex:1; display:flex; align-items:center; gap:6px; padding-bottom:9px; border-bottom:3px solid #e8e3f3; color:#6f6880; font-size:12px; }
+  .cmp-steps li span { width:18px; height:18px; flex:none; display:grid; place-items:center; border-radius:50%; background:#e8e3f3; font-size:11px; font-weight:750; }
+  .cmp-steps li.is-on { border-color:#6d48d2; color:#1d1733; font-weight:650; }
+  .cmp-steps li.is-on span { background:#6d48d2; color:#fff; }
+  .guitar-comparison.is-picking > h2 { display:none; }
+  .guitar-comparison.is-picking .cmp-intro { display:block; }
+  .cmp-intro h2 { margin:0 0 4px; text-align:left; font-size:20px; line-height:1.25; }
+  .cmp-intro p { margin:0; color:#625a71; font-size:14px; line-height:1.45; }
+  .guitar-comparison.is-picking .guitar-comparison-status { text-align:left; }
+  .guitar-comparison.is-picking .guitar-comparison-status.is-info { display:none; }
+
+  .guitar-comparison.is-picking .cmp-tabs { display:flex; gap:8px; margin:16px -14px 0; padding:9px 14px 4px; overflow-x:auto; scrollbar-width:none; }
+  .cmp-tabs::-webkit-scrollbar { display:none; }
+  .cmp-tab { position:relative; flex:1 0 30%; min-width:104px; padding:10px 10px 9px; border:1.5px solid #e6ddf3; border-radius:12px; background:#fff; color:#1d1733; text-align:left; font:inherit; cursor:pointer; }
+  .cmp-tab b { display:block; font-size:13.5px; line-height:1.25; }
+  .cmp-tab small { display:block; margin-top:2px; color:#6f6880; font-size:11.5px; }
+  .cmp-tab[aria-selected="true"] { border-color:#6d48d2; background:#f3eeff; box-shadow:0 0 0 3px rgba(109,72,210,.13); }
+  .cmp-tab-star { position:absolute; top:-9px; right:8px; padding:2px 7px; border-radius:999px; background:#6d48d2; color:#fff; font-size:10px; font-weight:750; }
+
+  .guitar-comparison.is-picking .guitar-comparison-grid { margin-top:12px; }
+  .guitar-comparison.is-picking .guitar-option.is-tab-hidden { display:none !important; }
+  .guitar-comparison.is-picking .guitar-option { padding:14px; background:#fff; }
+  .guitar-comparison.is-picking .guitar-option-header .btn { display:none; }
+  .guitar-comparison.is-picking .piano-option-criteria { display:none; }
+  .guitar-comparison.is-picking :is(.guitar-option-vote,.guitar-option-open) { display:none; }
+
+  .guitar-comparison.is-picking .cmp-meters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 16px 0; }
+  .cmp-meters div { min-width:0; }
+  .cmp-meters div { padding:8px 10px; border-radius:9px; background:#f7f5fc; }
+  .cmp-meters dt { margin-bottom:5px; color:#625a71; font-size:11.5px; }
+  .cmp-meters dd { display:flex; align-items:center; gap:3px; margin:0; }
+  .cmp-meters i { flex:1; height:6px; border-radius:3px; background:#e8e3f3; }
+  .cmp-meters i.on { background:#6d48d2; }
+  .cmp-meters b { margin-left:5px; font-size:11.5px; white-space:nowrap; }
+  .cmp-meters i { min-width:0; }
+
+  .guitar-comparison.is-picking .cmp-listen { display:flex; align-items:center; gap:12px; width:calc(100% - 32px); margin:12px 16px 4px; padding:10px 12px; border:1.5px solid #e6dcff; border-radius:14px; background:#f3eeff; color:#1d1733; text-align:left; font:inherit; cursor:pointer; }
+  .cmp-listen:hover { border-color:#6d48d2; }
+  .cmp-listen:disabled { opacity:.6; cursor:default; }
+  .cmp-listen-ico { position:relative; width:40px; height:40px; flex:none; border-radius:50%; background:#6d48d2; }
+  .cmp-listen-ico::before { content:""; position:absolute; left:15px; top:12px; border-left:13px solid #fff; border-top:8px solid transparent; border-bottom:8px solid transparent; }
+  .cmp-listen-ico.is-playing::before { left:13px; top:13px; width:4px; height:14px; border:0; background:#fff; box-shadow:9px 0 0 #fff; }
+  .cmp-listen-text { display:grid; }
+  .cmp-listen-text strong { font-size:14.5px; }
+  .cmp-listen-text small { color:#625a71; font-size:12px; }
+
+  .guitar-comparison.is-picking .guitar-option-player .sp-sheet { height:300px; max-height:300px; }
+
+  .guitar-comparison.is-picking .cmp-cta { display:block; position:sticky; bottom:0; z-index:5; margin:0 -14px; padding:12px 14px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid #e9e5f0; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); }
+  .cmp-cta .btn { width:100%; min-height:50px; justify-content:center; font-size:15px; border-radius:14px; }
+  .cmp-cta p { margin:7px 0 0; text-align:center; color:#6f6880; font-size:12px; }
+
+  /* Pendant le choix, l'en-tête ne garde que le titre : lecture, téléchargement et Apprendre arrivent à l'étape 2. */
+  body.cmp-picking .score-bar :is(.score-bar-controls,.score-download,.score-learn) { display:none; }
+}

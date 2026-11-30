@@ -10,6 +10,22 @@
     return node;
   };
 
+  // Mobile : chaque version tient en un onglet court, avec deux jauges lisibles au lieu des pourcentages.
+  const TAB_HINTS = {solo:'Note à note', arrangement:'Deux mains', playable:'Débutant', yourmt3:'Toutes les notes',
+    basic:'Relevé brut', reduction:'Mélodie et accords'};
+  const tabHint = key => TAB_HINTS[key] || (key.startsWith('solo-') ? 'Mélodie' : key.startsWith('held-') ? 'Accords tenus' :
+    key.startsWith('rhythm-') ? 'Rythmique' : '');
+  const LEVELS = ['Faible', 'Moyenne', 'Bonne', 'Très bonne', 'Excellente'];
+  function meter(parent, label, value) {
+    const level = [40, 60, 75, 90].filter(threshold => value >= threshold).length;
+    const item = add(parent, 'div', '');
+    add(item, 'dt', '', label);
+    const bar = add(item, 'dd', '');
+    bar.title = `${value} %`;
+    for (let i = 0; i < 5; i++) add(bar, 'i', i <= level ? 'on' : '');
+    add(bar, 'b', '', LEVELS[level]);
+  }
+
   const pitchClasses = {C:0, D:2, E:4, F:5, G:7, A:9, B:11};
   const pitchNames = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
   const chordKinds = {
@@ -142,7 +158,7 @@
     const bar = document.getElementById('score-bar-controls');
     const versionLinks = document.getElementById('score-download-version');
     let active, frame, position = 0, token, saving = false;
-    let showPlay = () => {}, showVoice = () => {}, justVoted = false;
+    let showPlay = () => {}, showVoice = () => {}, syncPicker = () => {}, justVoted = false;
     let voiceEnabled = false, voiceRequest, voiceVolume = .4;
     const loadVocals = job.downloads?.includes('vocals') ? () => {
       voiceRequest ??= fetch(exportUrl('vocals'), {signal}).then(response => {
@@ -179,6 +195,8 @@
         }
         card.vote.disabled = chosen || (!piano && !data.token) || saving || card.listen.disabled;
       }
+      const info = !data.selected && !data.votingUnavailable && !['close', 'uncertain'].includes(data.recommendationStatus);
+      status.classList.toggle('is-info', info);
       status.textContent = data.selected ? (justVoted ? 'Ton choix a été enregistré.' : '') :
         data.votingUnavailable ? 'Le vote est momentanément indisponible. Tu peux écouter les versions.' :
         data.recommendationStatus === 'close' ? (data.versions.some(version => version.recommended) ?
@@ -188,6 +206,7 @@
         piano && data.versions.some(version => version.recommended) ?
           (data.summary ? 'L’IA a écouté le morceau et comparé chaque version : la plus fidèle et jouable porte le badge.' :
             'Le badge indique la version qui se rapproche le plus du morceau selon l’analyse audio.') : '';
+      syncPicker();
     }
 
     function display(data) {
@@ -212,6 +231,22 @@
         diagrams.replaceChildren(...shapes.map(chordDiagram));
         chords.hidden = !shapes.length;
       };
+      // Étape 1 sur mobile : où on en est, combien de versions, et un onglet par version.
+      const steps = add(root, 'ol', 'cmp-steps');
+      steps.setAttribute('aria-label', 'Étapes');
+      for (const [number, text] of [['1', 'Choisis ta version'], ['2', 'Joue ta partition']]) {
+        const step = add(steps, 'li', number === '1' ? 'is-on' : '');
+        add(step, 'span', '', number);
+        step.append(text);
+      }
+      root.insertBefore(steps, heading);
+      const intro = add(root, 'div', 'cmp-intro');
+      add(intro, 'h2', '', `On a préparé ${data.versions.length} versions de ton morceau`);
+      add(intro, 'p', '', 'Compare-les, écoute-les, puis garde celle qui te convient.');
+      root.insertBefore(intro, heading);
+      const tabs = add(root, 'div', 'cmp-tabs');
+      tabs.setAttribute('role', 'tablist');
+      tabs.setAttribute('aria-label', piano ? 'Versions de la partition' : 'Versions de la tablature');
       const grid = add(root, 'div', 'guitar-comparison-grid' + (piano ? ' piano-comparison-grid' : ''));
       grid.dataset.count = data.versions.length;
       const transport = add(bar || root, 'div', 'guitar-comparison-transport');
@@ -311,6 +346,9 @@
         playButton.disabled = !cards.some(card => card.available && !card.listen.disabled);
         for (const card of cards) {
           card.listen.textContent = card === active ? 'Pause' : 'Écouter';
+          card.bigListen.querySelector('strong').textContent = card === active ? 'Pause' : `Écouter « ${card.title} »`;
+          card.bigListen.querySelector('.cmp-listen-ico').classList.toggle('is-playing', card === active);
+          card.bigListen.disabled = card.listen.disabled;
           card.element.classList.toggle('is-playing', card === active);
         }
       };
@@ -347,6 +385,10 @@
         root.classList.toggle('is-single', Boolean(item) || single);
         back.hidden = !item || single;
         focused = item;
+        const picking = !item && cards.filter(card => card.available).length > 1;
+        root.classList.toggle('is-picking', picking);
+        document.body.classList.toggle('cmp-picking', picking);
+        syncPicker();
         if (!piano) for (const card of cards) card.player?.setZoom((item || single) && matchMedia('(min-width: 900px)').matches ? 1.3 : 1);
         showChords();
         showDownloads();
@@ -408,6 +450,27 @@
           const row = add(card, 'p', 'piano-option-criteria', parts.join(' · '));
           row.title = 'Mesures de l’analyse audio comparée au morceau original';
         }
+        const measuredAll = version.criteria || {};
+        const fidelity = Number.isInteger(version.fidelity) ? version.fidelity : null;
+        if (fidelity !== null || Number.isInteger(measuredAll.playability)) {
+          const meters = add(card, 'dl', 'cmp-meters');
+          if (fidelity !== null) meter(meters, 'Fidèle à l’original', fidelity);
+          if (Number.isInteger(measuredAll.playability)) meter(meters, 'Facile à jouer', measuredAll.playability);
+        }
+        const bigListen = add(card, 'button', 'cmp-listen');
+        bigListen.type = 'button';
+        bigListen.disabled = true;
+        add(bigListen, 'span', 'cmp-listen-ico').setAttribute('aria-hidden', 'true');
+        const listenText = add(bigListen, 'span', 'cmp-listen-text');
+        add(listenText, 'strong', '', `Écouter « ${title} »`);
+        add(listenText, 'small', '', 'Écoute avant de choisir');
+        const tab = add(tabs, 'button', 'cmp-tab');
+        tab.type = 'button';
+        tab.setAttribute('role', 'tab');
+        if (version.recommended) add(tab, 'span', 'cmp-tab-star', version.recommendation_source === 'ai' ? '★ IA' : '★');
+        add(tab, 'b', '', title);
+        const hintText = tabHint(version.key);
+        if (hintText) add(tab, 'small', '', hintText);
         const score = add(card, 'section', 'score-player guitar-option-player');
         const vote = add(card, 'button', 'btn btn-primary guitar-option-vote', 'Choisir cette version');
         vote.type = 'button';
@@ -421,7 +484,9 @@
           open.href = '/app/' + encodeURIComponent(fullId);
           open.dataset.openJob = fullId;
         }
-        const item = {key: version.key, element:card, badge, listen, vote, title, files: version, player: null, summary};
+        const item = {key: version.key, element:card, badge, listen, vote, title, files: version, player: null, summary, bigListen, tab};
+        bigListen.onclick = () => listen.onclick();
+        tab.onclick = () => showTab(item);
         cards.push(item);
         item.player = window.SongToSheetPlayer.mount(score, {
           scoreUrl: exportUrl(version.score), midiUrl: exportUrl(version.midi),
@@ -437,6 +502,7 @@
           onReady(duration) {
             if (!duration) return;
             listen.disabled = false;
+            bigListen.disabled = false;
             seek.disabled = false;
             seek.max = Math.max(Number(seek.max), duration);
             item.player.seek(position);
@@ -510,6 +576,46 @@
           unlockLabel.dataset.paidLabel = job.full_jobs?.[version.key] ? 'Voir le morceau entier' : 'Générer la suite';
         }
       }
+      // Mobile : une seule action, toujours visible, pour la version affichée.
+      const cta = add(root, 'div', 'cmp-cta');
+      const ctaButton = add(cta, 'button', 'btn btn-primary');
+      ctaButton.type = 'button';
+      const ctaNote = add(cta, 'p', '', 'Tu pourras changer de version à tout moment.');
+      let shown = null;
+      const primary = card => card.element.querySelector('.guitar-option-open') || card.vote;
+      ctaButton.onclick = () => shown && primary(shown).click();
+      function showTab(item, scroll = true) {
+        if (!item) return;
+        if (active && active !== item) {
+          position = active.player.position();
+          active.player.pause();
+          active = null;
+          cancelAnimationFrame(frame);
+          update(position);
+          showPlay();
+        }
+        shown = item;
+        syncPicker();
+        if (scroll) item.tab.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'});
+      }
+      syncPicker = () => {
+        const available = cards.filter(card => card.available);
+        if (!shown || !shown.available) shown = available.find(card => card.key === data.selected) ||
+          available.find(card => !card.badge.hidden) || available[0] || null;
+        for (const card of cards) {
+          card.tab.hidden = !card.available;
+          card.tab.setAttribute('aria-selected', String(card === shown));
+          card.element.classList.toggle('is-tab-hidden', card !== shown);
+        }
+        tabs.hidden = available.length < 2;
+        if (!shown) { cta.hidden = true; return; }
+        const action = primary(shown);
+        const label = action.textContent;
+        ctaButton.textContent = /^Choisir/.test(label) ? `Continuer avec « ${shown.title} »` : label;
+        ctaButton.disabled = action.disabled;
+        cta.hidden = action.hidden;
+        ctaNote.hidden = Object.keys(owned).length > 0;
+      };
       update(0);
       decorate(data);
       const selected = cards.find(card => card.key === data.selected);
@@ -532,6 +638,7 @@
       for (const card of cards) card.player?.();
       bar?.replaceChildren();
       versionLinks?.replaceChildren();
+      document.body.classList.remove('cmp-picking');
       root.remove();
     };
   }

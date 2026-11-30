@@ -38,6 +38,9 @@
     [/^(\d+) aperçus? gratuits?$/, '$1 free preview(s)'],
     [/^(\d+(?:[.,]\d+)?) Mo$/, '$1 MB'],
     [/^Lien (\w+) reconnu/, '$1 link recognised'],
+    [/^On a préparé (\d+) versions de ton morceau$/, 'We made $1 versions of your song'],
+    [/^Continuer avec « (.+) »$/, 'Continue with “$1”'],
+    [/^Écouter « (.+) »$/, 'Listen to “$1”'],
   ];
 
   // Clés avec nombres variables : "{n} notes estimées." → "{n} estimated notes."

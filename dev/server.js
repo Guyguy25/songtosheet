@@ -36,6 +36,22 @@ const jobs=[
 ];
 jobs.push({...base,id:'exemple-piano',title:'Balade d’exemple (piano)',instrument:'piano',format:'partition',guitar_compare:false,guitar_goal:undefined,
   created_at:now-5000,downloads:['mid','musicxml','pdf']});
+// Démo piano : trois versions à comparer (Sonatine op. 36 n°1 de Clementi, domaine public).
+const piano=path.join(__dirname,'piano-example');
+Object.assign(files,{pianosoloxml:path.join(piano,'original.musicxml'),pianosolomid:path.join(piano,'original.mid'),
+  pianoarrxml:path.join(piano,'facile.musicxml'),pianoarrmid:path.join(piano,'facile.mid'),
+  pianoeasyxml:path.join(piano,'melodie.musicxml'),pianoeasymid:path.join(piano,'melodie.mid')});
+jobs.push({...base,id:'exemple-piano-versions',title:'Sonatine en do majeur (piano, 3 versions)',instrument:'piano',format:'partition',
+  guitar_compare:false,guitar_goal:undefined,created_at:now-4000,duration:183,preview_limit:30,preview_duration:24.6,
+  downloads:['mid','musicxml','pianosoloxml','pianosolomid','pianoarrxml','pianoarrmid','pianoeasyxml','pianoeasymid','vocals'],
+  piano_recommendation_status:'clear',piano_recommendation_summary:'le rythme colle aux attaques de l’original et elle reste confortable à jouer à deux mains.',
+  piano_versions:[
+    {key:'solo',label:'Piano original',hint:'Le piano de l’enregistrement, note à note',score:'pianosoloxml',midi:'pianosolomid',recommended:true,
+      fidelity:84,criteria:{melody:26,harmony:83,rhythm:88,playability:100}},
+    {key:'arrangement',label:'Arrangement deux mains',hint:'Mélodie à la main droite, accords à la main gauche',score:'pianoarrxml',midi:'pianoarrmid',recommended:false,
+      fidelity:71,criteria:{melody:24,harmony:81,rhythm:70,playability:100}},
+    {key:'playable',label:'Piano facile',hint:'Mélodie et basse simple, idéal pour débuter',score:'pianoeasyxml',midi:'pianoeasymid',recommended:false,
+      fidelity:52,criteria:{melody:61,harmony:40,rhythm:66,playability:100}}]});
 for(let i=1;i<=7;i++)jobs.push({...base,id:'exemple-ancien-'+i,title:'Ancienne partition '+i,created_at:now-(3+i)*86400,
   downloads:['mid','musicxml','tab','pdf','solotab','solomid','rhythmtab','rhythmmid']});
 const choices={'exemple-choisi':'solo-demo'};
@@ -74,6 +90,7 @@ http.createServer(async(req,res)=>{
     if(req.method==='POST'){
       const data=await body(req);
       if(data.action==='guitar_vote'){choices[data.id]=data.choice;return json(res,200,{selected:data.choice});}
+      if(data.action==='piano_choice'){const job=jobs.find(item=>item.id===data.id);if(job)job.piano_choice=data.choice;return json(res,200,{selected:data.choice});}
       return json(res,400,{detail:'Action indisponible dans la démo locale.'});
     }
     const id=url.searchParams.get('id');
@@ -81,7 +98,7 @@ http.createServer(async(req,res)=>{
     const kind=url.searchParams.get('download');
     if(Object.hasOwn(files,kind)){
       // Compte gratuit : seul le relevé des 30 premières secondes est servi, jamais la suite.
-      const limited=jobs.find(item=>item.id===id)?.preview_limit&&/\.(musicxml|mid)$/.test(files[kind]);
+      const limited=!path.isAbsolute(files[kind])&&jobs.find(item=>item.id===id)?.preview_limit&&/\.(musicxml|mid)$/.test(files[kind]);
       const name=limited?files[kind].replace('.','-apercu.'):files[kind];
       const file=path.isAbsolute(name)?name:path.join(example,name);
       return send(res,file,req.headers['sec-fetch-dest']==='empty'?null:'exemple-'+kind+path.extname(file));

@@ -1,0 +1,26 @@
+name: Rapport du juge (lecture seule, temporaire)
+on:
+  push:
+    branches: [stats-lecture]
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DB_NAME: ${{ secrets.MONGODB_DB_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      # The repository is public: the report is encrypted before it is uploaded.
+      - run: |
+          node .github/scripts/engine_report.js > report.json
+          gpg --batch --import .github/scripts/report-key.asc
+          gpg --batch --trust-model always --encrypt --armor -r "$(gpg --list-keys --with-colons | awk -F: '/^uid/{print $10; exit}')" -o report.asc report.json
+          rm report.json
+      - uses: actions/upload-artifact@v4
+        with: {name: report, path: report.asc, retention-days: 1}

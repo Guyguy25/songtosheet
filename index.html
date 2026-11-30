@@ -79,6 +79,9 @@
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/assets/tb-analytics.js?v=2"></script>
   <script>document.documentElement.classList.toggle('has-overlay-header', /^\/(?:tarifs\/?|upgrade\/?)?$/.test(location.pathname.toLowerCase()));</script>
+  <!-- Pages autres que l'accueil (/app, connexion, tarifs…) : on ne montre pas la landing le temps que le compte soit vérifié. -->
+  <script>(function(){var p=(location.pathname.replace(/\/+$/,'')||'/').toLowerCase();if(p!=='/'){document.documentElement.classList.add('booting');setTimeout(function(){document.documentElement.classList.remove('booting');},10000);}})();</script>
+  <style>html.booting #landing,html.booting #public-header,html.booting #public-footer{display:none!important}html.booting body{background:#f9f9fc}html.booting body::after{content:"";position:fixed;left:50%;top:50%;z-index:999;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #e6dcff;border-top-color:#6d48d2;border-radius:50%;opacity:0;animation:boot-spin .8s linear infinite,boot-show .2s .35s forwards}@keyframes boot-spin{to{transform:rotate(360deg)}}@keyframes boot-show{to{opacity:1}}@media(prefers-reduced-motion:reduce){html.booting body::after{animation:boot-show .2s .35s forwards}}</style>
   
   <link rel="stylesheet" href="/assets/conversion-flow.css?v=9" />
   <link rel="stylesheet" href="/assets/site-ui.css?v=7" />
@@ -1531,6 +1534,7 @@
   function takeReturn(){try{const path=sessionStorage.getItem(returnKey);sessionStorage.removeItem(returnKey);return path&&parseAppPath(path)?path:null;}catch{return null;}}
 
   function renderRoute(){
+    document.documentElement.classList.remove('booting');
     clearInterval(state.poll);state.poll=null;menuClose();
     if($('start-dialog')?.open)$('start-dialog').close();
     const pathname=(location.pathname.replace(/\/$/,'')||'/').toLowerCase();

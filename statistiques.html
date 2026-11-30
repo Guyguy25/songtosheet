@@ -58,6 +58,8 @@
     if (row.chosen_rate < 10 && row.recommended_rate < 10) return ['drop', 'Candidate au retrait'];
     return ['watch', 'À surveiller'];
   };
+  // Share of user choices that match the AI's recommendation (admin choices excluded).
+  const agreement = value => !value?.choices ? '—' : `${value.rate} % (${value.agreed}/${value.choices})`;
   const seconds = value => value === null ? '—' : `${Math.round(value)} s`;
   const rate = (cell, value, count) => {
     cell.className = 'num';
@@ -76,6 +78,8 @@
       ['Partitions', data.jobs], ['Avec recommandation IA', data.judged], ['Avec choix utilisateur', data.chosen],
       ['Durée moyenne aperçu', seconds(data.average_seconds.preview)],
       ['Durée moyenne morceau entier', seconds(data.average_seconds.full)],
+      ['Accord IA / utilisateurs', agreement(data.agreement)],
+      ...(data.previous_agreement?.choices ? [['Accord avec l’ancien juge', agreement(data.previous_agreement)]] : []),
     ]) {
       const fact = element('div', 'fact');
       fact.append(element('b', '', String(value)), label);

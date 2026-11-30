@@ -242,6 +242,14 @@
     {
       "source": "/en/learn/songsterr-alternative",
       "destination": "/outils/blog/en/learn/songsterr-alternative.html"
+    },
+    {
+      "source": "/apprendre/partition-ou-tablature",
+      "destination": "/outils/blog/apprendre/partition-ou-tablature.html"
+    },
+    {
+      "source": "/en/learn/sheet-music-vs-tab",
+      "destination": "/outils/blog/en/learn/sheet-music-vs-tab.html"
     }
   ],
   "headers": [

@@ -516,7 +516,7 @@ ${LANDING_LINKS.map(h => `  <link rel="stylesheet" href="${h}">`).join('\n')}
   <link rel="stylesheet" href="/assets/seo-pages.css?v=${CSS_V}">
   <script src="/assets/i18n.js?v=2"></script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <script defer src="/assets/tb-analytics.js?v=1"></script>
+  <script defer src="/assets/tb-analytics.js?v=2"></script>
   <script type="application/ld+json">${JSON.stringify(jsonLd(p, lang))}</script>
 </head>
 <body class="has-public-header">
@@ -646,7 +646,7 @@ ${LANDING_LINKS.map(h => `  <link rel="stylesheet" href="${h}">`).join('\n')}
   <link rel="stylesheet" href="/assets/seo-pages.css?v=${CSS_V}">
   <script src="/assets/i18n.js?v=2"></script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <script defer src="/assets/tb-analytics.js?v=1"></script>
+  <script defer src="/assets/tb-analytics.js?v=2"></script>
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body class="has-public-header">
@@ -714,7 +714,7 @@ ${LANDING_LINKS.map(h => `  <link rel="stylesheet" href="${h}">`).join('\n')}
   <link rel="stylesheet" href="/assets/seo-pages.css?v=${CSS_V}">
   <script src="/assets/i18n.js?v=2"></script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <script defer src="/assets/tb-analytics.js?v=1"></script>
+  <script defer src="/assets/tb-analytics.js?v=2"></script>
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body class="has-public-header">

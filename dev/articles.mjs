@@ -11,7 +11,7 @@ export const HUBS = {
     kicker: '📚 Apprendre', h1: 'Apprends à lire <em>et à jouer</em> tes morceaux.',
     lead: 'Des guides clairs pour lire une tablature ou une partition, et passer plus vite du morceau que tu écoutes au morceau que tu joues.',
     listTitle: 'Les guides', readLabel: 'Lire le guide →', minutes: 'min de lecture',
-    soonTitle: 'Bientôt', soon: ['Partition ou tablature : laquelle choisir ?', 'Morceaux faciles à la guitare pour débutant', 'Relever un morceau à l’oreille (et comment l’IA le fait)'],
+    soonTitle: 'Bientôt', soon: ['Morceaux faciles à la guitare pour débutant', 'Relever un morceau à l’oreille (et comment l’IA le fait)'],
   },
   en: {
     path: 'en/learn', alt: 'apprendre', nav: 'Learn',
@@ -20,7 +20,7 @@ export const HUBS = {
     kicker: '📚 Learn', h1: 'Learn to read <em>and play</em> your songs.',
     lead: 'Clear guides to read tabs and sheet music, and get from the song you listen to, to the song you play, faster.',
     listTitle: 'Guides', readLabel: 'Read the guide →', minutes: 'min read',
-    soonTitle: 'Coming soon', soon: ['Sheet music or tab: which one should you pick?', 'Easy guitar songs for beginners', 'Learning a song by ear (and how AI does it)'],
+    soonTitle: 'Coming soon', soon: ['Easy guitar songs for beginners', 'Learning a song by ear (and how AI does it)'],
   },
 };
 
@@ -417,6 +417,120 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
         ['Does Tablurio do drum sheet music?', 'No, Tablurio covers guitar, piano and vocals, with bass in beta.'],
       ],
       ctaTitle: 'The tab that doesn’t exist yet', ctaText: 'Paste a link and get the tab. 3 free 30-second previews.', ctaBtn: 'Generate a tab ↗', ctaHref: '/en/guitar-tab-generator',
+    },
+  },
+  {
+    id: 'partition-ou-tablature',
+    tools: ['tablature-guitare', 'partition-piano'],
+    date: '2026-11-30',
+    minutes: 7,
+    fr: {
+      slug: 'partition-ou-tablature',
+      title: 'Partition ou tablature : laquelle choisir ? | Tablurio',
+      description: 'Partition ou tablature : ce que chacune indique vraiment, leurs limites, et laquelle choisir selon ton instrument, ton style et ton objectif.',
+      nav: 'Partition ou tablature ?',
+      h1: 'Partition ou tablature : <em>laquelle choisir ?</em>',
+      lead: 'La tab te dit où poser les doigts, la partition te dit quelle note jouer et combien de temps. Selon ton instrument et ce que tu veux jouer, l’une des deux te fera gagner des mois.',
+      teaser: 'Ce que chacune indique vraiment, leurs limites, et laquelle choisir selon ton instrument et ton objectif.',
+      toc: 'Au sommaire',
+      body: [
+        ['La réponse courte', `<p>Tout dépend de ton instrument et de ce que tu veux en faire :</p>
+<ul><li><strong>Tu joues de la guitare (ou de la basse) et tu veux jouer tes morceaux préférés</strong> : commence par la <strong>tablature</strong>. Tu joues ton premier riff le jour même.</li>
+<li><strong>Tu joues du piano</strong> : c’est la <strong>partition</strong>. La tablature est faite pour les instruments à cordes avec des cases ; au piano, chaque note correspond à une seule touche, la partition suffit.</li>
+<li><strong>Tu vises le classique, le jazz, le conservatoire ou jouer avec d’autres instruments</strong> : apprends la <strong>partition</strong>, au moins les bases.</li></ul>
+<p>Et dans la pratique, beaucoup de guitaristes finissent par utiliser <strong>les deux en même temps</strong>. On y revient plus bas.</p>`],
+        ['Ce que dit une tablature (et ce qu’elle ne dit pas)', `<p>Une <strong>tablature</strong> est un plan du manche. Chaque ligne représente une corde, chaque chiffre la case à appuyer. Tu sais exactement où mettre les doigts, sans connaître le nom des notes :</p>
+${tab(['e|-----0-----0-----', 'B|---1-----1-------', 'G|-0-----0---------', 'D|-----------------', 'A|-3---------------', 'E|-----------------'])}
+<p>Ses points forts :</p>
+<ul><li><strong>Aucun prérequis</strong> : quelques minutes suffisent pour lire une tab simple.</li>
+<li><strong>La bonne position</strong> : sur une guitare, la même note existe à plusieurs endroits du manche. La tab tranche pour toi.</li>
+<li><strong>Les techniques de guitare</strong> : slides, bends, hammer-on, palm mute ont leurs symboles.</li></ul>
+<p>Sa grande limite : <strong>le rythme</strong>. Une tab écrite à la main ne dit pas combien de temps tenir chaque note. Tu dois connaître le morceau à l’oreille pour le jouer juste. Les tabs « avec rythme » (format Guitar Pro ou MusicXML) règlent ce problème en ajoutant les durées au-dessus des chiffres.</p>
+<p>Si tu débutes, notre guide <a href="/apprendre/lire-une-tablature-guitare">pour lire une tablature guitare</a> t’explique tous les symboles.</p>`],
+        ['Ce que dit une partition', `<p>Une <strong>partition</strong> écrit les notes sur une portée de 5 lignes : leur <strong>hauteur</strong> (quelle note), leur <strong>durée</strong> (combien de temps), les silences, le tempo, les nuances. C’est un langage commun à tous les instruments : un pianiste, un violoniste et un guitariste peuvent lire la même partition.</p>
+<ul><li><strong>Le rythme est toujours écrit</strong> : tu peux jouer un morceau que tu n’as jamais entendu.</li>
+<li><strong>Elle se partage</strong> : indispensable pour jouer en groupe avec d’autres instruments, en orchestre ou au conservatoire.</li>
+<li><strong>Tout le répertoire</strong> : la musique classique et une grande partie du jazz ne s’écrivent qu’en partition.</li></ul>
+<p>Ses limites : elle demande d’apprendre le solfège, ce qui prend du temps. Et pour un guitariste, elle ne dit pas <strong>où</strong> jouer la note sur le manche : c’est à toi de choisir la position.</p>`],
+        ['Le tableau comparatif', `<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th></th><th>Tablature</th><th>Partition</th></tr></thead><tbody>
+<tr><td><strong>Indique</strong></td><td>La corde et la case</td><td>La note, sa durée, le tempo</td></tr>
+<tr><td><strong>Rythme</strong></td><td>Pas toujours (selon le format)</td><td>Toujours</td></tr>
+<tr><td><strong>Prise en main</strong></td><td>Quelques minutes</td><td>Plusieurs semaines pour les bases</td></tr>
+<tr><td><strong>Instruments</strong></td><td>Guitare, basse, ukulélé…</td><td>Tous</td></tr>
+<tr><td><strong>Idéal pour</strong></td><td>Rock, pop, folk, metal, jouer vite ses morceaux</td><td>Piano, classique, jazz, jeu en groupe</td></tr>
+</tbody></table></div>`],
+        ['Guitare : la tab d’abord, puis le rythme', `<p>Pour la grande majorité des guitaristes qui jouent du rock, de la pop ou du folk, la tablature est le bon point de départ. La plupart des tabs disponibles en ligne sont écrites pour la guitare, et tu progresses plus vite en jouant des morceaux que tu aimes qu’en déchiffrant des exercices.</p>
+<p>Le piège, c’est de rester bloqué sur des tabs sans rythme. Le bon réflexe : <strong>écouter le morceau en suivant la tab</strong>, ou utiliser une tab synchronisée avec l’audio. Puis, petit à petit, apprendre à lire les figures de rythme (noire, croche, double-croche) : c’est la partie du solfège la plus utile pour un guitariste, et elle s’apprend en quelques séances.</p>
+<p>Le format le plus pratique au quotidien est <strong>hybride</strong> : la portée en haut, la tablature en dessous. La tab te donne la position, la portée te donne le rythme. Beaucoup de recueils de guitare sont édités ainsi.</p>`],
+        ['Piano : la partition, sans hésiter', `<p>Au piano, la question ne se pose presque pas. Chaque note correspond à une seule touche, donc la tablature n’apporte rien. La partition piano s’écrit sur <strong>deux portées</strong> : clé de sol pour la main droite, clé de fa pour la main gauche.</p>
+<p>Si le solfège te freine, deux astuces :</p>
+<ul><li><strong>Apprends d’abord la clé de sol</strong> (main droite, la mélodie), puis la clé de fa.</li>
+<li><strong>Joue avec l’audio</strong> : suivre la partition pendant que le morceau défile, en ralentissant si besoin, aide énormément à associer ce que tu vois à ce que tu entends.</li></ul>
+<p>Pour récupérer la partition d’une chanson que tu entends sur YouTube ou Spotify, regarde notre page <a href="/partition-piano">partition piano</a>.</p>`],
+        ['Et si ton morceau n’existe ni en tab ni en partition ?', `<p>C’est souvent là que ça coince : la tab trouvée est fausse, la partition est payante à l’unité, ou le morceau (une reprise, un live, un titre peu connu) n’a tout simplement rien.</p>
+<p>Avec Tablurio, tu colles le lien YouTube, Spotify ou Deezer du morceau, tu choisis ton instrument, puis <strong>la tablature ou la partition</strong> selon ce que tu sais lire. Tu peux lire le résultat pendant que le morceau joue, et le ralentir. C’est une transcription automatique : vérifie toujours les passages chargés à l’oreille. Tu veux voir comment ça marche sur un exemple ? Lis <a href="/apprendre/transformer-video-youtube-en-tablature">comment transformer une chanson YouTube en tablature</a>.</p>`],
+      ],
+      faq: [
+        ['Faut-il apprendre le solfège pour jouer de la guitare ?', 'Non. La tablature suffit pour jouer la plupart des morceaux rock, pop ou folk. Apprendre à lire le rythme reste très utile, et c’est la partie du solfège qui sert le plus aux guitaristes.'],
+        ['La tablature, c’est de la triche ?', 'Non. C’est une notation pensée pour les instruments à cordes, et la plupart des guitaristes s’en servent. Elle a juste une limite : le rythme n’est pas toujours écrit.'],
+        ['Existe-t-il des tablatures pour piano ?', 'Il existe des notations simplifiées, mais elles restent rares et peu pratiques. Au piano, la partition est la notation standard, et elle s’apprend très bien en commençant par la main droite.'],
+        ['Peut-on avoir la partition et la tablature d’un même morceau ?', 'Oui. Beaucoup de recueils de guitare affichent la portée et la tab l’une au-dessus de l’autre. Sur Tablurio, tu choisis la tablature ou la partition au moment de générer le morceau.'],
+      ],
+      ctaTitle: 'Tab ou partition, à toi de choisir', ctaText: 'Colle un lien et récupère la tablature ou la partition de ton morceau. 3 aperçus gratuits de 30 secondes.', ctaBtn: 'Essayer avec mon morceau ↗', ctaHref: '/tablature-guitare',
+    },
+    en: {
+      slug: 'sheet-music-vs-tab',
+      title: 'Sheet music vs tab: which one should you learn? | Tablurio',
+      description: 'Sheet music or guitar tab: what each one really tells you, their limits, and which to pick for your instrument, your style and your goals.',
+      nav: 'Sheet music vs tab',
+      h1: 'Sheet music vs tab: <em>which one should you learn?</em>',
+      lead: 'Tab tells you where to put your fingers; sheet music tells you which note to play and for how long. Depending on your instrument and what you want to play, one of them will save you months.',
+      teaser: 'What each one really tells you, their limits, and which to pick for your instrument and goals.',
+      toc: 'Contents',
+      body: [
+        ['The short answer', `<p>It depends on your instrument and what you want to do with it:</p>
+<ul><li><strong>You play guitar (or bass) and want to play your favourite songs</strong>: start with <strong>tab</strong>. You’ll play your first riff on day one.</li>
+<li><strong>You play piano</strong>: go with <strong>sheet music</strong>. Tab is made for fretted string instruments; on a piano each note has exactly one key, so standard notation is all you need.</li>
+<li><strong>You’re aiming for classical, jazz, formal lessons or playing with other instruments</strong>: learn <strong>standard notation</strong>, at least the basics.</li></ul>
+<p>In practice, many guitarists end up using <strong>both at the same time</strong>. More on that below.</p>`],
+        ['What tab tells you (and what it doesn’t)', `<p><strong>Tab</strong> is a map of the fretboard. Each line is a string, each number is the fret to press. You know exactly where your fingers go, without knowing the names of the notes:</p>
+${tab(['e|-----0-----0-----', 'B|---1-----1-------', 'G|-0-----0---------', 'D|-----------------', 'A|-3---------------', 'E|-----------------'])}
+<p>What it does well:</p>
+<ul><li><strong>No prior knowledge</strong>: a few minutes are enough to read a simple tab.</li>
+<li><strong>The right position</strong>: on guitar, the same note exists in several places on the neck. Tab makes the choice for you.</li>
+<li><strong>Guitar techniques</strong>: slides, bends, hammer-ons and palm muting all have their own symbols.</li></ul>
+<p>Its big weakness is <strong>rhythm</strong>. A hand-written tab doesn’t tell you how long to hold each note, so you need to know the song by ear to play it right. Tabs “with rhythm” (Guitar Pro or MusicXML format) fix this by adding note lengths above the numbers.</p>
+<p>New to tabs? Our guide on <a href="/en/learn/how-to-read-guitar-tabs">how to read guitar tabs</a> covers every symbol.</p>`],
+        ['What sheet music tells you', `<p><strong>Sheet music</strong> writes notes on a five-line staff: their <strong>pitch</strong> (which note), their <strong>length</strong> (how long), the rests, the tempo, the dynamics. It’s a shared language: a pianist, a violinist and a guitarist can all read the same score.</p>
+<ul><li><strong>Rhythm is always written down</strong>: you can play a song you’ve never heard.</li>
+<li><strong>It’s shareable</strong>: essential for playing with other instruments, in an orchestra or in formal lessons.</li>
+<li><strong>The whole repertoire</strong>: classical music and much of jazz only exist as standard notation.</li></ul>
+<p>The downside: you have to learn to read music, which takes time. And for guitarists, it doesn’t say <strong>where</strong> on the neck to play each note; you pick the position yourself.</p>`],
+        ['Side-by-side comparison', `<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th></th><th>Tab</th><th>Sheet music</th></tr></thead><tbody>
+<tr><td><strong>Tells you</strong></td><td>String and fret</td><td>Note, length, tempo</td></tr>
+<tr><td><strong>Rhythm</strong></td><td>Not always (depends on the format)</td><td>Always</td></tr>
+<tr><td><strong>Learning curve</strong></td><td>A few minutes</td><td>Several weeks for the basics</td></tr>
+<tr><td><strong>Instruments</strong></td><td>Guitar, bass, ukulele…</td><td>All of them</td></tr>
+<tr><td><strong>Best for</strong></td><td>Rock, pop, folk, metal, learning songs fast</td><td>Piano, classical, jazz, ensemble playing</td></tr>
+</tbody></table></div>`],
+        ['Guitar: tab first, then rhythm', `<p>For most guitarists who play rock, pop or folk, tab is the right place to start. Most tabs you’ll find online are written for guitar, and you improve faster by playing songs you love than by sight-reading exercises.</p>
+<p>The trap is getting stuck with tabs that have no rhythm. The fix: <strong>listen to the song while following the tab</strong>, or use a tab that’s synced with the audio. Then gradually learn to read rhythm (quarter notes, eighth notes, sixteenths): it’s the most useful part of music reading for a guitarist, and it only takes a few sessions.</p>
+<p>The most practical format day to day is <strong>hybrid</strong>: the staff on top, the tab underneath. The tab gives you the position, the staff gives you the rhythm. Many guitar songbooks are printed this way.</p>`],
+        ['Piano: sheet music, no question', `<p>On piano, the question barely comes up. Each note has exactly one key, so tab adds nothing. Piano music is written on <strong>two staves</strong>: treble clef for the right hand, bass clef for the left.</p>
+<p>If reading music feels like a wall, two tips:</p>
+<ul><li><strong>Learn treble clef first</strong> (right hand, the melody), then bass clef.</li>
+<li><strong>Play along with the audio</strong>: following the score while the song plays, slowed down if needed, helps you connect what you see with what you hear.</li></ul>
+<p>To get the sheet music of a song you heard on YouTube or Spotify, see our <a href="/en/piano-sheet-music">piano sheet music</a> page.</p>`],
+        ['What if your song has neither a tab nor a score?', `<p>That’s often where it gets stuck: the tab you found is wrong, the sheet music costs money for a single song, or the track (a cover, a live version, a lesser-known song) simply has nothing.</p>
+<p>With Tablurio, you paste the song’s YouTube, Spotify or Deezer link, pick your instrument, then <strong>tab or standard notation</strong> depending on what you read. You can follow the result while the song plays, and slow it down. It’s an automatic transcription, so always check busy passages by ear. Want to see it on an example? Read <a href="/en/learn/youtube-to-guitar-tabs">how to turn a YouTube song into guitar tabs</a>.</p>`],
+      ],
+      faq: [
+        ['Do I need to read music to play guitar?', 'No. Tab is enough to play most rock, pop and folk songs. Learning to read rhythm is still very useful, and it’s the part of music reading guitarists use the most.'],
+        ['Is using tab cheating?', 'No. It’s a notation designed for string instruments, and most guitarists use it. Its only real limit is that rhythm isn’t always written down.'],
+        ['Is there tab for piano?', 'Some simplified notations exist, but they’re rare and impractical. On piano, standard notation is the norm, and it’s easy to start with the right hand.'],
+        ['Can I get both the sheet music and the tab of a song?', 'Yes. Many guitar songbooks show the staff and the tab one above the other. On Tablurio, you choose tab or standard notation when you generate the song.'],
+      ],
+      ctaTitle: 'Tab or sheet music, your call', ctaText: 'Paste a link and get the tab or the sheet music of your song. 3 free 30-second previews.', ctaBtn: 'Try it with my song ↗', ctaHref: '/en/guitar-tab-generator',
     },
   },
 ];

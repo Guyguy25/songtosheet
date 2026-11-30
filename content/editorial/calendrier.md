@@ -1,0 +1,33 @@
+# Calendrier éditorial Tablurio
+
+Cadence : 1 article par semaine (tâche planifiée du lundi). Ce fichier est la mémoire de l'agent : il le lit au début de chaque exécution et le met à jour à la fin.
+
+## Infra blog
+- Articles : `dev/articles.mjs` (tableau `ARTICLES`, versions `fr` + `en`), générés par `node dev/build-seo-pages.mjs`.
+- Hubs : `/apprendre` (FR) et `/en/learn` (EN).
+- Chaque nouvel article demande 2 réécritures dans `vercel.json` (FR + EN). Le sitemap et `routes.json` sont régénérés par le script.
+- Détails complets : étape 0 du skill `tablurio-article-hebdo`.
+
+## À faire (pistes à valider par la recherche de mots-clés)
+Pistes de départ, pas encore vérifiées en volume. L'agent peut les réordonner ou les remplacer selon la Search Console et la SERP.
+- Partition ou tablature : laquelle choisir ? (annoncé « Bientôt » sur le hub)
+- Morceaux faciles à la guitare pour débutant (annoncé « Bientôt » sur le hub)
+- Relever un morceau à l'oreille, et comment l'IA le fait (annoncé « Bientôt » sur le hub)
+- Partition piano à partir d'une vidéo YouTube
+- Trouver la tablature d'une chanson introuvable sur les sites de tabs
+- Apprendre une chanson à la guitare sans savoir lire la musique
+- Transcrire une musique en partition : les méthodes possibles
+- Alternative à Moises / Chordify (comparatif factuel)
+
+## Publiés
+| Date | Titre | Slug FR | Mot-clé principal |
+|---|---|---|---|
+| 2026-11-23 | Comment lire une tablature guitare | lire-une-tablature-guitare | lire une tablature guitare |
+| 2026-11-24 | Transformer une chanson YouTube en tablature guitare | transformer-video-youtube-en-tablature | chanson youtube en tablature |
+| 2026-11-25 | Alternative à Klangio : Tablurio vs Klangio | alternative-klangio | alternative klangio |
+| 2026-11-25 | Alternative à Songsterr : Songsterr ou Tablurio ? | alternative-songsterr | alternative songsterr |
+
+## Journal des exécutions
+| Date | Sujet | PR | Remarques |
+|---|---|---|---|
+| 2026-11-30 | Mise en place de l'agent | (cette PR) | Kit skills + skill maître + voix + calendrier |

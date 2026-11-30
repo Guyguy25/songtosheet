@@ -350,20 +350,28 @@
       if(follow&&(left>sheet.scrollLeft+sheet.clientWidth-20||left<sheet.scrollLeft)){
         sheet.scrollLeft=Math.max(0,left-55);
       }
+      // Défilement anticipé : on garde visibles la ligne en cours ET la suivante.
+      const ahead=scoreSystems[scoreSystems.indexOf(line)+1]?.height??0;
       if(follow&&changed&&comparison&&sheet.scrollHeight>sheet.clientHeight+1){
-        if(line.top<sheet.scrollTop||line.top+line.height>sheet.scrollTop+sheet.clientHeight)
-          sheet.scrollTop=Math.max(0,line.top-24);
+        if(line.top<sheet.scrollTop||line.top+line.height+ahead>sheet.scrollTop+sheet.clientHeight)
+          sheet.scrollTo({top:Math.max(0,line.top-24),behavior:'smooth'});
       }else if(follow&&changed){
         const viewport=document.fullscreenElement===root?body:pageScroll;
         const bounds=viewport?.getBoundingClientRect();
         const header=viewport===pageScroll?pageScroll?.querySelector('.score-bar'):null;
         const top=(bounds?.top??0)+(header?.offsetHeight??0);
-        const bottom=Math.min(bounds?.bottom??window.innerHeight,controls.offsetParent?controls.getBoundingClientRect().top:Infinity);
+        let bottom=Math.min(bounds?.bottom??window.innerHeight,controls.offsetParent?controls.getBoundingClientRect().top:Infinity);
+        // Barres fixées en bas de l'écran (lecteur mobile, clavier…) : la partition s'arrête au-dessus.
+        if(viewport===pageScroll)for(const cover of document.querySelectorAll('[data-covers-bottom]')){
+          const box=cover.getBoundingClientRect();
+          if(box.height&&getComputedStyle(cover).position==='fixed'&&getComputedStyle(cover).visibility!=='hidden')bottom=Math.min(bottom,box.top);
+        }
         const sheetBounds=sheet.getBoundingClientRect();
         if(sheetBounds.bottom<=top||sheetBounds.top>=bottom)return;
         const cursorBounds=scoreLine.getBoundingClientRect();
-        if(cursorBounds.top<top||cursorBounds.bottom>bottom){
-          (viewport||window).scrollBy({top:cursorBounds.top-top-24,behavior:'instant'});
+        const room=bottom-top-24;
+        if(cursorBounds.top<top||cursorBounds.bottom+Math.min(ahead,Math.max(0,room-line.height))>bottom){
+          (viewport||window).scrollBy({top:cursorBounds.top-top-24,behavior:'smooth'});
         }
       }
     }

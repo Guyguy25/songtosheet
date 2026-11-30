@@ -355,6 +355,7 @@
       change.type = 'button';
       change.onclick = () => back.onclick();
       const dock = add(root, 'div', 'cmp-dock');
+      dock.dataset.coversBottom = '';
       const dockLearn = add(dock, 'div', 'cmp-dock-learn');
       // Piano sur mobile : le clavier de la version choisie vit dans la barre du bas, visible pendant la lecture.
       const dockKeys = add(dock, 'div', 'cmp-dock-keys');

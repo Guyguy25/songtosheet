@@ -265,7 +265,14 @@
       seek.setAttribute('aria-label', 'Position commune de lecture');
       const tools = add(bar || root, 'div', 'score-tools');
       if (!bar) root.insertBefore(tools, grid);
-      const speed = add(tools, 'select', 'score-speed');
+      // Sur mobile, ces outils s'ouvrent dans le panneau « Réglages » : chaque ligne porte son nom.
+      add(tools, 'p', 'cmp-sheet-title', 'Réglages de lecture');
+      const row = label => {
+        const line = add(tools, 'div', 'cmp-row');
+        add(line, 'span', 'cmp-row-label', label);
+        return line;
+      };
+      const speed = add(row('Vitesse'), 'select', 'score-speed');
       speed.setAttribute('aria-label', 'Vitesse de lecture');
       for (const value of [.5, .75, 1, 1.25, 1.5]) {
         const option = add(speed, 'option', '', String(value).replace('.', ',') + '×');
@@ -280,7 +287,7 @@
           control.dispatchEvent(new Event('change'));
         }
       };
-      const mix = loadVocals ? add(tools, 'div', 'comparison-voice-mix') : null;
+      const mix = loadVocals ? add(row('Voix (chant)'), 'div', 'comparison-voice-mix') : null;
       const voice = mix ? add(mix, 'button', 'guitar-comparison-voice', 'Voix') : null;
       if (voice) {
         const slider = add(mix, 'input', '');
@@ -322,7 +329,7 @@
           }
         };
       }
-      const zoom = add(tools, 'div', 'score-zoom');
+      const zoom = add(row(piano ? 'Taille de la partition' : 'Taille de la tablature'), 'div', 'score-zoom');
       zoom.setAttribute('role', 'group');
       zoom.setAttribute('aria-label', piano ? 'Taille de la partition' : 'Taille de la tablature');
       for (const [step, label, text] of [[-1, 'Réduire', '−'], [1, 'Agrandir', '+']]) {
@@ -337,6 +344,50 @@
       const back = add(tools, 'button', 'guitar-comparison-back', 'Comparer les versions');
       back.type = 'button';
       back.hidden = true;
+      const closeSettings = add(tools, 'button', 'btn btn-primary cmp-sheet-close', 'Fermer');
+      closeSettings.type = 'button';
+
+      // Étape 2 sur mobile : la version choisie en haut, le lecteur et Apprendre en bas, les réglages à part.
+      const chosen = add(root, 'div', 'cmp-chosen');
+      root.insertBefore(chosen, chords || grid);
+      const chosenName = add(chosen, 'span', 'cmp-chosen-name', '');
+      const change = add(chosen, 'button', 'cmp-change', 'Changer de version');
+      change.type = 'button';
+      change.onclick = () => back.onclick();
+      const dock = add(root, 'div', 'cmp-dock');
+      const dockLearn = add(dock, 'div', 'cmp-dock-learn');
+      const dockRow = add(dock, 'div', 'cmp-dock-row');
+      const dockPlay = add(dockRow, 'button', 'cmp-dock-play');
+      dockPlay.type = 'button';
+      dockPlay.setAttribute('aria-label', 'Écouter');
+      const dockIcon = add(dockPlay, 'span', 'cmp-listen-ico');
+      dockIcon.setAttribute('aria-hidden', 'true');
+      const dockTrack = add(dockRow, 'div', 'cmp-dock-track');
+      const dockBar = add(dockTrack, 'div', 'cmp-dock-bar');
+      dockBar.setAttribute('aria-hidden', 'true');
+      const dockFill = add(dockBar, 'i', '');
+      const dockTimes = add(dockTrack, 'div', 'cmp-dock-times');
+      const dockNow = add(dockTimes, 'span', '', '0:00');
+      const dockEnd = add(dockTimes, 'span', '', '0:00');
+      const settings = add(dockRow, 'button', 'cmp-dock-settings', 'Réglages');
+      settings.type = 'button';
+      settings.setAttribute('aria-haspopup', 'dialog');
+      const backdrop = add(root, 'div', 'cmp-sheet-backdrop');
+      const openSettings = open => {
+        document.body.classList.toggle('cmp-settings-open', open);
+        if (open) speed.focus({preventScroll:true});
+      };
+      settings.onclick = () => openSettings(true);
+      closeSettings.onclick = backdrop.onclick = () => openSettings(false);
+      dockPlay.onclick = () => playButton.click();
+      dockBar.onclick = event => {
+        if (seek.disabled) return;
+        const box = dockBar.getBoundingClientRect();
+        update(Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)) * Number(seek.max));
+      };
+      speed.addEventListener('change', () => {
+        settings.textContent = speed.value === '1' ? 'Réglages' : `${speed.selectedOptions[0].textContent} · Réglages`;
+      });
 
       const target = () => active || focused || cards.find(card => card.lastPlayed && card.available) ||
         cards.find(card => card.available && !card.badge.hidden) || cards.find(card => card.available);
@@ -344,6 +395,9 @@
         playButton.textContent = active ? '❚❚' : '▶';
         playButton.setAttribute('aria-label', active ? 'Mettre en pause' : 'Écouter');
         playButton.disabled = !cards.some(card => card.available && !card.listen.disabled);
+        dockPlay.disabled = playButton.disabled;
+        dockPlay.setAttribute('aria-label', active ? 'Mettre en pause' : 'Écouter');
+        dockIcon.classList.toggle('is-playing', Boolean(active));
         for (const card of cards) {
           card.listen.textContent = card === active ? 'Pause' : 'Écouter';
           card.bigListen.querySelector('strong').textContent = card === active ? 'Pause' : `Écouter « ${card.title} »`;
@@ -388,6 +442,20 @@
         const picking = !item && cards.filter(card => card.available).length > 1;
         root.classList.toggle('is-picking', picking);
         document.body.classList.toggle('cmp-picking', picking);
+        document.body.classList.toggle('cmp-playing', !picking);
+        document.body.classList.remove('cmp-settings-open');
+        const current = item || (single ? cards[0] : null);
+        chosenName.textContent = current ? `${current.title} ✓` : '';
+        chosen.hidden = !current;
+        change.hidden = !item || single;
+        const learnLink = document.querySelector('.score-bar .score-learn');
+        dockLearn.replaceChildren();
+        if (learnLink) {
+          const link = learnLink.cloneNode(false);
+          link.className = 'btn cmp-dock-learn-btn';
+          link.textContent = '🎮 Apprendre en jouant';
+          dockLearn.append(link);
+        }
         syncPicker();
         if (!piano) for (const card of cards) card.player?.setZoom((item || single) && matchMedia('(min-width: 900px)').matches ? 1.3 : 1);
         showChords();
@@ -404,6 +472,9 @@
         position = value;
         time.textContent = `${formatTime(position)} / ${formatTime(Number(seek.max))}`;
         seek.value = position;
+        dockFill.style.width = `${Number(seek.max) ? Math.min(100, position / Number(seek.max) * 100) : 0}%`;
+        dockNow.textContent = formatTime(position);
+        dockEnd.textContent = formatTime(Number(seek.max));
         for (const card of cards) if (card !== source) card.player.seek(position);
       }
       function sync() {
@@ -583,7 +654,9 @@
       const ctaNote = add(cta, 'p', '', 'Tu pourras changer de version à tout moment.');
       let shown = null;
       const primary = card => card.element.querySelector('.guitar-option-open') || card.vote;
-      ctaButton.onclick = () => shown && primary(shown).click();
+      // La version déjà choisie : on y retourne simplement.
+      const isChosen = card => data.selected === card.key && !Object.keys(owned).length;
+      ctaButton.onclick = () => shown && (isChosen(shown) ? focusOption(shown, true) : primary(shown).click());
       function showTab(item, scroll = true) {
         if (!item) return;
         if (active && active !== item) {
@@ -611,9 +684,10 @@
         if (!shown) { cta.hidden = true; return; }
         const action = primary(shown);
         const label = action.textContent;
-        ctaButton.textContent = /^Choisir/.test(label) ? `Continuer avec « ${shown.title} »` : label;
-        ctaButton.disabled = action.disabled;
-        cta.hidden = action.hidden;
+        const back = isChosen(shown);
+        ctaButton.textContent = back || /^Choisir/.test(label) ? `Continuer avec « ${shown.title} »` : label;
+        ctaButton.disabled = !back && action.disabled;
+        cta.hidden = !back && action.hidden;
         ctaNote.hidden = Object.keys(owned).length > 0;
       };
       update(0);
@@ -638,7 +712,7 @@
       for (const card of cards) card.player?.();
       bar?.replaceChildren();
       versionLinks?.replaceChildren();
-      document.body.classList.remove('cmp-picking');
+      document.body.classList.remove('cmp-picking', 'cmp-playing', 'cmp-settings-open');
       root.remove();
     };
   }

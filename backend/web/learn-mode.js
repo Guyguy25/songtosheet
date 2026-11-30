@@ -738,7 +738,7 @@
         try{
           const r=await fetch('/api/learn',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
             body:JSON.stringify({action:'result',id:job.id,version:src.version,level:level.index,boss:level.boss,notes:attacks.length,
-              accuracy,speed,mic:withMic,day:today(),end:level.end})});
+              accuracy,speed,mic:withMic,day:today(),end:level.end,total:levels.length})});
           if(r.ok)saved=await r.json();else failed=true;
         }catch{failed=true;}
         if(saved){

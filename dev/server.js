@@ -59,7 +59,12 @@ const versions=[
   {key:'solo-demo',score:'solotab',midi:'solomid',recommended:true,recommendation_source:'ai'},
   {key:'held-demo',score:'rhythmtab',midi:'rhythmmid',recommended:false,recommendation_source:null}
 ];
-const learn={},learnUser={xp:0,streak:null};
+// Démo : un compte qui a déjà commencé à apprendre (page Apprendre remplie). LEARN_EMPTY=1 pour l'état vide.
+const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+const learn=process.env.LEARN_EMPTY?{}:{
+  'exemple-piano-versions|solo':{levels:{0:{stars:3,checked:false},1:{stars:2,checked:false},2:{stars:0,checked:true},3:{stars:1,checked:false}},xp:520,total:9,updated_at:Date.now()-3600e3},
+  'exemple-complet|solo-demo':{levels:Object.fromEntries([...Array(6)].map((_,i)=>[i,{stars:3,checked:false,boss:i===5}])),xp:900,total:6,updated_at:Date.now()-3*86400e3}};
+const learnUser=process.env.LEARN_EMPTY?{xp:0,streak:null}:{xp:1420,streak:{count:3,last_day:yesterday}};
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
 const send=(res,file,download)=>{
   fs.readFile(file,(error,data)=>{
@@ -115,12 +120,26 @@ http.createServer(async(req,res)=>{
     // Progression du mode Apprentissage, gardée en mémoire le temps de la démo.
     const {starsFor,xpFor}=require('../backend/web/learn-core.js');
     const {nextStreak,currentStreak}=require('../lib/learn.js');
+    if(req.method==='GET'&&url.searchParams.get('overview')==='1'){
+      const {levelFor}=require('../lib/learn.js');
+      const day=url.searchParams.get('day');
+      const songs=Object.entries(learn).filter(([,doc])=>Object.keys(doc.levels||{}).length).sort(([,a],[,b])=>(b.updated_at||0)-(a.updated_at||0)).map(([key,doc])=>{
+        const [id,version]=key.split('|'),job=jobs.find(item=>item.id===id)||{},levels=Object.values(doc.levels);
+        const done=levels.filter(l=>l.stars>0||l.checked).length,total=doc.total||null;
+        return {id,version,title:job.title||'Morceau',instrument:job.instrument,done,total,complete:Boolean(total&&done>=total),
+          stars:levels.reduce((n,l)=>n+(l.stars||0),0),crowns:levels.filter(l=>l.boss).length,xp:doc.xp||0};
+      });
+      const streak=currentStreak(learnUser.streak,day);
+      return json(res,200,{...levelFor(learnUser.xp),streak,played_today:streak.last_day===day,stars:songs.reduce((n,s)=>n+s.stars,0),
+        levels_done:songs.reduce((n,s)=>n+s.done,0),songs_complete:songs.filter(s=>s.complete).length,songs});
+    }
     if(req.method==='GET'){
       const doc=learn[url.searchParams.get('id')+'|'+url.searchParams.get('version')];
       return json(res,200,{levels:doc?.levels||{},xp:doc?.xp||0,xp_total:learnUser.xp,streak:currentStreak(learnUser.streak,url.searchParams.get('day'))});
     }
     const data=await body(req);
     const doc=learn[data.id+'|'+data.version]??={levels:{},xp:0};
+    doc.updated_at=Date.now();if(Number.isInteger(data.total))doc.total=data.total;
     if(data.action==='unlock')return json(res,200,{ok:true});
     const job=jobs.find(item=>item.id===data.id);
     if(job?.preview_limit&&!(Number(data.end)>0&&Number(data.end)<=job.preview_duration+.5))return json(res,403,{detail:'Niveau hors de ton aperçu.'});

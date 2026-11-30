@@ -27,6 +27,7 @@ h1{margin:6px 0 4px;font-size:clamp(28px,4vw,40px);letter-spacing:-.045em}
 .state{margin-top:24px;padding:28px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--muted)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
 .learn-kpis{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:0}
+.learn-ret{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;min-width:0}
 .kpi span{display:block;font-size:12px;font-weight:750;color:var(--muted)}
 .kpi b{display:block;margin:6px 0 4px;font-size:30px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -221,6 +222,20 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     }
   }
 
+  // Rétention du mode jeu : les joueurs reviennent-ils plus que les autres comptes ?
+  function learnRetention(r){
+    const cell=(m,key)=>m[key+'_cohort']?pct(m[key]):'—';
+    const vs=(key)=>`${num(r.players[key+'_back'])} sur ${num(r.players[key+'_cohort'])} joueurs · autres comptes : ${cell(r.others,key)} (${num(r.others[key+'_back'])} sur ${num(r.others[key+'_cohort'])})`;
+    const levels=r.levels||[];
+    const avg=levels.length?Math.round(levels.reduce((a,b)=>a+b,0)/levels.length*10)/10:0;
+    return `<div class="kpis learn-ret">
+      ${kpi('Retour le lendemain',cell(r.players,'d1'),'Joueurs revenus le jour après leur 1re partie. '+vs('d1'),true)}
+      ${kpi('Retour sous 7 jours',cell(r.players,'d7'),'Joueurs revenus dans les 7 jours. '+vs('d7'))}
+      ${kpi('Séries en cours',num(r.streaks_active),'Comptes avec 2 jours d’affilée ou plus · record : '+num(r.best_streak)+' j')}
+      ${kpi('Niveau moyen',String(avg).replace('.',','),num(levels.length)+' comptes avec de l’XP (page Apprendre)')}
+    </div>
+    <p class="hint" style="margin:8px 2px 0;color:#7a7288;font-size:12.5px">Joueurs comptés depuis leur premier niveau terminé sur la période ; autres comptes depuis leur inscription. Les cohortes sont petites au début : à lire comme une tendance.</p>`;
+  }
   function kpi(title,value,detail,accent){
     return `<div class="kpi${accent?' accent':''}"><span>${title}</span><b>${value}</b><small>${detail}</small></div>`;
   }
@@ -521,7 +536,8 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
             ${kpi('Morceaux joués',num(data.learn.songs),'Morceaux ouverts en mode jeu avec un niveau terminé')}
             ${kpi('Part au micro',pct(Math.round(data.learn.mic_share*100)),'Niveaux réussis en jouant au micro')}
             ${kpi('Clics « Débloquer »',num(data.learn.unlock_clicks),'Depuis la carte du jeu (comptes gratuits)',true)}
-          </div>`:'<div class="state">Pas encore de donnée.</div>'}</section>
+          </div>
+          ${data.learn.retention?learnRetention(data.learn.retention):''}`:'<div class="state">Pas encore de donnée.</div>'}</section>
       <section class="section" id="liens"><div class="section-head"><h2>Liens à suivre</h2><p>Mets ces liens dans ta bio ou sous tes vidéos pour savoir lesquelles ramènent du monde.</p></div><div class="panel">${links()}</div></section>`;
     $('nav-users').textContent=num((data.users||[]).length);
     $('nav-songs').textContent=num(data.plays?.plays||0);

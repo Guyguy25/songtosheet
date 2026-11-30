@@ -14,7 +14,7 @@
   <link rel="alternate" hreflang="fr" href="https://tablurio.com/" data-home-alt />
   <link rel="alternate" hreflang="en" href="https://tablurio.com/en" data-home-alt />
   <link rel="alternate" hreflang="x-default" href="https://tablurio.com/" data-home-alt />
-  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=7"><\/script>')})();</script>
+  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=8"><\/script>')})();</script>
   <script src="/assets/i18n.js?v=2"></script>
   <script>(function(){var p=location.pathname.replace(/\/+$/,'')||'/';var pub={'/':1,'/fonctionnalites':1,'/resultats':1,'/tarifs':1,'/faq':1,'/legal':1};var l=document.getElementById('canonical-link');if(l){if(pub[p])l.href='https://tablurio.com'+p;else l.remove();}if(p!=='/')document.querySelectorAll('[data-home-alt]').forEach(function(e){e.remove()});})();</script>
   <meta property="og:type" content="website" />
@@ -867,6 +867,7 @@
 .track-guest-lock-content .btn{white-space:normal}
 </style>
 <link rel="stylesheet" href="/assets/score-view.css?v=7" />
+<link rel="stylesheet" href="/assets/practice.css?v=1" />
 <link rel="stylesheet" href="/assets/app-mobile.css?v=1" />
 </head>
 <body>
@@ -1202,15 +1203,15 @@
 <details><summary>Les abonnements et la génération sont-ils actifs ? <span>+</span></summary><p>Oui. Ton compte gratuit inclut 3 aperçus de 30 secondes ; avec une offre Starter, Pro ou Lifetime, tu génères le morceau complet. Le paiement est sécurisé par Whop.</p></details>
 </div></div></section></main>
 <main id="workspace" class="hidden">
-    <aside class="sidebar"><button type="button" class="sidebar-close" aria-label="Fermer le menu">✕</button><a href="/" class="brand sidebar-brand" data-nav="home"><span class="brand-mark" aria-hidden="true"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio" width="40" height="40" loading="eager" decoding="async"/></span><span>tablurio<span class="brand-dot">.com</span></span></a><button id="menu-create" class="side-new" type="button"><span aria-hidden="true">＋</span> Nouvelle partition</button><nav class="side-nav" aria-label="Ton espace"><button id="menu-dashboard" class="side-active"><span>⌂</span> Vue d'ensemble</button><button id="menu-library"><span>▤</span> Ma bibliothèque</button><button id="menu-account"><span>◇</span> Mon abonnement</button></nav><span class="sidebar-label side-recents-label" hidden>RÉCENTS</span><nav id="side-recents" class="side-recents" aria-label="Partitions récentes"></nav><div class="side-bottom"><div class="credit-panel"><div><span>◇</span> Mon abonnement</div><strong id="sidebar-credits">Gratuit</strong><small id="sidebar-plan-detail">Aperçus de 30 s</small><a class="btn btn-primary" id="sidebar-plan-action" href="/upgrade" data-nav="upgrade">Voir les abonnements ↗</a></div><button id="sidebar-logout" class="side-logout">⇥ &nbsp; Se déconnecter</button></div></aside><div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+    <aside class="sidebar"><button type="button" class="sidebar-close" aria-label="Fermer le menu">✕</button><a href="/" class="brand sidebar-brand" data-nav="home"><span class="brand-mark" aria-hidden="true"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio" width="40" height="40" loading="eager" decoding="async"/></span><span>tablurio<span class="brand-dot">.com</span></span></a><button id="menu-create" class="side-new" type="button"><span aria-hidden="true">＋</span> Nouvelle partition</button><nav class="side-nav" aria-label="Ton espace"><button id="menu-dashboard" class="side-active"><span>⌂</span> Vue d'ensemble</button><button id="menu-library"><span>▤</span> Ma bibliothèque</button><button id="menu-practice"><span>★</span> Apprendre<b class="side-streak" id="side-streak" hidden></b></button><button id="menu-account"><span>◇</span> Mon abonnement</button></nav><span class="sidebar-label side-recents-label" hidden>RÉCENTS</span><nav id="side-recents" class="side-recents" aria-label="Partitions récentes"></nav><div class="side-bottom"><div class="credit-panel"><div><span>◇</span> Mon abonnement</div><strong id="sidebar-credits">Gratuit</strong><small id="sidebar-plan-detail">Aperçus de 30 s</small><a class="btn btn-primary" id="sidebar-plan-action" href="/upgrade" data-nav="upgrade">Voir les abonnements ↗</a></div><button id="sidebar-logout" class="side-logout">⇥ &nbsp; Se déconnecter</button></div></aside><div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
     <div class="app-layout"><header class="app-header"><a href="/" class="brand track-guest-brand" data-nav="home" aria-label="Tablurio, accueil"><span class="brand-mark" aria-hidden="true"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio" width="40" height="40"/></span><span>tablurio<span class="brand-dot">.com</span></span></a><div><span class="app-breadcrumb">MON ESPACE <span> / </span> <strong id="page-crumb">Vue d'ensemble</strong></span></div><div class="app-header-right"><button id="mobile-sidebar" class="mobile-dashboard-menu">☰</button><div class="lang-switch app-lang" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button></div><button type="button" class="small-credit" id="plan-pill" title="Mon abonnement"><span aria-hidden="true">◇</span> <b id="top-credits">Démo</b><span id="top-credits-detail" class="plan-pill-detail"></span></button><div class="user-menu"><button type="button" class="user-avatar" id="user-avatar" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu" aria-label="Ouvrir le menu du compte">T</button><div id="user-menu" class="user-menu-panel" role="menu" hidden><div class="user-menu-head"><span class="user-menu-photo" id="user-menu-photo" aria-hidden="true"></span><div><b id="user-menu-name"></b><small id="user-menu-email"></small></div></div><button type="button" role="menuitem" data-user-menu="profile"><span aria-hidden="true">☺</span>Profil et paramètres</button><button type="button" role="menuitem" data-user-menu="account"><span aria-hidden="true">◇</span>Mon abonnement</button><button type="button" role="menuitem" data-user-menu="upgrade" id="user-menu-upgrade"><span aria-hidden="true">✦</span><span>Passer au Pro</span></button><button type="button" role="menuitem" data-user-menu="library"><span aria-hidden="true">▤</span>Ma bibliothèque</button><a role="menuitem" href="/admin" id="user-menu-admin" class="user-menu-admin" hidden><span aria-hidden="true">▦</span>Tableau de bord KPI</a><div class="user-menu-lang"><span>Langue</span><div class="lang-switch" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button></div></div><hr><button type="button" role="menuitem" data-user-menu="logout" class="user-menu-logout"><span aria-hidden="true">⇥</span>Se déconnecter</button></div></div></div></header><div class="app-scroll">
-      <section id="dashboard-page" class="app-page"><div class="app-welcome"><div><span class="dashboard-kicker">TON STUDIO PERSONNEL ✦</span><h1>Prêt à jouer quelque chose<br/><span>de nouveau ?</span></h1><p>Transforme tes enregistrements en partitions en quelques étapes.</p><button type="button" class="btn welcome-new" id="welcome-new">＋ Nouvelle partition</button></div><div class="welcome-decor">♫</div></div><div class="overview-cards"><div class="overview-card"><span class="metric-symbol purple">◇</span><div><strong id="metric-credits">Démo</strong><small>Accès actuel</small></div></div><div class="overview-card"><span class="metric-symbol green">▤</span><div><strong id="metric-total">0</strong><small>Partitions générées</small></div></div><div class="overview-card"><span class="metric-symbol orange">✧</span><div><strong id="metric-progress">0</strong><small>Générations en cours</small></div></div></div><div class="dashboard-grid"><div class="dashboard-create"><div><span class="section-label">CRÉATION RAPIDE</span><h2>Ta prochaine partition est à un clic.</h2><p>Dépose un morceau et laisse Tablurio faire le premier relevé.</p><button id="dashboard-start" class="btn btn-primary">Nouvelle partition <span>↗</span></button></div><div class="dashboard-illustration">♬</div></div><div class="dashboard-helper"><span class="helper-symbol">✦</span><h3>Comment ça marche ?</h3><p>Importe ton fichier audio, choisis ton instrument, puis lance la génération. Le résultat sera sauvegardé dans ta bibliothèque.</p><a href="/#comment-ca-marche" id="learn-more">Voir les étapes <span>↗</span></a></div></div><div class="list-heading"><h2>Dernières partitions</h2><button id="view-all">Tout voir →</button></div><div id="recent-jobs" class="jobs-list"></div><p id="admin-guitar-comparison" hidden><a class="btn btn-primary" href="/admin">Tableau de bord KPI</a> <a class="btn btn-outline" href="/statistiques.html">Statistiques des moteurs</a> <a class="btn btn-outline" href="/comparatif.html">Comparer les tablatures guitare</a> <label class="admin-direct" style="display:inline-flex;align-items:center;gap:8px;margin-left:12px;font-size:13px;font-weight:700;color:#5d546d"><input type="checkbox" id="admin-direct"> Morceau entier direct (sans comparer les versions)</label></p></section>
+      <section id="dashboard-page" class="app-page"><div class="app-welcome"><div><span class="dashboard-kicker">TON STUDIO PERSONNEL ✦</span><h1>Prêt à jouer quelque chose<br/><span>de nouveau ?</span></h1><p>Transforme tes enregistrements en partitions en quelques étapes.</p><button type="button" class="btn welcome-new" id="welcome-new">＋ Nouvelle partition</button></div><div class="welcome-decor">♫</div></div><div id="dashboard-resume" class="dashboard-resume" hidden></div><div class="overview-cards"><div class="overview-card"><span class="metric-symbol purple">◇</span><div><strong id="metric-credits">Démo</strong><small>Accès actuel</small></div></div><div class="overview-card"><span class="metric-symbol green">▤</span><div><strong id="metric-total">0</strong><small>Partitions générées</small></div></div><div class="overview-card"><span class="metric-symbol orange">✧</span><div><strong id="metric-progress">0</strong><small>Générations en cours</small></div></div></div><div class="dashboard-grid"><div class="dashboard-create"><div><span class="section-label">CRÉATION RAPIDE</span><h2>Ta prochaine partition est à un clic.</h2><p>Dépose un morceau et laisse Tablurio faire le premier relevé.</p><button id="dashboard-start" class="btn btn-primary">Nouvelle partition <span>↗</span></button></div><div class="dashboard-illustration">♬</div></div><div class="dashboard-helper"><span class="helper-symbol">✦</span><h3>Comment ça marche ?</h3><p>Importe ton fichier audio, choisis ton instrument, puis lance la génération. Le résultat sera sauvegardé dans ta bibliothèque.</p><a href="/#comment-ca-marche" id="learn-more">Voir les étapes <span>↗</span></a></div></div><div class="list-heading"><h2>Dernières partitions</h2><button id="view-all">Tout voir →</button></div><div id="recent-jobs" class="jobs-list"></div><p id="admin-guitar-comparison" hidden><a class="btn btn-primary" href="/admin">Tableau de bord KPI</a> <a class="btn btn-outline" href="/statistiques.html">Statistiques des moteurs</a> <a class="btn btn-outline" href="/comparatif.html">Comparer les tablatures guitare</a> <label class="admin-direct" style="display:inline-flex;align-items:center;gap:8px;margin-left:12px;font-size:13px;font-weight:700;color:#5d546d"><input type="checkbox" id="admin-direct"> Morceau entier direct (sans comparer les versions)</label></p></section>
 
       <section id="create-page" class="app-page hidden"><div class="app-title-row"><div><span class="dashboard-kicker">NOUVELLE CRÉATION</span><h1>Créons ta partition <span>✦</span></h1><p>Ton morceau, ton instrument, ta partition.</p></div><span class="app-title-icon">♫</span></div><div class="create-grid"><div class="create-box"><div class="create-step-head"><span>1</span><div><h3>Choisis ta source audio</h3><p>Importe un enregistrement autorisé à la transcription.</p></div></div><label class="workspace-upload" id="workspace-drop" for="workspace-file"><span>⇧</span><strong id="workspace-file-name">Glisse un fichier ici, ou clique pour choisir</strong><small>MP3 · WAV · M4A · FLAC · OGG · AAC — 25 Mo max.</small><input type="file" id="workspace-file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac" /></label><label class="label-form" for="workspace-url">Lien de référence (facultatif)</label><input id="workspace-url" class="field" placeholder="https://youtube.com/watch?v=..."/><p class="form-caption">Nous n'extrayons pas le son des plateformes. Le fichier doit être fourni séparément.</p><div class="create-divider"></div><div class="create-step-head"><span>2</span><div><h3>Personnalise le relevé</h3><p>Choisis un titre et l'instrument à afficher.</p></div></div><label for="workspace-title" class="label-form">Nom de la partition</label><input class="field" id="workspace-title" maxlength="90" placeholder="Ex. Mon morceau au piano" value="Ma partition"/><label for="workspace-instrument" class="label-form">Instrument</label><select id="workspace-instrument" class="field select-field"><option value="piano">🎹 Piano</option><option value="guitare">🎸 Guitare</option><option value="violon">🎻 Violon</option><option value="voix">🎙️ Voix</option><option value="basse">🎼 Basse</option></select><div id="track-onboarding"></div><div class="submit-row"><button id="workspace-generate" class="btn btn-primary">Générer la partition <span>↗</span></button><span id="create-plan-note">◇ <b id="create-balance">Démo</b> · aucun paiement actif</span></div><p id="upload-feedback" class="upload-feedback hidden"></p></div><aside class="create-aside"><span>✦</span><h3>Avant de commencer</h3><div class="tip-line"><i>✓</i><p>Starter : 1 morceau complet par jour.</p></div><div class="tip-line"><i>✓</i><p>Pro et Lifetime : sans limite, usage personnel raisonnable.</p></div><div class="tip-line"><i>✓</i><p>Les mélodies isolées donnent de meilleurs relevés en V1.</p></div><a class="btn btn-outline" href="/upgrade" data-nav="upgrade">Voir les abonnements ↗</a></aside></div></section>
 
       <section id="library-page" class="app-page hidden"><div class="app-title-row"><div><span class="dashboard-kicker">TA BIBLIOTHÈQUE</span><h1>Toutes tes partitions.</h1><p>Retrouve et télécharge les musiques que tu as transcrites.</p></div><button id="library-new" class="btn btn-primary">＋ Nouvelle partition</button></div><div class="library-toolbar"><span id="library-count">0 partition</span><div class="search-wrapper"><span>⌕</span><input id="library-search" placeholder="Rechercher un morceau..."/></div></div><div id="library-jobs" class="jobs-list library-jobs"></div></section>
 
-      <section id="profile-page" class="app-page hidden"><div class="app-title-row"><div><span class="dashboard-kicker">PROFIL ET PARAMÈTRES</span><h1>Ton profil.</h1><p>Ce que tu choisis de montrer, et les informations de ton compte.</p></div><span class="app-title-icon">☺</span></div><div id="profile-content" class="profile-content"></div></section><section id="account-page" class="app-page hidden"><div class="app-title-row"><div><span class="dashboard-kicker">MON ABONNEMENT</span><h1>Ton offre et ton quota.</h1><p>Statut, renouvellement et morceaux complets disponibles.</p></div><span class="app-title-icon">◇</span></div><div id="account-content" class="account-content" aria-live="polite"><p>Chargement…</p></div></section><section id="result-page" class="app-page hidden"><button id="back-to-library" class="back-link">← Retour à ma bibliothèque</button><div id="result-content"></div></section>
+      <section id="profile-page" class="app-page hidden"><div class="app-title-row"><div><span class="dashboard-kicker">PROFIL ET PARAMÈTRES</span><h1>Ton profil.</h1><p>Ce que tu choisis de montrer, et les informations de ton compte.</p></div><span class="app-title-icon">☺</span></div><div id="profile-content" class="profile-content"></div></section><section id="practice-page" class="app-page hidden"><div class="app-title-row"><div><span class="dashboard-kicker">APPRENDRE EN JOUANT</span><h1>Ta progression.</h1><p>Tes morceaux en cours, ton niveau et ta série de jours.</p></div></div><div id="practice-content" class="practice" aria-live="polite"><p>Chargement…</p></div></section><section id="account-page" class="app-page hidden"><div class="app-title-row"><div><span class="dashboard-kicker">MON ABONNEMENT</span><h1>Ton offre et ton quota.</h1><p>Statut, renouvellement et morceaux complets disponibles.</p></div><span class="app-title-icon">◇</span></div><div id="account-content" class="account-content" aria-live="polite"><p>Chargement…</p></div></section><section id="result-page" class="app-page hidden"><button id="back-to-library" class="back-link">← Retour à ma bibliothèque</button><div id="result-content"></div></section>
 
     </div></div>
   </main>
@@ -1506,8 +1507,8 @@
     return Boolean(state.user||(state.guestStudio&&['create','result'].includes(page)));
   }
   // Studio URLs: /app, /app/new, /app/bibliotheque, /app/abonnement, /app/<id du son>.
-  const appSlugs={dashboard:'',create:'new',library:'bibliotheque',account:'abonnement',profile:'profil'};
-  const appAliases={'':'dashboard',new:'create',nouveau:'create',bibliotheque:'library',library:'library',abonnement:'account',compte:'account',profil:'profile',parametres:'profile'};
+  const appSlugs={dashboard:'',create:'new',library:'bibliotheque',practice:'apprendre',account:'abonnement',profile:'profil'};
+  const appAliases={'':'dashboard',new:'create',nouveau:'create',bibliotheque:'library',library:'library',abonnement:'account',compte:'account',apprendre:'practice',learn:'practice',profil:'profile',parametres:'profile'};
   const isAppPath=(path)=>/^\/app(?:\/|$)/i.test(path);
   function appPath(page,id){
     if(page==='result')return id?'/app/'+encodeURIComponent(id):'/app/bibliotheque';
@@ -1616,7 +1617,7 @@
       '/generation':'Ta partition se prépare — Tablurio.com',
       '/apercu':'Ton aperçu de partition — Tablurio.com',
       '/connexion':'Se connecter — Tablurio.com'};
-    const appTitles={dashboard:'Mon studio',create:'Nouvelle partition',library:'Ma bibliothèque',account:'Mon abonnement',result:'Ma partition'};
+    const appTitles={dashboard:'Mon studio',create:'Nouvelle partition',library:'Ma bibliothèque',practice:'Apprendre',account:'Mon abonnement',result:'Ma partition'};
     document.title=app?(appTitles[state.activePage]||'Mon studio')+' — Tablurio.com':titles[pathname]||'Tablurio.com';
     if(pathname==='/' && location.hash==='#comment-ca-marche'){
       requestAnimationFrame(()=>$('comment-ca-marche').scrollIntoView({behavior:'smooth',block:'start'}));
@@ -1764,6 +1765,7 @@
       $('sidebar-credits').textContent=access;$('top-credits').textContent=access;$('metric-credits').textContent=access;
       $('create-balance').textContent='Démo';
       $('metric-total').textContent=songs().length;
+      if(state.activePage==='dashboard')renderResume();else if(state.activePage==='practice')renderPractice({force:false});else loadPractice().catch(()=>{});
       $('metric-progress').textContent=state.jobs.filter(j=>['processing','queued'].includes(j.status)).length;
       renderIdentity();
       renderJobs('recent-jobs',songs().slice(0,5));renderJobs('library-jobs',filterJobs());renderRecents();
@@ -1840,7 +1842,7 @@
   function learnScript(file){
     if(!learnScripts.has(file))learnScripts.set(file,new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='/backend/web/'+file+'?v=1';script.onload=resolve;
+      script.src='/backend/web/'+file+'?v=2';script.onload=resolve;
       script.onerror=()=>{learnScripts.delete(file);script.remove();reject(new Error('Jeu indisponible.'));};
       document.head.append(script);
     }));
@@ -1919,14 +1921,16 @@
       if(replace)history.replaceState({},'',target+location.search+location.hash);
       else history.pushState({},'',target);
     }
-    const appTitles={dashboard:'Mon studio',create:'Nouvelle partition',library:'Ma bibliothèque',account:'Mon abonnement',profile:'Mon profil',result:'Ma partition'};
+    const appTitles={dashboard:'Mon studio',create:'Nouvelle partition',library:'Ma bibliothèque',practice:'Apprendre',account:'Mon abonnement',profile:'Mon profil',result:'Ma partition'};
     document.title=(appTitles[page]||'Mon studio')+' — Tablurio.com';
-    for(const p of ['dashboard','create','library','result','account','profile'])show(p+'-page',page===p);
+    for(const p of ['dashboard','create','library','practice','result','account','profile'])show(p+'-page',page===p);
     toggleUserMenu(false);
-    const side=page==='dashboard'?'menu-dashboard':page==='library'||page==='result'?'menu-library':page==='account'?'menu-account':'menu-create';
-    for(const id of ['menu-dashboard','menu-create','menu-library','menu-account'])$(id).classList.toggle('side-active',id===side&&page!=='profile');
-    const names={dashboard:'Vue d’ensemble',create:'Nouvelle partition',library:'Ma bibliothèque',result:'Ma partition',account:'Mon abonnement',profile:'Profil et paramètres'};
+    const side=page==='dashboard'?'menu-dashboard':page==='library'||page==='result'?'menu-library':page==='practice'?'menu-practice':page==='account'?'menu-account':'menu-create';
+    for(const id of ['menu-dashboard','menu-create','menu-library','menu-practice','menu-account'])$(id).classList.toggle('side-active',id===side&&page!=='profile');
+    const names={dashboard:'Vue d’ensemble',create:'Nouvelle partition',library:'Ma bibliothèque',practice:'Apprendre',result:'Ma partition',account:'Mon abonnement',profile:'Profil et paramètres'};
     if(page==='account')renderAccount();else stopAccountClock();
+    if(page==='practice')renderPractice();
+    if(page==='dashboard')renderResume();
     if(page==='profile')renderProfile();
     $('page-crumb').textContent=names[page]||'Mon espace';
     if(page!=='result')$('result-page').classList.remove('is-score');
@@ -2112,6 +2116,89 @@
     };
     tick();return setInterval(tick,1000);
   }
+  // ---- Apprendre : progression du mode jeu au même endroit (rétention : reprendre, série, niveau) ----
+  const localDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  let practiceData=null,practiceAt=0,practiceRequest=null;
+  function loadPractice(force=false){
+    if(!state.user)return Promise.resolve(null);
+    if(!force&&practiceData&&Date.now()-practiceAt<30000)return Promise.resolve(practiceData);
+    practiceRequest??=api(`/api/learn?overview=1&day=${localDay()}`).then(data=>{practiceData=data;practiceAt=Date.now();paintStreak(data);return data;})
+      .finally(()=>{practiceRequest=null;});
+    return practiceRequest;
+  }
+  function paintStreak(data){
+    const badge=$('side-streak');if(!badge)return;
+    const count=data?.streak?.count||0;
+    badge.hidden=!count;badge.textContent=count?`🔥 ${count}`:'';
+  }
+  const learnHref=song=>`${appPath('learn',song.id)}?version=${encodeURIComponent(song.version)}`;
+  const resumeSong=data=>data?.songs?.find(song=>!song.complete)||data?.songs?.[0]||null;
+  const songProgress=song=>song.total?Math.min(100,Math.round(song.done/song.total*100)):null;
+  const levelsDone=n=>L(`${n} niveau${n>1?'x':''} terminé${n>1?'s':''}`,`${n} level${n>1?'s':''} done`);
+  function resumeCard(song,{compact=false}={}){
+    const pct=songProgress(song);
+    return `<a class="practice-resume${compact?' is-compact':''}" href="${learnHref(song)}" data-nav>
+      <span class="practice-resume-icon" aria-hidden="true">${instrumentIcon[song.instrument]||'♫'}</span>
+      <span class="practice-resume-text"><span class="practice-kicker">${song.complete?'Rejouer':'Reprendre là où tu t’es arrêté'}</span>
+        <b>${safe(song.title)}</b>
+        ${pct===null?`<small>${levelsDone(song.done)}</small>`
+          :`<span class="practice-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><small>${L(`Niveau ${Math.min(song.done+1,song.total)} sur ${song.total}`,`Level ${Math.min(song.done+1,song.total)} of ${song.total}`)}</small>`}</span>
+      <span class="practice-resume-go" aria-hidden="true">${song.complete?'↻':'▶'}</span></a>`;
+  }
+  async function renderResume(){
+    const box=$('dashboard-resume');if(!box)return;
+    let data=null;try{data=await loadPractice();}catch{data=null;}
+    if(state.activePage!=='dashboard')return;
+    const song=resumeSong(data);
+    const ready=(state.jobs||[]).some(j=>j.track&&j.status==='completed');
+    if(song)box.innerHTML=resumeCard(song,{compact:true});
+    else if(ready)box.innerHTML=`<button type="button" class="practice-invite" data-practice-open><span class="practice-invite-icon" aria-hidden="true">🎮</span><span><b>Apprends tes morceaux en jouant</b><small>Niveaux, étoiles et série de jours, avec ton micro.</small></span><span aria-hidden="true">→</span></button>`;
+    box.hidden=!song&&!ready;
+  }
+  async function renderPractice({force=true}={}){
+    const box=$('practice-content');
+    if(!practiceData)box.innerHTML='<p class="practice-loading">Chargement…</p>';
+    let data;
+    try{data=await loadPractice(force);}
+    catch(e){box.innerHTML=`<p class="account-error">${safe(e.message||'Impossible de charger ta progression.')}</p>`;return;}
+    if(state.activePage!=='practice'||!data)return;
+    const ready=(state.jobs||[]).filter(j=>j.track&&j.status==='completed').slice(0,4);
+    if(!data.songs.length){
+      box.innerHTML=`<section class="practice-empty"><span class="practice-empty-icon" aria-hidden="true">🎮</span>
+        <h2>Apprends ton premier morceau en jouant</h2>
+        <p>Chaque morceau devient une carte de niveaux courts. Le micro t’écoute et te donne des étoiles.</p>
+        <ol class="practice-steps"><li><b>Écoute</b> le passage</li><li><b>Entraîne-toi</b> note par note</li><li><b>Relève le défi</b> en rythme</li></ol>
+        ${ready.length?`<h3>Choisis un morceau</h3><div class="practice-pick">${ready.map(j=>`<a class="practice-pick-item" href="${appPath('learn',entryTarget(j))}" data-nav>
+          <span class="job-row-icon" aria-hidden="true">${instrumentIcon[j.instrument]||'♫'}</span><b>${safe(j.title)}</b><span class="practice-pick-go">Commencer</span></a>`).join('')}</div>`
+          :'<button type="button" class="btn btn-primary" data-start>Créer ma première partition ↗</button>'}</section>`;
+      return;
+    }
+    const song=resumeSong(data),streak=data.streak?.count||0;
+    const goal=data.played_today
+      ?`<div class="practice-goal is-done"><span class="practice-goal-icon" aria-hidden="true">✓</span><div><b>Objectif du jour atteint</b><small>${streak>1?L(`Série de ${streak} jours : reviens demain pour la prolonger.`,`${streak}-day streak: come back tomorrow to keep it going.`):'Reviens demain pour lancer ta série.'}</small></div></div>`
+      :`<div class="practice-goal"><span class="practice-goal-icon" aria-hidden="true">🎯</span><div><b>Objectif du jour : termine 1 niveau</b><small>${streak?L(`Ta série de ${streak} jour${streak>1?'s':''} s’arrête si tu ne joues pas aujourd’hui.`,`Your ${streak}-day streak ends if you don’t play today.`):'Un niveau suffit pour lancer ta série de jours.'}</small></div></div>`;
+    const inProgress=data.songs.filter(s=>!s.complete),done=data.songs.filter(s=>s.complete);
+    const row=s=>{const pct=songProgress(s);return `<a class="practice-song" href="${learnHref(s)}" data-nav>
+      <span class="job-row-icon" aria-hidden="true">${instrumentIcon[s.instrument]||'♫'}</span>
+      <span class="practice-song-info"><b>${safe(s.title)}</b>
+        ${pct===null?'':`<span class="practice-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>`}
+        <small>${pct===null?levelsDone(s.done):L(`${s.done}/${s.total} niveaux`,`${s.done}/${s.total} levels`)} · ★ ${s.stars}${s.crowns?` · 👑 ${s.crowns}`:''}</small></span>
+      <span class="practice-song-go">${s.complete?'Rejouer':'Continuer'}</span></a>`;};
+    box.innerHTML=`${resumeCard(song)}
+      ${goal}
+      <div class="practice-stats">
+        <div class="practice-stat practice-level"><span class="practice-kicker">Ton niveau</span><strong>Niveau ${data.level}</strong>
+          <span class="practice-bar" aria-hidden="true"><i style="width:${Math.round(data.progress*100)}%"></i></span>
+          <small>${L(`${data.xp-data.floor} / ${data.next-data.floor} XP vers le niveau ${data.level+1}`,`${data.xp-data.floor} / ${data.next-data.floor} XP to level ${data.level+1}`)}</small></div>
+        <div class="practice-stat"><span class="practice-kicker">Série</span><strong>🔥 ${streak}</strong><small>${streak>1?'jours d’affilée':'jour'}</small></div>
+        <div class="practice-stat"><span class="practice-kicker">Étoiles</span><strong>★ ${data.stars}</strong><small>${levelsDone(data.levels_done)}</small></div>
+        <div class="practice-stat"><span class="practice-kicker">Morceaux</span><strong>${data.songs_complete}<span class="practice-of"> / ${data.songs.length}</span></strong><small>terminés</small></div>
+      </div>
+      ${inProgress.length?`<h2 class="practice-heading">En cours</h2><div class="practice-list">${inProgress.map(row).join('')}</div>`:''}
+      ${done.length?`<h2 class="practice-heading">Terminés 🏆</h2><div class="practice-list">${done.map(row).join('')}</div>`:''}
+      <p class="practice-more">Envie d’en apprendre un autre ? Ouvre une partition de ta <button type="button" class="practice-link" data-practice-library>bibliothèque</button> et touche « 🎮 Apprendre ».</p>`;
+  }
+
   async function renderAccount({thanks=false}={}){
     stopAccountClock();
     if(!state.jobsLoaded&&state.user)await refresh();
@@ -3436,7 +3523,8 @@
     });
     document.addEventListener('click',event=>{if(!$('user-menu').hidden&&!event.target.closest('.user-menu'))toggleUserMenu(false);});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('user-menu').hidden){toggleUserMenu(false);$('user-avatar').focus();}});
-    $('menu-dashboard').onclick=()=>showAppPage('dashboard');$('menu-create').onclick=()=>showAppPage('create');$('menu-library').onclick=()=>showAppPage('library');$('menu-account').onclick=()=>showAppPage('account');
+    $('menu-dashboard').onclick=()=>showAppPage('dashboard');$('menu-create').onclick=()=>showAppPage('create');$('menu-library').onclick=()=>showAppPage('library');$('menu-account').onclick=()=>showAppPage('account');$('menu-practice').onclick=()=>showAppPage('practice');
+    document.addEventListener('click',e=>{if(e.target.closest('[data-practice-open]'))showAppPage('practice');else if(e.target.closest('[data-practice-library]'))showAppPage('library');});
     $('dashboard-start').onclick=()=>showAppPage('create');$('welcome-new').onclick=()=>showAppPage('create');$('view-all').onclick=()=>showAppPage('library');$('library-new').onclick=()=>showAppPage('create');
     $('back-to-library').onclick=()=>showAppPage('library');
     $('side-recents').addEventListener('click',e=>{

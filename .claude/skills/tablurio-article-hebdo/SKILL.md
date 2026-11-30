@@ -65,4 +65,5 @@ Rédige un brief court : intention de recherche, mot-clé principal, 3–6 secon
 - Ne modifie à la main que : `dev/articles.mjs` (nouvelle entrée, éventuellement liste « Bientôt »), `vercel.json` (deux réécritures) et `calendrier.md`. Commite aussi les fichiers régénérés par le script. Aucun changement visuel sur les pages existantes.
 - Mets à jour `calendrier.md` : déplace le sujet dans « Publiés » (date, slug, mot-clé), ajoute une ligne au journal.
 - Ouvre une Pull Request intitulée `Article hebdo : <titre>` avec en description : le brief, les concurrents analysés et leurs faiblesses, les sources, et une liste « À vérifier par Tanguy » (faits incertains, visuels à ajouter).
-- Ne merge jamais toi-même.
+- **Publication automatique (choix de Tanguy)** : merge toi-même la PR (squash) uniquement si TOUT est vert : build OK, `node --test tests/*.test.js` sans échec, les deux pages générées, les deux URL dans le sitemap, et aucune page existante modifiée en dehors des blocs « guides liés ». Si un seul point échoue ou si tu as un doute sur un fait, NE merge PAS : laisse la PR ouverte et explique pourquoi.
+- Après le merge, attends ~3 minutes le déploiement Vercel puis vérifie que `https://tablurio.com/apprendre/<slug-fr>` et `https://tablurio.com/en/learn/<slug-en>` répondent bien (pas de 404). Si ce n'est pas le cas, signale-le dans ton message final.

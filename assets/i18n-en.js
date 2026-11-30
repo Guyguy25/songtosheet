@@ -660,6 +660,8 @@ window.TABLURIO_EN={
 "Je ne sais pas": "I don’t know",
 "Je suis à l’aise": "I’m comfortable",
 "Jouabilité": "Playability",
+"Fidélité": "Fidelity",
+"Rythme": "Rhythm",
 "Joue avec l’accordage habituel.": "Play in standard tuning.",
 "jouer ?": "play?",
 "Jouer à la bonne vitesse": "Playing at the right speed",

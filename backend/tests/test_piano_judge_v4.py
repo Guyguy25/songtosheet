@@ -37,16 +37,17 @@ def test_onset_f1_counts_one_to_one_matches_within_tolerance():
     assert judge.onset_f1([], [0.3]) is None
 
 
-def test_melody_follows_the_top_line_not_any_note():
+def test_melody_is_found_even_under_a_higher_accompaniment():
+    # Ballads: the piano often plays above the voice; the sung G must still count.
     frames = 40
     reference = np.zeros((88, frames), dtype=np.float32)
-    reference[67 - 21] = 1  # the voice sings G4
-    on_top = np.zeros((88, frames), dtype=bool)
-    on_top[[48 - 21, 55 - 21, 67 - 21]] = True  # chord with G4 on top
-    buried = np.zeros((88, frames), dtype=bool)
-    buried[[55 - 21, 72 - 21]] = True  # a G played under another top note
-    assert judge.melody_match(reference, on_top) == 1.0
-    assert judge.melody_match(reference, buried) == 0.0
+    reference[55 - 21] = 1  # the voice sings G3
+    under = np.zeros((88, frames), dtype=bool)
+    under[[55 - 21, 64 - 21, 69 - 21]] = True  # G3 with an arpeggio above it
+    missing = np.zeros((88, frames), dtype=bool)
+    missing[[57 - 21, 64 - 21]] = True  # no G anywhere
+    assert judge.melody_match(reference, under) == 1.0
+    assert judge.melody_match(reference, missing) == 0.0
 
 
 def test_playability_does_not_count_in_the_score_but_breaks_ties():
@@ -77,7 +78,7 @@ def test_v4_ranks_the_version_matching_a_drum_free_source(tmp_path):
     write_midi(wrong, [(p + 5, s + .2, e + .2) for p, s, e in rows])
     result = judge.recommend_v4(mix, {"right": right, "wrong": wrong}, stems=clean,
                                 references={}, sources={"right": set(), "wrong": set()})
-    assert result["version"] == 4 and result["recommended"] == "right"
+    assert result["version"] == 5 and result["recommended"] == "right"
     assert result["scores"]["right"] > result["scores"]["wrong"] + 15
     assert result["criteria"]["right"]["rhythm"] >= 80
     assert set(result["criteria"]["right"]) == {"melody", "notes", "harmony", "bass", "rhythm", "playability"}

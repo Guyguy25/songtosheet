@@ -14,7 +14,7 @@ const {method,fail}=require('../lib/authorization');
 const audioSource=require('../assets/audio-source');
 const {scheduleWake,warmEngine,recentlyWarmed}=require('../lib/engine-wake');
 const {engineStats}=require('../lib/engine-stats');
-const {createFullSong,autoFullSong}=require('../lib/full-song');
+const {createFullSong}=require('../lib/full-song');
 const {cacheKey,reuseCached}=require('../lib/track-cache');
 const {emailEnabled}=require('../lib/email');
 const {allow,clientIp}=require('../lib/rate-limit');
@@ -213,8 +213,9 @@ async function begin(db,req,res,user,body){
   try{
     const input=source?.youtubeId?{youtube_id:source.youtubeId,source_kind:'link'}:
       link?{audio_url:link.href,source_kind:'link'}:{extension,size};
-    // Admin account (content creation): a YouTube link goes straight to the whole song, no 30 s step.
-    const direct=user.role==='admin'&&Boolean(source?.youtubeId)&&!excerptKey;
+    // Admin account: the 30 s comparison of every version by default (to check the AI judge);
+    // the whole song straight away only when the admin ticks "Morceau entier direct".
+    const direct=user.role==='admin'&&body.direct===true&&Boolean(source?.youtubeId)&&!excerptKey;
     const doc={user_id:user._id,title,instrument,...input,format,source_name,capo,
       ...(user.guest?{guest_expires_at:new Date(now.getTime()+GUEST_MS)}:{}),
       ...(excerpt&&!direct?{excerpt:{start_ms:excerpt.start_ms,end_ms:excerpt.end_ms}}:{}),
@@ -484,11 +485,6 @@ async function worker(db,res,body){
   await chunks.deleteMany({job_id:job._id});
   if(outcome.status==='failed')await alertAdmins(db,job,outcome.error_detail||outcome.error_message);
   if(outcome.status==='completed')await notifyReady(db,job,now);
-  if(outcome.status==='completed'){
-    // Admin account: the whole song of the recommended version starts right away.
-    try{await autoFullSong(db,job,now,scheduleWake);}
-    catch(error){console.error('Morceau entier automatique (admin) :',error.message);}
-  }
   return json(res,200,{ok:true});
 }
 

@@ -39,3 +39,18 @@ test('piano scores are averaged on the latest judge version only',async()=>{
   // Recommendations of every judge version still count.
   assert.strictEqual(stats.piano.judged,2);
 });
+
+test('agreement counts users picking the AI recommendation, without the admin, per judge',async()=>{
+  const piano=['pianoarrxml','pianoarrmid','pianoyourxml','pianoyourmid'];
+  const admin={_id:'admin1'};
+  const v=(version,recommended,choice,user='u')=>({instrument:'piano',user_id:user,downloads:piano,piano_choice:choice,
+    piano_recommendation:{version,recommended,scores:{arrangement:recommended==='arrangement'?80:60,yourmt3:recommended==='yourmt3'?80:60}}});
+  const jobs=[v(4,'arrangement','arrangement'),v(4,'yourmt3','arrangement'),v(4,'arrangement','arrangement'),
+    v(4,'arrangement','yourmt3','admin1'),v(3,'yourmt3','arrangement'),v(3,'yourmt3','yourmt3')];
+  const db={collection:name=>name==='track_jobs'?{find:()=>({sort:()=>({limit:()=>({toArray:async()=>jobs})})})}:
+    name==='users'?{find:()=>({toArray:async()=>[admin]})}:{aggregate:()=>({toArray:async()=>[]})}};
+  const stats=await engineStats(db);
+  assert.deepStrictEqual(stats.piano.agreement,{choices:3,agreed:2,rate:67});
+  assert.deepStrictEqual(stats.piano.previous_agreement,{choices:2,agreed:1,rate:50});
+  assert.strictEqual(stats.piano.versions.find(row=>row.key==='yourmt3').chosen,1);  // the admin's pick is not counted
+});

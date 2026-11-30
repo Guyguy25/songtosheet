@@ -81,6 +81,8 @@ http.createServer(async(req,res)=>{
     const {QUESTIONS}=require('../lib/ratings.js');
     return json(res,200,{prompt:{job:'',title:'Balade d’exemple (accès complet)',instrument:'guitare',kind:'full',created_at:new Date((now-86400)*1000)},questions:QUESTIONS});
   }
+  if(route==='/api/billing')return json(res,200,{tier:'pro',status:'active',period_end:new Date((now+20*86400)*1000).toISOString(),
+    cancel_at_period_end:false,manage_url:'https://whop.com/@me/settings/memberships/',quota:{}});
   if(route==='/api/jobs')return json(res,200,{jobs});
   if(route.startsWith('/api/jobs/')){
     const job=jobs.find(item=>item.id===decodeURIComponent(route.slice(10)));

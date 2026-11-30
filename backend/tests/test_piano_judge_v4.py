@@ -93,3 +93,14 @@ def test_worker_writes_the_mix_without_drums(tmp_path):
     write_drumless(tmp_path, tmp_path / "drumless.wav")
     signal, written_rate = soundfile.read(tmp_path / "drumless.wav")
     assert written_rate == rate and np.allclose(signal, .6, atol=1e-4)
+
+
+def test_drumless_keeps_the_guitar_and_piano_stems_of_the_six_stem_model(tmp_path):
+    from track_worker import write_drumless
+
+    rate = 44100
+    for name, value in (("vocals", .1), ("bass", .1), ("other", .1), ("guitar", .2), ("piano", .1), ("drums", .9)):
+        soundfile.write(tmp_path / f"{name}.wav", np.full((rate, 2), value, dtype="float32"), rate)
+    write_drumless(tmp_path, tmp_path / "drumless.wav")
+    signal, _ = soundfile.read(tmp_path / "drumless.wav")
+    assert np.allclose(signal, .6, atol=1e-3)  # 16-bit wav rounding

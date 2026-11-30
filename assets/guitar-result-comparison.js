@@ -399,6 +399,14 @@
           }
           summary = add(card, 'p', 'piano-option-ai', '');
           summary.hidden = true;
+        } else if (Number.isInteger(version.fidelity)) {
+          // Guitar judge v2: fidelity to the recording, then what it is made of.
+          const measured = version.criteria || {};
+          const parts = [`Fidélité ${version.fidelity} %`, ...[['harmony', 'Accords'], ['rhythm', 'Rythme']]
+            .filter(([name]) => Number.isInteger(measured[name]))
+            .map(([name, label]) => `${label} ${measured[name]} %`)];
+          const row = add(card, 'p', 'piano-option-criteria', parts.join(' · '));
+          row.title = 'Mesures de l’analyse audio comparée au morceau original';
         }
         const score = add(card, 'section', 'score-player guitar-option-player');
         const vote = add(card, 'button', 'btn btn-primary guitar-option-vote', 'Choisir cette version');

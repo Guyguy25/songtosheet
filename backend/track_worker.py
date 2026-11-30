@@ -67,13 +67,15 @@ def encode_vocals(original, source, output, limit, bitrate="64k", rate="24000"):
 
 
 def write_drumless(folder, output):
-    """Sum the Demucs stems other than the drums into one wav, for the piano judge."""
+    """Sum the Demucs stems other than the drums into one wav, for the judges.
+    htdemucs: vocals, bass, other; htdemucs_6s adds guitar and piano."""
     import soundfile
 
-    parts = [soundfile.read(folder / f"{name}.wav", dtype="float32", always_2d=True)
-             for name in ("vocals", "bass", "other") if (folder / f"{name}.wav").is_file()]
-    if len(parts) != 3:
+    names = [path.stem for path in sorted(folder.glob("*.wav"))
+             if path.stem in ("vocals", "bass", "other", "guitar", "piano")]
+    if not {"vocals", "bass", "other"} <= set(names):
         return
+    parts = [soundfile.read(folder / f"{name}.wav", dtype="float32", always_2d=True) for name in names]
     rate = parts[0][1]
     length = min(len(signal) for signal, _ in parts)
     soundfile.write(output, sum(signal[:length] for signal, _ in parts), rate)
@@ -96,12 +98,23 @@ def compare_versions(audio, data, directory, job, report, guitar_engine, solo_en
     direct = None
     vocals = directory / "vocals.mp3"
 
+    judge_stems = directory / "judge-stems"
+
     def prepare_vocals(original, stems):
         try:
             encode_vocals(original, stems / "vocals.wav", vocals, job["preview_limit"])
         except Exception as error:
             vocals.unlink(missing_ok=True)
             print(f"{job['id']}: piste voix indisponible : {type(error).__name__}", flush=True)
+        if job.get("guitar_judge"):
+            # The stems live in a temporary folder: keep what the judge needs (judge v2).
+            try:
+                judge_stems.mkdir(parents=True, exist_ok=True)
+                write_drumless(stems, judge_stems / "drumless.wav")
+                if (stems / "guitar.wav").is_file():
+                    shutil.copyfile(stems / "guitar.wav", judge_stems / "guitar.wav")
+            except Exception as error:
+                print(f"{job['id']}: pistes du juge indisponibles : {type(error).__name__}", flush=True)
 
     def chords():
         # Runs on the full mix with YourMT3+, alongside the guitar transcription below.
@@ -162,7 +175,8 @@ def compare_versions(audio, data, directory, job, report, guitar_engine, solo_en
             from evaluate_guitar_options import recommend
 
             recommendation = timed_call("juge comparaison", recommend)(audio, options, guitar_evidence=(direct or {}).get("guitar_evidence"),
-                                       prepared=judge_future.result() if judge_future else None)
+                                       prepared=judge_future.result() if judge_future else None,
+                                       stems=judge_stems if (judge_stems / "drumless.wav").is_file() else None)
         except Exception as error:
             print(f"{job['id']}: recommandation automatique indisponible : {error}", flush=True)
     return meta, exports, recommendation

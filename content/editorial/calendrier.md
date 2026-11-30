@@ -10,7 +10,6 @@ Cadence : 1 article par semaine (tâche planifiée du lundi). Ce fichier est la 
 
 ## À faire (pistes à valider par la recherche de mots-clés)
 Pistes de départ, pas encore vérifiées en volume. L'agent peut les réordonner ou les remplacer selon la Search Console et la SERP.
-- Partition ou tablature : laquelle choisir ? (annoncé « Bientôt » sur le hub)
 - Morceaux faciles à la guitare pour débutant (annoncé « Bientôt » sur le hub)
 - Relever un morceau à l'oreille, et comment l'IA le fait (annoncé « Bientôt » sur le hub)
 - Partition piano à partir d'une vidéo YouTube
@@ -26,8 +25,10 @@ Pistes de départ, pas encore vérifiées en volume. L'agent peut les réordonne
 | 2026-11-24 | Transformer une chanson YouTube en tablature guitare | transformer-video-youtube-en-tablature | chanson youtube en tablature |
 | 2026-11-25 | Alternative à Klangio : Tablurio vs Klangio | alternative-klangio | alternative klangio |
 | 2026-11-25 | Alternative à Songsterr : Songsterr ou Tablurio ? | alternative-songsterr | alternative songsterr |
+| 2026-11-30 | Partition ou tablature : laquelle choisir ? | partition-ou-tablature (EN : sheet-music-vs-tab) | partition ou tablature |
 
 ## Journal des exécutions
 | Date | Sujet | PR | Remarques |
 |---|---|---|---|
 | 2026-11-30 | Mise en place de l'agent | (cette PR) | Kit skills + skill maître + voix + calendrier |
+| 2026-11-30 | Partition ou tablature : laquelle choisir ? | voir GitHub | Article test, publié à la demande de Tanguy. Le générateur avait tb-analytics?v=1 (corrigé en v=2) ; ne pas committer assets/landing.css ni les pages dont seul le site-ui.css?v= change |

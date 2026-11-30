@@ -87,9 +87,12 @@
     }
     panel.append(facts);
     if (data.score_version) {
-      panel.append(element('p', 'note', data.score_version >= 4
-        ? `Score IA = fidélité au son seulement (juge v${data.score_version}, ${data.scored} partition${data.scored > 1 ? 's' : ''}) : la jouabilité n’y compte plus, et les anciennes notes ne sont pas mélangées.`
-        : `Score IA calculé par le juge v${data.score_version} (${data.scored} partition${data.scored > 1 ? 's' : ''}).`));
+      const count = `${data.scored} partition${data.scored > 1 ? 's' : ''}`;
+      panel.append(element('p', 'note', !guitar && data.score_version >= 4
+        ? `Score IA = fidélité au son seulement (juge v${data.score_version}, ${count}) : la jouabilité n’y compte plus, et les anciennes notes ne sont pas mélangées.`
+        : guitar && data.score_version >= 2
+          ? `Score IA = fidélité au son, mesurée sans la batterie et avec le rythme (juge guitare v${data.score_version}, ${count}) : les anciennes notes ne sont pas mélangées.`
+          : `Score IA calculé par le juge v${data.score_version} (${count}).`));
     }
     if (!data.versions.length) {
       panel.append(element('p', '', 'Aucune partition terminée pour l’instant.'));

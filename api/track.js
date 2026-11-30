@@ -6,7 +6,7 @@ const {previewEta}=require('../lib/track-eta');
 const {freePreviewsLeft,FREE_LIMIT_MESSAGE}=require('../lib/free-previews');
 const {unlockStats}=require('../lib/unlock-stats');
 const {youtubeTooLong,TOO_LONG_MESSAGE}=require('../lib/audio-limit');
-const {compareGuitar,sourceKey,candidates}=require('../lib/guitar-comparison');
+const {compareGuitar,sourceKey,candidates,GUITAR_CRITERIA}=require('../lib/guitar-comparison');
 const {ObjectId}=require('mongodb');
 const {database}=require('../lib/mongodb');
 const {authenticated,json}=require('../lib/session');
@@ -414,7 +414,7 @@ async function worker(db,res,body){
     const comparisonData=comparison?{song_key:job.song_key||'file:'+body.audio_hash,
       ...(exports.solotab?{solo_engine:APPROVED_SOLO_ENGINE}:{})}:{};
     const suggestion=body.recommendation;
-    if(comparison&&job.guitar_judge&&suggestion?.version===1&&suggestion.scores&&typeof suggestion.scores==='object'){
+    if(comparison&&job.guitar_judge&&[1,2].includes(suggestion?.version)&&suggestion.scores&&typeof suggestion.scores==='object'){
       const valid=candidates({...job,...engine,...comparisonData,downloads:Object.keys(exports)});
       const scores=Object.fromEntries(valid.filter(({key})=>Number.isInteger(suggestion.scores[key])&&
         suggestion.scores[key]>=0&&suggestion.scores[key]<=100).map(({key})=>[key,suggestion.scores[key]]));
@@ -424,7 +424,17 @@ async function worker(db,res,body){
         const files=Object.fromEntries(valid.filter(({key,score})=>Object.hasOwn(scores,key)&&exports[score])
           .map(({key,score})=>[key,Buffer.from(exports[score],'base64').toString('utf8')]));
         const recommended=coveredRecommendation(scores,files);
-        if(recommended)comparisonData.auto_recommendation={version:1,recommended,scores};
+        if(recommended){
+          comparisonData.auto_recommendation={version:suggestion.version,recommended,scores};
+          // Judge v2: the measured criteria of each version, shown on its card.
+          if(suggestion.version===2&&suggestion.criteria&&typeof suggestion.criteria==='object'){
+            comparisonData.auto_recommendation.criteria=Object.fromEntries(Object.keys(scores).map(key=>{
+              const values=suggestion.criteria[key]||{};
+              return [key,Object.fromEntries(GUITAR_CRITERIA.filter(name=>Number.isInteger(values[name])&&
+                values[name]>=0&&values[name]<=100).map(name=>[name,values[name]]))];
+            }));
+          }
+        }
       }
     }
     const preview=job.preview_limit?{preview_duration:Math.min(previewDuration,job.preview_limit)}:{};

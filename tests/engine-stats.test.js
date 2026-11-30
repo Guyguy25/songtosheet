@@ -54,3 +54,14 @@ test('agreement counts users picking the AI recommendation, without the admin, p
   assert.deepStrictEqual(stats.piano.previous_agreement,{choices:2,agreed:1,rate:50});
   assert.strictEqual(stats.piano.versions.find(row=>row.key==='yourmt3').chosen,1);  // the admin's pick is not counted
 });
+
+test('guitar scores are averaged on the latest guitar judge only',async()=>{
+  const downloads=['tab','tabmid','heldtab','heldmid'];
+  const jobs=[
+    {instrument:'guitare',downloads,auto_recommendation:{version:1,recommended:'original-v1',scores:{'original-v1':100,'held-v1':50}}},
+    {instrument:'guitare',downloads,auto_recommendation:{version:2,recommended:'held-v1',scores:{'original-v1':60,'held-v1':70}}},
+  ];
+  const stats=await engineStats(fakeDb(jobs));
+  const score=key=>stats.guitar.versions.find(row=>row.key===key).average_score;
+  assert.deepStrictEqual([score('original-v1'),score('held-v1'),stats.guitar.score_version,stats.guitar.scored],[60,70,2,1]);
+});

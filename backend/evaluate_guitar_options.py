@@ -147,7 +147,19 @@ def prepare_judge(mix):
     return {"reference": reference, "evidence": audio_evidence(mix)}
 
 
-def recommend(mix, candidates, *, guitar_evidence=None, prepared=None):
+def recommend(mix, candidates, *, guitar_evidence=None, prepared=None, stems=None):
+    """Judge v2 when the Demucs stems are there (drum-free mix and guitar stem), else v1."""
+    if stems is not None:
+        try:
+            result = recommend_v2(mix, candidates, guitar_evidence=guitar_evidence, prepared=prepared, stems=stems)
+            if result:
+                return result
+        except Exception as error:
+            print(f"Juge guitare v2 indisponible, v1 : {type(error).__name__}: {error}", flush=True)
+    return recommend_v1(mix, candidates, guitar_evidence=guitar_evidence, prepared=prepared)
+
+
+def recommend_v1(mix, candidates, *, guitar_evidence=None, prepared=None):
     """Return a version key and bounded scores. Human votes can supersede this suggestion.
 
     prepared: prepare_judge(mix), when it was computed earlier."""
@@ -177,6 +189,108 @@ def recommend(mix, candidates, *, guitar_evidence=None, prepared=None):
     # Preserve the simplicity preference for a tie caused by rounding.
     preferred = max(scores, key=lambda key: (scores[key], key == "held-v1"), default=None)
     return {"version": 1, "recommended": preferred, "scores": scores}
+
+
+# --- Judge v2 ------------------------------------------------------------------------
+#
+# Same ingredients as v1 (harmonic support, coverage, agreement with Basic Pitch, the
+# "the guitar is really heard" signal for the note-by-note version, fingering penalties),
+# three changes:
+# - the harmony and the coverage are measured on the mix WITHOUT the drums (Demucs stems
+#   already separated for the guitar transcription), so cymbals no longer blur the chords;
+# - a rhythm criterion: share of the guitar's attacks (guitar stem, or the drum-free mix
+#   when the guitar is faint) that the version plays, and of its attacks that are heard,
+#   within 90 ms. It is what tells "Accords tenus" from "Rythmique" apart;
+# - the score is a fidelity in 0-100 without clipping: the note-by-note bonus is a share of
+#   the score (20 %) instead of points added on top (v1 often reached 100 by clipping).
+
+V2_WEIGHTS = {"harmony": .36, "coverage": .22, "notes": .17, "rhythm": .25}
+ONSET_TOLERANCE = .09
+
+
+def onset_f1(heard, played, tolerance=ONSET_TOLERANCE):
+    if not len(heard):
+        return None
+    if not len(played):
+        return 0.0
+    i = j = hits = 0
+    while i < len(heard) and j < len(played):
+        gap = played[j] - heard[i]
+        if abs(gap) <= tolerance:
+            hits, i, j = hits + 1, i + 1, j + 1
+        elif gap < 0:
+            j += 1
+        else:
+            i += 1
+    precision, recall = hits / len(played), hits / len(heard)
+    return 2 * precision * recall / max(precision + recall, 1e-8)
+
+
+def attack_times(notes, merge=.045):
+    times = []
+    for start in sorted(note.start for note in notes):
+        if not times or start - times[-1] > merge:
+            times.append(start)
+    return times
+
+
+def heard_attacks(stems):
+    """Attack times of the guitar stem when the guitar is clearly there, else of the drum-free mix."""
+    from pathlib import Path
+
+    stems = Path(stems)
+    rate, hop = 22050, 512
+    clean, _ = librosa.load(stems / "drumless.wav", sr=rate, mono=True)
+    source = clean
+    guitar_path = stems / "guitar.wav"
+    if guitar_path.is_file():
+        guitar, _ = librosa.load(guitar_path, sr=rate, mono=True)
+        loud = float(np.sqrt(np.mean(clean ** 2))) or 1e-9
+        if float(np.sqrt(np.mean(guitar ** 2))) / loud >= .25:
+            source = guitar
+    return list(librosa.onset.onset_detect(y=source, sr=rate, hop_length=hop, units="time"))
+
+
+def recommend_v2(mix, candidates, *, guitar_evidence=None, prepared=None, stems=None):
+    from pathlib import Path
+
+    stems = Path(stems)
+    if not (stems / "drumless.wav").is_file():
+        return None
+    prepared = prepared or prepare_judge(mix)
+    evidence = audio_evidence(stems / "drumless.wav")
+    report = evaluate(mix, candidates, reference=prepared["reference"], evidence=evidence)
+    heard = heard_attacks(stems)
+    guitar_evidence = guitar_evidence or {}
+    heard_guitar = min(1, guitar_evidence.get("relative_rms", 0) / .18) * min(1, guitar_evidence.get("attack_coverage", 0) / .55)
+    table, scores = {}, {}
+    for key, row in report.items():
+        mixed = row["mix"]
+        if not row["notes"] or mixed["harmonic_support"] is None:
+            continue
+        harmony = float(np.clip(mixed["harmonic_support"] * 1.6 + .12, 0, 1))
+        values = {"harmony": harmony, "coverage": mixed["coverage"],
+                  "notes": harmony if row.get("model_agreement") is None else row["model_agreement"]}
+        midi = PrettyMIDI(candidates[key]["midi"])
+        notes = [note for track in midi.instruments if not track.is_drum for note in track.notes]
+        rhythm = onset_f1(heard, attack_times(notes))
+        if rhythm is not None:
+            values["rhythm"] = rhythm
+        weight = sum(V2_WEIGHTS[name] for name in values)
+        base = sum(V2_WEIGHTS[name] * value for name, value in values.items()) / weight
+        base -= .25 * row["invalid_fingerings"] / max(1, row["tab_attacks"])
+        base -= min(.16, .012 * mixed["unsupported_seconds"])
+        # The note-by-note version is the guitar itself when the guitar is clearly heard.
+        score = .8 * base + (.2 * heard_guitar if key == "original-v1" else 0)
+        table[key] = values
+        scores[key] = round(100 * float(np.clip(score, 0, 1)))
+    if len(scores) < 2:
+        return None
+    # Ties go to the easier voicing (held chords), as in v1.
+    preferred = max(scores, key=lambda key: (scores[key], key == "held-v1"))
+    return {"version": 2, "recommended": preferred, "scores": scores,
+            "criteria": {key: {name: round(100 * value) for name, value in values.items()}
+                         for key, values in table.items()}}
 
 
 def main():

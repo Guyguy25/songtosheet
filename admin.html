@@ -87,12 +87,24 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tags{display:flex;flex-wrap:wrap;gap:4px}.tags span{padding:2px 7px;border-radius:999px;background:var(--purple-soft);color:var(--purple);font-size:11px;font-weight:750}
 .comment{max-width:320px;font-size:12.5px;line-height:1.4}
 .split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px}
-.nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;margin:18px -22px 0;padding:10px 22px;background:rgba(246,244,251,.92);backdrop-filter:blur(8px);border-bottom:1px solid transparent}
-.nav.stuck{border-bottom-color:var(--line)}
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;margin:18px -22px 0;padding:10px 22px;background:rgba(246,244,251,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid transparent}
+.nav.stuck{border-bottom-color:var(--line);box-shadow:0 6px 18px rgba(40,20,90,.05)}
+.nav-links{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
 .nav a{flex:none;padding:8px 12px;border-radius:10px;color:var(--muted);font-size:13px;font-weight:750;text-decoration:none;white-space:nowrap}
 .nav a:hover{background:#fff;color:var(--ink)}.nav a.on{background:#fff;color:var(--purple);box-shadow:0 1px 4px rgba(40,20,90,.07)}
 .nav a small{margin-left:5px;padding:1px 6px;border-radius:999px;background:var(--purple-soft);color:var(--purple);font-size:11px}
-.section{scroll-margin-top:64px;margin-top:30px}
+.nav-current{display:none}
+.nav-tools{display:flex;align-items:center;gap:6px;flex:none}
+.nav-tools select{height:36px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:750}
+.nav-top{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--purple);font:inherit;font-size:16px;font-weight:850;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.nav-top.show{opacity:1;pointer-events:auto}
+.more-rows{display:none}
+/* Une section à la fois (onglets) : la page reste courte, surtout sur téléphone */
+.section{scroll-margin-top:64px;margin-top:22px;display:none}
+.section.active{display:block;animation:fade-in .18s ease-out}
+@keyframes fade-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.section.active{animation:none}}
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .section-head h2{margin:0;font-size:22px;letter-spacing:-.035em}
 .section-head p{margin:0;color:var(--muted);font-size:13px}
@@ -140,7 +152,81 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
 @media(max-width:980px){.sub-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:980px){.ret-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.split,.reasons{grid-template-columns:1fr}}
 @media(max-width:980px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
-@media(max-width:520px){.kpis{grid-template-columns:1fr}}
+@media(min-width:701px) and (max-width:1100px){.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.table-wrap table{min-width:640px}}
+
+/* ---------- Téléphone ---------- */
+@media(max-width:700px){
+  main{padding:18px 14px 80px}
+  h1{font-size:26px}
+  .top{align-items:stretch}
+  .controls{width:100%}
+  .chips{width:100%;justify-content:space-between}
+  .chips button{flex:1;padding:8px 4px}
+  .controls .btn{flex:1;justify-content:center}
+  .nav{margin:14px -14px 0;padding:8px 14px}
+  .nav-current{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+  .nav-current span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nav-caret{color:var(--purple);transition:transform .2s}
+  .nav.open .nav-caret{transform:rotate(180deg)}
+  .nav-links{display:none;position:absolute;left:10px;right:10px;top:calc(100% + 4px);grid-template-columns:1fr 1fr;gap:6px;padding:10px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 18px 40px rgba(40,20,90,.16);overflow:visible}
+  .nav.open .nav-links{display:grid}
+  .nav-links a{display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:11px;background:#faf8fe;color:var(--ink);font-size:13.5px}
+  .nav-links a.on{background:var(--purple-soft);color:var(--purple);box-shadow:none}
+  .nav-tools select,.nav-top{height:40px}
+  .nav-top{width:40px}
+  .section{scroll-margin-top:72px;margin-top:16px}
+  .section-head{margin-bottom:10px}
+  .section-head h2{display:none}
+  .section-head p{font-size:12.5px;line-height:1.45}
+  .top .sub{font-size:12.5px}
+  .kicker{font-size:10px}
+  .kpis,.sub-kpis,.ret-kpis,.learn-kpis,.learn-ret{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:12px 12px 11px;border-radius:14px}
+  .kpi b{font-size:23px}
+  .kpi small{font-size:11.5px}
+  .panel{padding:14px 12px;border-radius:16px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 12px;padding:0 12px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none}
+  .toolbar input[type=search]{min-width:0;width:100%;flex-basis:100%}
+  .toolbar select{width:100%}
+  .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+  .filters::-webkit-scrollbar{display:none}
+  .filters button{flex:none}
+  .chips{display:none}
+  .tun-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name rate" "bar bar";gap:6px 12px;padding:8px 0}
+  .tun-name{grid-area:name;font-size:14px}
+  .tun-rate{grid-area:rate;text-align:right;font-size:18px}
+  .tun-bar{grid-area:bar;height:36px}
+  .tun-bar span{border-radius:10px;font-size:14px}
+  .tun-drop{display:block}
+  .tun-drop span{display:none}
+  .tun-drop div{margin-left:50%;padding:2px 0 2px 10px}
+  .tun-input input{width:100%}
+  .ret-box{grid-template-columns:1fr 1fr}
+  .link-row{flex-wrap:wrap}.link-row code{flex-basis:100%;order:3}
+  .builder input{min-width:0;flex-basis:100%}
+  /* Tableaux en cartes : une carte par ligne, le nom de la colonne à gauche */
+  .table-wrap{overflow:visible}
+  .table-wrap table,.table-wrap tbody{display:block;width:100%}
+  .table-wrap thead{display:none}
+  /* Cartes compactes : deux colonnes « libellé au-dessus, valeur dessous », le titre en pleine largeur */
+  .table-wrap tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-bottom:8px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .table-wrap td{display:block;min-width:0;padding:0;border:0;text-align:left!important;font-size:13px;line-height:1.35}
+  .table-wrap td::before{content:attr(data-label);display:block;margin-bottom:2px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .table-wrap td.primary{order:-1;grid-column:1/-1;padding:0 0 8px;border-bottom:1px solid #f3eff9;font-size:14px;font-weight:700}
+  .table-wrap td.primary::before{display:none}
+  .table-wrap td.primary .email,.table-wrap td.primary .comment{max-width:none!important;white-space:normal;overflow-wrap:anywhere}
+  .table-wrap td.primary .bar{max-width:none}
+  .table-wrap td.empty{grid-column:1/-1}
+  .table-wrap td.empty::before{display:none}
+  .table-wrap td .email{max-width:100%!important}
+  .table-wrap td .tags{justify-content:flex-start}
+  .table-wrap tr.extra{display:none}
+  .table-wrap.expanded tr.extra{display:grid}
+  .more-rows{display:block;width:100%;margin:2px 0 4px;padding:11px;border:1px dashed #d9cff0;border-radius:12px;background:#faf8fe;color:var(--purple);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+}
+@media(max-width:380px){.kpi b{font-size:21px}}
 </style>
 </head>
 <body>
@@ -160,8 +246,15 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     </div>
   </div>
   <nav class="nav" id="nav" aria-label="Sections">
-    <a href="#apercu">Vue d’ensemble</a><a href="#tunnel">Tunnel</a><a href="#utilisateurs">Utilisateurs<small id="nav-users">–</small></a><a href="#sons">Sons<small id="nav-songs">–</small></a>
-    <a href="#retours">Retours & notes</a><a href="#acquisition">Acquisition</a><a href="#jeu">Mode jeu</a><a href="#liens">Liens</a>
+    <button type="button" class="nav-current" id="nav-current" aria-expanded="false" aria-controls="nav-links"><span id="nav-current-label">Vue d’ensemble</span><span class="nav-caret" aria-hidden="true">▾</span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="#apercu">Vue d’ensemble</a><a href="#tunnel">Tunnel</a><a href="#utilisateurs">Utilisateurs<small id="nav-users">–</small></a><a href="#sons">Sons<small id="nav-songs">–</small></a>
+      <a href="#retours">Retours & notes</a><a href="#acquisition">Acquisition</a><a href="#jeu">Mode jeu</a><a href="#liens">Liens</a>
+    </div>
+    <div class="nav-tools">
+      <select id="nav-days" aria-label="Période"><option value="1">24 h</option><option value="7">7 j</option><option value="30">30 j</option><option value="90">90 j</option><option value="365">1 an</option></select>
+      <button type="button" class="nav-top" id="nav-top" aria-label="Revenir en haut">↑</button>
+    </div>
   </nav>
   <div id="content"></div>
 </main>
@@ -202,6 +295,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     try{localStorage.setItem('tb_admin_days',String(value));}catch{}
     const url=new URL(location.href);url.searchParams.set('jours',String(value));history.replaceState(null,'',url);
     document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.days)===value)));
+    if($('nav-days'))$('nav-days').value=String(value);
   }
   setDays(days);
 
@@ -548,7 +642,20 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     paintUsers();
     $('user-search').addEventListener('input',event=>{userView.query=event.target.value;userView.shown=50;paintUsers();});
     $('user-sort').addEventListener('change',event=>{userView.sort=event.target.value;paintUsers();});
-    if(location.hash&&!render.scrolled){render.scrolled=true;document.querySelector(location.hash)?.scrollIntoView();}
+    showSection(currentSection(),false);
+  }
+  // Onglets : une seule section affichée, choisie dans la barre (gardée dans l'adresse, #tunnel…).
+  const SECTIONS=['apercu','tunnel','utilisateurs','sons','retours','acquisition','jeu','liens'];
+  function currentSection(){const id=location.hash.slice(1);return SECTIONS.includes(id)?id:'apercu';}
+  function showSection(id,scroll=true){
+    document.querySelectorAll('#content > .section').forEach(section=>section.classList.toggle('active',section.id===id));
+    navLinks.forEach(link=>{const on=link.getAttribute('href')==='#'+id;link.classList.toggle('on',on);if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+    const current=navLinks.find(link=>link.getAttribute('href')==='#'+id);
+    $('nav-current-label').textContent=(current||navLinks[0]).firstChild.textContent.trim();
+    if(scroll){
+      const nav=$('nav'),top=nav.getBoundingClientRect().top+scrollY-0;
+      if(scrollY>top)scrollTo({top,behavior:'instant'});
+    }
   }
 
   document.addEventListener('click',async event=>{
@@ -599,10 +706,59 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
   const navLinks=[...document.querySelectorAll('#nav a')];
   addEventListener('scroll',()=>{
     $('nav').classList.toggle('stuck',$('nav').getBoundingClientRect().top<=0);
-    let current=null;
-    for(const link of navLinks){const target=document.querySelector(link.getAttribute('href'));if(target&&target.getBoundingClientRect().top<120)current=link;}
-    navLinks.forEach(link=>link.classList.toggle('on',link===current));
+    $('nav-top').classList.toggle('show',scrollY>400);
   },{passive:true});
+  $('nav-links').addEventListener('click',event=>{
+    const link=event.target.closest('a[href^="#"]');
+    if(!link)return;
+    event.preventDefault();
+    const id=link.getAttribute('href').slice(1);
+    history.replaceState(null,'',`${location.pathname}${location.search}#${id}`);
+    showSection(id);
+  });
+  addEventListener('hashchange',()=>showSection(currentSection()));
+  // Mobile : le menu des sections s'ouvre en grille sous la barre ; un choix le referme.
+  const setNavOpen=open=>{$('nav').classList.toggle('open',open);$('nav-current').setAttribute('aria-expanded',String(open));};
+  $('nav-current').addEventListener('click',()=>setNavOpen(!$('nav').classList.contains('open')));
+  $('nav-links').addEventListener('click',event=>{if(event.target.closest('a'))setNavOpen(false);});
+  document.addEventListener('click',event=>{if(!event.target.closest('#nav'))setNavOpen(false);});
+  $('nav-top').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+  $('nav-days').addEventListener('change',event=>{setDays(Number(event.target.value));load();});
+  // Tableaux lisibles sur téléphone : chaque cellule reçoit le nom de sa colonne, affiché en carte (CSS).
+  const PRIMARY=/^(compte|morceau|source|instrument|canal|vidéo \/ lien|appareil|pays|système|navigateur|page d’arrivée)$/i;
+  function labelTables(root){
+    root.querySelectorAll('table:not([data-cards])').forEach(table=>{
+      const heads=[...table.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+      if(!heads.length)return;
+      table.dataset.cards='1';
+      const firstIsWhen=/^(date|quand)$/i.test(heads[0]);
+      const primary=firstIsWhen?Math.max(1,heads.findIndex(h=>PRIMARY.test(h))):0;
+      const mark=()=>table.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{
+        if(td.colSpan>1){td.classList.add('empty');return;}
+        td.dataset.label=heads[i]||'';
+        td.classList.toggle('primary',i===primary);
+      }));
+      mark();
+      collapse(table);
+      new MutationObserver(()=>{mark();collapse(table);}).observe(table.tBodies[0]||table,{childList:true});
+    });
+  }
+  // Téléphone : les longues listes montrent les 10 premières lignes, puis « Afficher plus ».
+  // (La liste Utilisateurs a déjà sa propre pagination.)
+  const FIRST_ROWS=10;
+  function collapse(table){
+    const wrap=table.closest('.table-wrap');
+    if(!wrap||table.closest('#utilisateurs'))return;
+    const rows=[...table.querySelectorAll('tbody tr')];
+    rows.forEach((tr,i)=>tr.classList.toggle('extra',i>=FIRST_ROWS));
+    let more=wrap.nextElementSibling?.classList.contains('more-rows')?wrap.nextElementSibling:null;
+    const hidden=rows.length-FIRST_ROWS;
+    if(hidden<=0||wrap.classList.contains('expanded')){more?.remove();return;}
+    if(!more){more=document.createElement('button');more.type='button';more.className='more-rows';wrap.after(more);
+      more.addEventListener('click',()=>{wrap.classList.add('expanded');more.remove();});}
+    more.textContent=`Afficher ${hidden} ligne${hidden>1?'s':''} de plus`;
+  }
+  new MutationObserver(()=>labelTables($('content'))).observe($('content'),{childList:true,subtree:true});
   load();
 })();
 </script>

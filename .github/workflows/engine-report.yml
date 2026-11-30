@@ -1,0 +1,26 @@
+name: Lecture debug (temporaire)
+on:
+  push:
+    branches: [debug-lecture]
+permissions:
+  contents: write
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DB_NAME: ${{ secrets.MONGODB_DB_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      # Public repository: the dump is encrypted before it leaves the job.
+      - run: |
+          node .github/scripts/job_dump.js > dump.json
+          gpg --batch --import .github/scripts/report-key.asc
+          gpg --batch --trust-model always --encrypt -r "$(gpg --list-keys --with-colons | awk -F: '/^uid/{print $10; exit}')" -o dump.gpg dump.json
+          rm dump.json
+          git config user.name report-bot && git config user.email report-bot@users.noreply.github.com
+          git checkout -B debug-resultat && git add -f dump.gpg && git commit -qm dump && git push -qf origin debug-resultat

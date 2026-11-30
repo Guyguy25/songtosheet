@@ -293,11 +293,11 @@ async function worker(db,res,body){
     if(body.youtube!==true)compatible.youtube_id={$exists:false};
     if(body.excerpts!==true)compatible.excerpt={$exists:false};
     if(body.piano_only===true){
-      if(process.env.TRACK_PIANO_COMPARISON!=='0'&&![2,3].includes(body.piano_judge_version))return json(res,200,{job:null});
+      if(process.env.TRACK_PIANO_COMPARISON!=='0'&&![2,3,4].includes(body.piano_judge_version))return json(res,200,{job:null});
       compatible.instrument='piano';
       compatible.preview_limit=PREVIEW_SECONDS;
     }else if(process.env.TRACK_PIANO_COMPARISON!=='0'&&
-      (body.piano_compare!==true||body.piano_playable!==true||![2,3].includes(body.piano_judge_version))){
+      (body.piano_compare!==true||body.piano_playable!==true||![2,3,4].includes(body.piano_judge_version))){
       compatible.$and=[{$or:[{instrument:{$ne:'piano'}},{preview_limit:{$ne:PREVIEW_SECONDS}}]}];
     }
     if(body.preview!==true)compatible.preview_limit={$exists:false};
@@ -429,7 +429,7 @@ async function worker(db,res,body){
     const preview=job.preview_limit?{preview_duration:Math.min(previewDuration,job.preview_limit)}:{};
     const pianoData=hasPianoFiles?{piano_primary:body.piano_primary}:{};
     const pianoSuggestion=body.piano_recommendation;
-    if(hasPianoFiles&&[1,2,3].includes(pianoSuggestion?.version)&&pianoSuggestion.recommended===body.piano_primary){
+    if(hasPianoFiles&&[1,2,3,4].includes(pianoSuggestion?.version)&&pianoSuggestion.recommended===body.piano_primary){
       const available=Object.entries(PIANO_VARIANTS).filter(([,v])=>exports[v.score]&&exports[v.midi]);
       const scores=Object.fromEntries(available
         .map(([key])=>[key,pianoSuggestion.scores?.[key]])
@@ -437,7 +437,7 @@ async function worker(db,res,body){
       if(available.length>=2&&Object.keys(scores).length===available.length&&
         scores[body.piano_primary]===Math.max(...Object.values(scores))){
         pianoData.piano_recommendation={version:pianoSuggestion.version,recommended:body.piano_primary,scores};
-        if(pianoSuggestion.version===3){
+        if(pianoSuggestion.version>=3){
           const criteria={};
           for(const [key] of available){
             const values=pianoSuggestion.criteria?.[key];

@@ -66,6 +66,19 @@ def encode_vocals(original, source, output, limit, bitrate="64k", rate="24000"):
         print(f"voix isolée retirée : trop faible ({heard} trames audibles)", flush=True)
 
 
+def write_drumless(folder, output):
+    """Sum the Demucs stems other than the drums into one wav, for the piano judge."""
+    import soundfile
+
+    parts = [soundfile.read(folder / f"{name}.wav", dtype="float32", always_2d=True)
+             for name in ("vocals", "bass", "other") if (folder / f"{name}.wav").is_file()]
+    if len(parts) != 3:
+        return
+    rate = parts[0][1]
+    length = min(len(signal) for signal, _ in parts)
+    soundfile.write(output, sum(signal[:length] for signal, _ in parts), rate)
+
+
 def include_vocals(exports, vocals):
     if vocals.is_file():
         voice = base64.b64encode(vocals.read_bytes()).decode("ascii")
@@ -382,6 +395,7 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                 from piano_comparison import EXPORTS as PIANO_EXPORTS, generate
 
                 vocals = directory / "piano-vocals.mp3"
+                drumless = directory / "piano-drumless.wav"
                 separation = None
                 if job.get("piano_vocals"):
                     report("isolate")
@@ -390,9 +404,11 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                         try:
                             from stem_separation import separate
 
-                            separate("htdemucs", audio, directory, two_stems="vocals", timeout=110)
-                            encode_vocals(audio, directory / "htdemucs" / audio.stem / "vocals.wav",
-                                          vocals, job["preview_limit"])
+                            # All four stems (same Demucs pass as two stems): the voice for the
+                            # player, and the mix without drums for the judge.
+                            folder = separate("htdemucs", audio, directory, timeout=110)
+                            write_drumless(folder, drumless)
+                            encode_vocals(audio, folder / "vocals.wav", vocals, job["preview_limit"])
                         except Exception as error:
                             vocals.unlink(missing_ok=True)
                             print(f"{job['id']}: piste voix piano indisponible : {error}", flush=True)
@@ -402,7 +418,8 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                     separation.start()
                 duration, variants, recommendation = generate(
                     audio, directory, job["title"], report, piano_engine, vocals=vocals,
-                    solo_engine=solo_piano_engine, wait_vocals=separation.join if separation else None)
+                    solo_engine=solo_piano_engine, wait_vocals=separation.join if separation else None,
+                    drumless=drumless)
                 primary = recommendation["recommended"] if recommendation else next(iter(variants))
                 score, midi, count = variants[primary]
                 exports = {}
@@ -557,7 +574,7 @@ def claim_payload(engines, guided_guitar_only=False, piano_only=False):
                 guitar_goals=True, guitar_chords=piano, guitar_compare=piano and guitar,
                 guitar_judge=True, guitar_vocals=True, guided_guitar_only=guided_guitar_only,
                 piano_only=piano_only, piano_compare=piano, piano_playable=piano,
-                piano_judge_version=3 if piano else None,
+                piano_judge_version=4 if piano else None,
                 piano_vocals=piano and find_spec("demucs") is not None,
                 excerpts=True, preview=piano_only or guitar)
 

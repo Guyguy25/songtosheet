@@ -41,7 +41,7 @@ def test_drain_stops_at_max_jobs(monkeypatch):
 def test_claim_payload_matches_engines():
     without = claim_payload(Engines())
     assert without["piano_compare"] is False and without["piano_judge_version"] is None
-    assert claim_payload(Engines(piano=object()))["piano_judge_version"] == 3
+    assert claim_payload(Engines(piano=object()))["piano_judge_version"] == 4
 
 
 def test_drain_stops_claiming_when_time_runs_out(monkeypatch):

@@ -72,6 +72,29 @@ def score_fingering(score):
     return len(attacks), invalid
 
 
+def score_meter(score):
+    """The time signature written in a MusicXML score, as "6/8"."""
+    time = ET.parse(score).find(".//part/measure/attributes/time")
+    if time is None:
+        return "4/4"
+    return f"{time.findtext('beats', default='4')}/{time.findtext('beat-type', default='4')}"
+
+
+# A version written in another meter than the one detected on the song (a 4/4 chord chart
+# of a 6/8 song) has its bar lines at the wrong places, even when its attacks are on time.
+METER_RHYTHM_FACTOR = .6
+METER_PENALTY = .06
+
+
+def meter_mismatch(files, meter):
+    if not meter or meter == "4/4":
+        return False
+    try:
+        return score_meter(files["score"]) != meter
+    except (ET.ParseError, OSError):
+        return False
+
+
 def midi_support(evidence, notes):
     chroma, audible, step = evidence
     played = np.zeros(chroma.shape, dtype=bool)
@@ -147,19 +170,22 @@ def prepare_judge(mix):
     return {"reference": reference, "evidence": audio_evidence(mix)}
 
 
-def recommend(mix, candidates, *, guitar_evidence=None, prepared=None, stems=None):
-    """Judge v2 when the Demucs stems are there (drum-free mix and guitar stem), else v1."""
+def recommend(mix, candidates, *, guitar_evidence=None, prepared=None, stems=None, meter=None):
+    """Judge v2 when the Demucs stems are there (drum-free mix and guitar stem), else v1.
+
+    meter: the time signature detected on the song ("6/8"), when it is known."""
     if stems is not None:
         try:
-            result = recommend_v2(mix, candidates, guitar_evidence=guitar_evidence, prepared=prepared, stems=stems)
+            result = recommend_v2(mix, candidates, guitar_evidence=guitar_evidence, prepared=prepared, stems=stems,
+                                  meter=meter)
             if result:
                 return result
         except Exception as error:
             print(f"Juge guitare v2 indisponible, v1 : {type(error).__name__}: {error}", flush=True)
-    return recommend_v1(mix, candidates, guitar_evidence=guitar_evidence, prepared=prepared)
+    return recommend_v1(mix, candidates, guitar_evidence=guitar_evidence, prepared=prepared, meter=meter)
 
 
-def recommend_v1(mix, candidates, *, guitar_evidence=None, prepared=None):
+def recommend_v1(mix, candidates, *, guitar_evidence=None, prepared=None, meter=None):
     """Return a version key and bounded scores. Human votes can supersede this suggestion.
 
     prepared: prepare_judge(mix), when it was computed earlier."""
@@ -183,6 +209,8 @@ def recommend_v1(mix, candidates, *, guitar_evidence=None, prepared=None):
         score -= min(.16, .012 * evidence["unsupported_seconds"])
         if key == "original-v1":
             score += .24 * min(1, guitar_support / .18) * min(1, guitar_coverage / .55)
+        if meter_mismatch(candidates[key], meter):
+            score -= METER_PENALTY
         if key == "held-v1":
             score += .015  # Prefer the easier voicing when evidence is otherwise equal.
         scores[key] = round(100 * float(np.clip(score, 0, 1)))
@@ -251,7 +279,7 @@ def heard_attacks(stems):
     return list(librosa.onset.onset_detect(y=source, sr=rate, hop_length=hop, units="time"))
 
 
-def recommend_v2(mix, candidates, *, guitar_evidence=None, prepared=None, stems=None):
+def recommend_v2(mix, candidates, *, guitar_evidence=None, prepared=None, stems=None, meter=None):
     from pathlib import Path
 
     stems = Path(stems)
@@ -274,12 +302,15 @@ def recommend_v2(mix, candidates, *, guitar_evidence=None, prepared=None, stems=
         midi = PrettyMIDI(candidates[key]["midi"])
         notes = [note for track in midi.instruments if not track.is_drum for note in track.notes]
         rhythm = onset_f1(heard, attack_times(notes))
+        mismatch = meter_mismatch(candidates[key], meter)
         if rhythm is not None:
-            values["rhythm"] = rhythm
+            values["rhythm"] = rhythm * (METER_RHYTHM_FACTOR if mismatch else 1)
         weight = sum(V2_WEIGHTS[name] for name in values)
         base = sum(V2_WEIGHTS[name] * value for name, value in values.items()) / weight
         base -= .25 * row["invalid_fingerings"] / max(1, row["tab_attacks"])
         base -= min(.16, .012 * mixed["unsupported_seconds"])
+        if mismatch:
+            base -= METER_PENALTY
         # The note-by-note version is the guitar itself when the guitar is clearly heard.
         score = .8 * base + (.2 * heard_guitar if key == "original-v1" else 0)
         table[key] = values

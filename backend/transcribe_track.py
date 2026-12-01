@@ -17,6 +17,7 @@ from functools import lru_cache
 from itertools import takewhile
 from pathlib import Path
 
+from meter import detect_meter
 from guitar_tab import arrange, arrange_with_capo, attack_groups, group_for_notation, midi_notes, write_tab
 from guitar_harmony import chord_changes, clean_arpeggio, onset_strengths, tab_chord_changes
 from guitar_evidence import (
@@ -285,7 +286,7 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
     config = {"engine": engine,
               "separator": None if isolated or piano_engine else f"demucs-4.1.0:{separator}",
               "instrument": instrument, "bpm": bpm,
-              "version": {"guitare": 15 if isolated else 16, "basse": 4, "piano": 3}.get(instrument, 1)}
+              "version": {"guitare": 15 if isolated else 17, "basse": 4, "piano": 3}.get(instrument, 1)}
     if guitar_solo:
         if solo_engine:
             from guitararranger_engine import ENGINE as solo_engine_id
@@ -358,6 +359,7 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
         simple = False
         chords = []
         tab_meter = (4, 4)
+        meter_details = None
         intro_count = 0
         pull_offs = []
         slides = []
@@ -375,6 +377,7 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
             if guitar_engine:
                 if bpm == 120 and not isolated:
                     bpm = mixed_guitar_tempo(wav.with_name("drums.wav"), bpm)
+                    tab_meter, bpm, meter_details = detect_meter(notes, bpm)
             elif isolated and (lead := guitar_lead(notes)):
                 filtered += len(notes) - len(lead)
                 notes = recover_lead_notes(lead, model)
@@ -422,6 +425,7 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
                 strokes = mixed_attacks(notes, strengths, evidence)
                 if bpm == 120:
                     bpm = mixed_guitar_tempo(wav.with_name("drums.wav"), bpm)
+                    tab_meter, bpm, meter_details = detect_meter(notes, bpm)
         if not notes:
             raise ValueError("Aucune note exploitable. Essaie une piste plus claire ou un autre instrument.")
 
@@ -474,6 +478,8 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
             manifest["resolved_capo"] = resolved_capo
         if instrument == "guitare":
             manifest.update(bpm=bpm, meter=f"{tab_meter[0]}/{tab_meter[1]}")
+            if meter_details:
+                manifest["meter_detection"] = meter_details
             manifest["diagnostic"] = guitar_diagnostic(notes, tab, transients, filtered)
             if compare_solo:
                 try:

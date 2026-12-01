@@ -341,6 +341,45 @@
           for (const card of cards) card.element.querySelector(`[data-zoom="${step}"]`)?.click();
         };
       }
+      if (!piano && window.SongToSheetMeter) {
+        // Notation only: the bar lines and the note values written, the sound stays the same.
+        const meterChoice = add(row('Mesure'), 'select', 'score-meter');
+        meterChoice.setAttribute('aria-label', 'Mesure de la tablature');
+        for (const [value, label] of [['auto', 'Auto (détectée)'], ...window.SongToSheetMeter.METERS
+          .map(meter => [meter.join('/'), meter.join('/')])]) {
+          const option = add(meterChoice, 'option', '', label);
+          option.value = value;
+        }
+        meterChoice.onchange = () => {
+          const meter = meterChoice.value === 'auto' ? null : meterChoice.value.split('/').map(Number);
+          for (const card of cards) card.player?.setNotation?.({meter});
+        };
+        const written = add(row('Tempo écrit'), 'div', 'score-zoom score-tempo');
+        written.setAttribute('role', 'group');
+        written.setAttribute('aria-label', 'Tempo écrit');
+        let scale = 1;
+        const shown = document.createElement('span');
+        const buttons = [[.5, 'Tempo ÷2', '÷2'], [2, 'Tempo ×2', '×2']].map(([factor, label, text]) => {
+          const button = add(written, 'button', '', text);
+          button.type = 'button';
+          button.setAttribute('aria-label', label);
+          button.title = label + ' (même son, valeurs de notes écrites autrement)';
+          button.onclick = () => {
+            const next = scale * factor;
+            if (next < .5 || next > 2) return;
+            scale = next;
+            for (const card of cards) card.player?.setNotation?.({scale});
+            refresh();
+          };
+          return [factor, button];
+        });
+        written.insertBefore(shown, buttons[1][1]);
+        const refresh = () => {
+          shown.textContent = scale === 1 ? 'Normal' : scale === 2 ? '×2' : '÷2';
+          for (const [factor, button] of buttons) button.disabled = scale * factor < .5 || scale * factor > 2;
+        };
+        refresh();
+      }
       const back = add(tools, 'button', 'guitar-comparison-back', 'Comparer les versions');
       back.type = 'button';
       back.hidden = true;

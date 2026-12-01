@@ -176,7 +176,8 @@ def compare_versions(audio, data, directory, job, report, guitar_engine, solo_en
 
             recommendation = timed_call("juge comparaison", recommend)(audio, options, guitar_evidence=(direct or {}).get("guitar_evidence"),
                                        prepared=judge_future.result() if judge_future else None,
-                                       stems=judge_stems if (judge_stems / "drumless.wav").is_file() else None)
+                                       stems=judge_stems if (judge_stems / "drumless.wav").is_file() else None,
+                                       meter=(direct or {}).get("meter"))
         except Exception as error:
             print(f"{job['id']}: recommandation automatique indisponible : {error}", flush=True)
     return meta, exports, recommendation

@@ -311,6 +311,7 @@ window.TABLURIO_EN={
 "Choisir cette tablature": "Choose this tab",
 "Choisir cette version": "Choose this version",
 "Choisis ta version": "Pick your version",
+"Générer cette version en entier": "Generate this whole version",
 "Plus tard": "Later",
 "Choisis d’abord ta version : tu pourras débloquer la suite juste après.": "Pick your version first: you can unlock the rest right after.",
 "APPRENDRE EN JOUANT": "LEARN BY PLAYING",

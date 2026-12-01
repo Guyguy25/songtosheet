@@ -44,6 +44,7 @@ Object.assign(files,{pianosoloxml:path.join(piano,'original.musicxml'),pianosolo
 jobs.push({...base,id:'exemple-piano-versions',title:'Sonatine en do majeur (piano, 3 versions)',instrument:'piano',format:'partition',
   guitar_compare:false,guitar_goal:undefined,created_at:now-4000,duration:183,preview_limit:30,preview_duration:24.6,
   downloads:['mid','musicxml','pianosoloxml','pianosolomid','pianoarrxml','pianoarrmid','pianoeasyxml','pianoeasymid','vocals'],
+  ...(process.env.DEMO_OWNED?{full_jobs:{solo:'exemple-complet'}}:{}),
   piano_recommendation_status:'clear',piano_recommendation_summary:'le rythme colle aux attaques de l’original et elle reste confortable à jouer à deux mains.',
   piano_versions:[
     {key:'solo',label:'Piano original',hint:'Le piano de l’enregistrement, note à note',score:'pianosoloxml',midi:'pianosolomid',recommended:true,
@@ -79,7 +80,7 @@ const body=req=>new Promise(resolve=>{let text='';req.on('data',chunk=>text+=chu
 http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   const route=url.pathname;
-  if(route==='/api/auth/me')return json(res,200,{user:{id:'demo',email:'demo@songtosheet.local',role:'admin'}});
+  if(route==='/api/auth/me')return json(res,200,{user:{id:'demo',email:'demo@songtosheet.local',role:'admin',...(process.env.DEMO_PLAN?{plan:process.env.DEMO_PLAN}:{})}});
   if(route==='/api/auth/rating'){
     // Démo : la pop-up de note apparaît à chaque ouverture de /app.
     if(req.method==='POST')return json(res,200,{ok:true});

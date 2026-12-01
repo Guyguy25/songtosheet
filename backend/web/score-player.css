@@ -135,6 +135,6 @@
 
 /* Pendant la comparaison des versions : on informe, on ne vend pas encore (le bouton vient après le choix). */
 .sp-continuation-later{display:none;max-width:300px;margin-top:4px;color:#625a71;font-size:.82rem;line-height:1.4}
-.guitar-comparison.is-picking .sp-continuation .sp-lock-cta,
-.guitar-comparison.is-picking .sp-continuation-label p{display:none}
-.guitar-comparison.is-picking .sp-continuation-later{display:block}
+.guitar-comparison.is-picking.is-free .sp-continuation .sp-lock-cta,
+.guitar-comparison.is-picking.is-free .sp-continuation-label p{display:none}
+.guitar-comparison.is-picking.is-free .sp-continuation-later{display:block}

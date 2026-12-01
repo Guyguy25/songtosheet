@@ -189,7 +189,9 @@
         card.vote.hidden = (!piano && !data.token && !chosen) || Boolean(owned[card.key]);
         if (Object.keys(owned).length && !owned[card.key]) {
           // Another version is already paid for: this one is unlocked from here, for its whole song.
-          card.vote.textContent = '🔒 Débloquer cette version en entier';
+          // Abonné : rien à payer, on génère ; compte gratuit : on débloque.
+          card.vote.textContent = (window.SongToSheetCurrentUser?.plan || 'free') === 'free'
+            ? '🔒 Débloquer cette version en entier' : 'Générer cette version en entier';
           card.vote.classList.remove('is-chosen');
           card.vote.hidden = false;
           card.vote.disabled = saving;
@@ -460,6 +462,9 @@
         focused = item;
         const picking = !item && cards.filter(card => card.available).length > 1;
         root.classList.toggle('is-picking', picking);
+        // Comptes gratuits seulement : pendant le choix, la suite floutée informe sans vendre.
+        // Un abonné garde ses boutons (« Générer la suite », « Voir le morceau entier »).
+        root.classList.toggle('is-free', (window.SongToSheetCurrentUser?.plan || 'free') === 'free');
         document.body.classList.toggle('cmp-picking', picking);
         document.body.classList.toggle('cmp-playing', !picking);
         document.body.classList.remove('cmp-settings-open');

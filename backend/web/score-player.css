@@ -132,3 +132,10 @@
 .sp-lock-strip.is-included .sp-lock-strip-text strong{color:#9fdcc0}
 .sp-lock-strip.is-waiting .sp-lock-strip-text strong{color:#f0c98a}
 @media(max-width:560px){.sp-lock-strip-text strong{white-space:normal}}
+
+/* Notation: meter and written note values (the sound does not change) */
+.sp-meter select{max-width:150px}
+.sp-tempo{display:flex;align-items:center;gap:3px}
+.sp-tempo-value{font-size:12px;font-weight:750;white-space:nowrap;min-width:52px;text-align:center}
+.score-player .sp-tempo button{padding-inline:7px}
+.score-player .sp-tempo button:disabled{opacity:.4;cursor:default}

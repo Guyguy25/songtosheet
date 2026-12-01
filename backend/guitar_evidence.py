@@ -286,9 +286,12 @@ def mixed_guitar_tempo(drums, fallback):
         return fallback
     gaps = np.diff(beats) * hop / rate
     pulse = np.median(gaps)
-    if not .30 <= pulse <= .95 or np.mean(abs(gaps - pulse) <= .10 * pulse) < .75:
+    regular = abs(gaps - pulse) <= .10 * pulse
+    if not .30 <= pulse <= .95 or np.mean(regular) < .75:
         return fallback
-    return round(60 / pulse)
+    # The mean of the regular gaps is finer than the median (frames of 10 ms): over a
+    # whole song, 143 instead of 142.4 BPM shifts the bar lines by several notes.
+    return round(60 / float(np.mean(gaps[regular])), 2)
 
 
 def audible_slides(path, tab, attack_levels):

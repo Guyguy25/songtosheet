@@ -67,3 +67,28 @@ def test_onset_f1():
     assert judge.onset_f1([0, .5, 1], [0.05, .52, 1.08]) == 1.0
     assert judge.onset_f1([0, .5, 1, 1.5], [0, .5]) == 2 * .5 / 1.5
     assert judge.onset_f1([], [1]) is None
+
+
+def write_score(path, beats, beat_type):
+    path.write_text(f'<score-partwise><part id="P1"><measure number="1"><attributes><time>'
+                    f'<beats>{beats}</beats><beat-type>{beat_type}</beat-type></time></attributes>'
+                    f'</measure></part></score-partwise>')
+
+
+def test_v2_penalises_a_version_barred_in_another_meter_than_the_song(tmp_path, monkeypatch):
+    heard = [i * .21 for i in range(24)]
+    path = tmp_path / "a.mid"
+    write_midi(path, heard)
+    compound, common = tmp_path / "six.musicxml", tmp_path / "four.musicxml"
+    write_score(compound, 6, 8)
+    write_score(common, 4, 4)
+    candidates = {"original-v1": {"midi": str(path), "score": str(compound)},
+                  "rhythm-v1": {"midi": str(path), "score": str(common)}}
+    stems = setup(tmp_path, monkeypatch, {"original-v1": row(), "rhythm-v1": row()}, heard)
+    result = judge.recommend_v2("mix.wav", candidates, prepared={"reference": None}, stems=stems, meter="6/8")
+    assert result["recommended"] == "original-v1"
+    assert result["criteria"]["original-v1"]["rhythm"] == 100
+    assert result["criteria"]["rhythm-v1"]["rhythm"] == 60
+    # In 4/4 (or unknown), the written meter changes nothing.
+    plain = judge.recommend_v2("mix.wav", candidates, prepared={"reference": None}, stems=stems, meter="4/4")
+    assert plain["scores"]["original-v1"] == plain["scores"]["rhythm-v1"]

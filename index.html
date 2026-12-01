@@ -14,7 +14,7 @@
   <link rel="alternate" hreflang="fr" href="https://tablurio.com/" data-home-alt />
   <link rel="alternate" hreflang="en" href="https://tablurio.com/en" data-home-alt />
   <link rel="alternate" hreflang="x-default" href="https://tablurio.com/" data-home-alt />
-  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=10"><\/script>')})();</script>
+  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=11"><\/script>')})();</script>
   <script src="/assets/i18n.js?v=3"></script>
   <script>(function(){var p=location.pathname.replace(/\/+$/,'')||'/';var pub={'/':1,'/fonctionnalites':1,'/resultats':1,'/tarifs':1,'/faq':1,'/legal':1};var l=document.getElementById('canonical-link');if(l){if(pub[p])l.href='https://tablurio.com'+p;else l.remove();}if(p!=='/')document.querySelectorAll('[data-home-alt]').forEach(function(e){e.remove()});})();</script>
   <meta property="og:type" content="website" />
@@ -83,7 +83,7 @@
   <script>(function(){var p=(location.pathname.replace(/\/+$/,'')||'/').toLowerCase();if(p!=='/'){document.documentElement.classList.add('booting');setTimeout(function(){document.documentElement.classList.remove('booting');},10000);}})();</script>
   <style>html.booting #landing,html.booting #public-header,html.booting #public-footer{display:none!important}html.booting body{background:#f9f9fc}html.booting body::after{content:"";position:fixed;left:50%;top:50%;z-index:999;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #e6dcff;border-top-color:#6d48d2;border-radius:50%;opacity:0;animation:boot-spin .8s linear infinite,boot-show .2s .35s forwards}@keyframes boot-spin{to{transform:rotate(360deg)}}@keyframes boot-show{to{opacity:1}}@media(prefers-reduced-motion:reduce){html.booting body::after{animation:boot-show .2s .35s forwards}}</style>
   
-  <link rel="stylesheet" href="/assets/conversion-flow.css?v=9" />
+  <link rel="stylesheet" href="/assets/conversion-flow.css?v=10" />
   <link rel="stylesheet" href="/assets/site-ui.css?v=7" />
   <link rel="stylesheet" href="/assets/account.css?v=10" />
   <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=16" />
@@ -1223,7 +1223,7 @@
 <div id="learn-view" class="hidden" aria-label="Mode Apprentissage"></div>
 <main id="generation-view" class="hidden">
  <div class="flow-shell">
-  <header class="flow-header"><a href="/" class="flow-logo"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio"><span>tablurio.com</span></a><button type="button" id="flow-back" class="flow-back">← Modifier mon morceau</button></header>
+  <header class="flow-header"><a href="/" class="flow-logo"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio"><span>tablurio.com</span></a><div class="flow-header-actions"><div class="lang-switch flow-lang" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button></div><button type="button" id="flow-back" class="flow-back">← Modifier mon morceau</button></div></header>
   <section id="flow-select" class="flow-card flow-select-card hidden" aria-labelledby="flow-select-title">
    <span class="flow-eyebrow">✦ Étape 2 sur 4 · Choisis ton instrument</span>
    <h1 id="flow-select-title">Quel instrument veux-tu <em>jouer ?</em></h1>
@@ -2486,7 +2486,7 @@
     const heard=current?.preview_limit&&current.duration>(current.preview_duration||0)+1?current:null;
     $('unlock-heard').hidden=!heard;
     if(heard){
-      $('unlock-heard-text').textContent=`${timeFmt(Math.round(heard.preview_duration||heard.preview_limit))} sur ${timeFmt(Math.round(heard.duration))}`;
+      $('unlock-heard-text').textContent=`${timeFmt(Math.round(heard.preview_duration||heard.preview_limit))} ${L('sur','of')} ${timeFmt(Math.round(heard.duration))}`;
       $('unlock-heard-bar').style.width=Math.max(4,Math.min(100,(heard.preview_duration||heard.preview_limit)/heard.duration*100))+'%';
     }
     fillUnlockStats();

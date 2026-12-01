@@ -8,6 +8,11 @@
 .flow-logo span span{color:#794de8}
 .flow-back{border:1px solid #e8e2f2;border-radius:999px;background:#fff;padding:10px 17px;color:#6f6186;font-size:12px;font-weight:750;transition:background .2s}
 .flow-back:hover{background:#f1ecff}
+.flow-header-actions{display:flex;align-items:center;gap:10px}
+.flow-header .flow-lang{border-color:#e8e2f2;background:#fff}
+.flow-header .flow-lang button{color:#6f6186}
+.flow-header .flow-lang button:hover{color:#261b43}
+.flow-header .flow-lang button.active{background:#7549eb;color:#fff}
 .flow-card{border-radius:29px;border:1px solid #eae3f4;box-shadow:0 26px 75px rgba(51,25,102,.09);background:#fff;max-width:760px;margin:32px auto 0;padding:49px 52px 45px;text-align:center;position:relative;overflow:hidden}
 .flow-card:before{content:'';position:absolute;top:-145px;left:50%;transform:translateX(-50%);width:530px;height:280px;border-radius:50%;background:radial-gradient(ellipse,#eee6ff 0,transparent 70%);pointer-events:none}
 .flow-card>*{position:relative}
@@ -71,6 +76,8 @@
  .flow-header{padding:6px 5px 16px}
  .flow-logo{font-size:15px}.flow-logo img{height:27px;width:27px}
  .flow-back{font-size:10px;padding:9px 11px}
+ .flow-header-actions{gap:6px}
+ .flow-header .flow-lang button{padding:6px 8px;font-size:10px}
  .flow-card{margin:13px auto 0;border-radius:22px;padding:32px 19px}
  .flow-card h1{font-size:clamp(30px,8.2vw,41px)}
  .flow-lead{font-size:13px;line-height:1.6}

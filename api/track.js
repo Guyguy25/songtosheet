@@ -72,9 +72,9 @@ async function guestStatus(db,req,res,guest){
     active:1,created_at:1,queued_at:1,expires_at:1,processing_deadline:1,lease_until:1,error_message:1,claimed_at:1,stage_at:1,
   }});
   if(!job)return json(res,404,{detail:'Aperçu introuvable ou expiré.'});
-  const {title,instrument,format,status,stage,stages,source_name,preview_limit,error_message,created_at}=serialTrack(job);
+  const {title,instrument,format,status,stage,stages,source_name,preview_limit,error_message,created_at,queued_seconds}=serialTrack(job);
   const eta=await previewEta(db,{...job,status});
-  return json(res,200,{track:true,title,instrument,format,status,stage,stages,source_name,preview_limit,error_message,created_at,eta,downloads:[],
+  return json(res,200,{track:true,title,instrument,format,status,stage,stages,source_name,preview_limit,error_message,created_at,queued_seconds,eta,downloads:[],
     teaser:status==='completed'});
 }
 

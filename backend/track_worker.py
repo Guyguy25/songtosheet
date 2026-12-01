@@ -615,7 +615,7 @@ JOB_LIMIT_SECONDS = 300  # the site's processing deadline per job
 
 
 def drain(call, engines, cache, *, max_jobs=50, time_budget=None, guided_guitar_only=False, piano_only=False,
-          warm=None, idle_wait=0, poll_seconds=2):
+          warm=None, idle_wait=0, poll_seconds=2, on_job=None):
     """Process queued jobs until the queue is empty (cloud mode). Returns how many were taken.
 
     warm: optional slow model warm-up, run only once a job is claimed, while that
@@ -642,8 +642,16 @@ def drain(call, engines, cache, *, max_jobs=50, time_budget=None, guided_guitar_
             break
         done += 1
         job_started = time.monotonic()
+        # A real job waits: the YourMT3+ process skips its warm-up pass (see yourmt3_engine).
+        try:
+            Path(os.getenv("TRACK_JOB_FLAG", "/tmp/songtosheet-job-waiting")).touch()
+        except OSError:
+            pass
+        if on_job is not None:
+            on_job(job.get("id"))
+        tag = os.environ.get("TRACK_ENGINE_TAG")
         print(f"{job.get('id')}: prise en charge en {job_started - asked:.1f}s "
-              f"({job_started - started:.1f}s après le début de la file)", flush=True)
+              f"({job_started - started:.1f}s après le début de la file){f' · {tag}' if tag else ''}", flush=True)
         if job.get("instrument") == "piano" and engines.solo_piano is not None:
             _warm(engines.solo_piano)  # Transkun loads in its own process while the audio downloads
         try:
@@ -661,6 +669,8 @@ def drain(call, engines, cache, *, max_jobs=50, time_budget=None, guided_guitar_
         except Exception as error:
             print(f"{job.get('id')}: traitement interrompu : {error}", flush=True)
         print(f"{job.get('id')}: durée de traitement {time.monotonic() - job_started:.1f}s", flush=True)
+        if on_job is not None:
+            on_job(None)
     return done
 
 

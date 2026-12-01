@@ -3001,10 +3001,15 @@
   // The display counts down every second and eases toward each new estimate instead of jumping.
   let countdownTimer=null,etaEnd=null,etaJob=null;
   const clock=secs=>`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`;
-  function runCountdown(progress,eta,queued,id){
+  // While the job waits for a GPU: never "Presque prêt…"; past 45 s, say that demand is high.
+  const HIGH_DEMAND_SECONDS=45;
+  let queuedSince=null;
+  function runCountdown(progress,eta,queued,id,queuedSeconds){
     const box=progress.querySelector('.track-eta');
     if(!box)return;
-    if(!Number.isFinite(eta)){box.hidden=true;return;}
+    queuedSince=queued&&Number.isFinite(queuedSeconds)?Date.now()-queuedSeconds*1000:null;
+    if(!Number.isFinite(eta)&&queuedSince===null){box.hidden=true;return;}
+    if(!Number.isFinite(eta))eta=0;
     const target=Date.now()+eta*1000;
     if(etaJob!==id||etaEnd===null)etaEnd=target;
     else if(Math.abs(target-etaEnd)>2000)etaEnd+=(target-etaEnd)*.5;
@@ -3014,9 +3019,13 @@
       if(!box.isConnected||box.closest('.hidden')){clearInterval(countdownTimer);countdownTimer=null;etaEnd=null;return;}
       const left=Math.max(0,Math.round((etaEnd-Date.now())/1000));
       const text=box.querySelector('.track-eta-text');
-      const label=left<=3?'Presque prêt…':`Prêt dans <b>${clock(left)}</b>`;
+      const waited=queuedSince===null?null:(Date.now()-queuedSince)/1000;
+      const label=waited!==null&&waited>=HIGH_DEMAND_SECONDS
+        ?'Forte demande en ce moment : ta partition démarre dès qu’une machine se libère.'
+        :waited!==null&&left<=3?'Démarrage du moteur…'
+        :left<=3?'Presque prêt…':`Prêt dans <b>${clock(left)}</b>`;
       if(text.innerHTML!==label)text.innerHTML=label;
-      box.classList.toggle('is-almost',left<=3);
+      box.classList.toggle('is-almost',waited===null&&left<=3);
     };
     tick();countdownTimer=setInterval(tick,500);
   }
@@ -3125,7 +3134,7 @@
         if(completed&&state.user?.role==='admin')addAudioReview(j);
         show('track-progress',waiting);
         if(!waiting)cancelAnimationFrame(trackProgressFrame);
-        if(waiting&&j.preview_limit)runCountdown($('track-progress'),j.eta,j.status==='queued',id);
+        if(waiting&&j.preview_limit)runCountdown($('track-progress'),j.eta,j.status==='queued',id,j.queued_seconds);
         else if(!waiting){clearInterval(countdownTimer);countdownTimer=null;etaEnd=null;}
         window.SongToSheetWaitSurvey?.mount($('track-wait-survey'),state.user?.id,waiting&&!ready,id);
         const stage=ready?(j.preview_limit?(j.instrument==='guitare'&&!['chords','original'].includes(j.guitar_goal)?'solo':'finalize'):'pdf'):

@@ -1112,6 +1112,8 @@ window.TABLURIO_EN={
 "Préparation du PDF terminée": "PDF ready",
 "Préparer un cours": "Preparing a lesson",
 "Presque prêt…": "Almost ready…",
+"Démarrage du moteur…": "Starting the engine…",
+"Forte demande en ce moment : ta partition démarre dès qu’une machine se libère.": "High demand right now: your sheet starts as soon as a machine is free.",
 "PRÊT": "READY",
 "Prêt à jouer quelque chose": "Ready to play something",
 "Prêt dans": "Ready in",

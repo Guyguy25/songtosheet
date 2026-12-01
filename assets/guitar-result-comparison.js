@@ -183,7 +183,8 @@
           card.summary.hidden = !card.summary.textContent;
         }
         const chosen = data.selected === card.key;
-        card.vote.textContent = chosen ? 'Ton choix ✓' : piano || cards.length > 1 ? 'Choisir cette version' : 'Choisir cette tablature';
+        // La version déjà choisie reste cliquable : on y revient d'un clic après avoir comparé.
+        card.vote.textContent = chosen ? 'Reprendre ma version ✓' : piano || cards.length > 1 ? 'Choisir cette version' : 'Choisir cette tablature';
         card.vote.classList.toggle('is-chosen', chosen);
         card.vote.hidden = (!piano && !data.token && !chosen) || Boolean(owned[card.key]);
         if (Object.keys(owned).length && !owned[card.key]) {
@@ -193,7 +194,7 @@
           card.vote.hidden = false;
           card.vote.disabled = saving;
         }
-        card.vote.disabled = chosen || (!piano && !data.token) || saving || card.listen.disabled;
+        card.vote.disabled = chosen ? saving : (!piano && !data.token) || saving || card.listen.disabled;
       }
       const info = !data.selected && !data.votingUnavailable && !['close', 'uncertain'].includes(data.recommendationStatus);
       status.classList.toggle('is-info', info);
@@ -650,7 +651,9 @@
         };
         vote.onclick = () => {
           const lock = Object.keys(owned).length && !owned[version.key] && card.querySelector('.sp-lock-cta');
-          if (lock) lock.click(); else choose();
+          if (lock) lock.click();
+          else if (data.selected === version.key) focusOption(item, true);
+          else choose();
         };
         // Unlocking a version from its own card is the clearest choice there is: it counts as
         // choosing that version (like downloading the take you prefer), then the unlock opens.

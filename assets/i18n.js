@@ -85,6 +85,13 @@
       for (var i = 0; i < sentences.length; i++) { var s = one(sentences[i]); if (s === null) s = dots(sentences[i]); if (s !== null) { sentences[i] = s; hit = true; } }
       if (hit) return sentences.join(' ');
     }
+    // Morceau collé à un séparateur par le code (« Gratuit · », « · Réglages ») : traduit sans le séparateur.
+    var edge = key.match(/^([·•:,]\s*)?([\s\S]*?)(\s*[·•:,])?$/);
+    if (edge && (edge[1] || edge[3]) && edge[2]) {
+      var inner = one(edge[2]);
+      if (inner === null) inner = dots(edge[2]);
+      if (inner !== null) return (edge[1] || '') + inner + (edge[3] || '');
+    }
     return null;
   }
   function textNode(n) {

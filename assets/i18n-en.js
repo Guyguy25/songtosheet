@@ -1273,6 +1273,8 @@ window.TABLURIO_EN={
 "Ta musique mérite d’être jouée.": "Your music deserves to be played.",
 "Ta partition complète": "Your full sheet music",
 "Ta tablature complète": "Your full tab",
+", les": ", the",
+"toi@exemple.com": "you@example.com",
 "Ta partition en 30 secondes": "Your sheet music in 30 seconds",
 "TA PARTITION EST PRÊTE ✦": "YOUR SHEET MUSIC IS READY ✦",
 "Ta partition piano": "Your piano sheet music",

@@ -13,10 +13,13 @@
 .track-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .track-choice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:92px;padding:14px 16px;min-width:0;text-align:left;color:#211c35;background:#fff;border:1px solid #e7def4;border-radius:16px;cursor:pointer;transition:background-color .18s,border-color .18s,box-shadow .18s}
 .track-choice>span:nth-child(2){display:grid;gap:4px}
-.track-choice[aria-pressed=true],.track-choice:hover{border-color:#7549eb;background:#f8f3ff;box-shadow:0 3px 12px #7549eb15}
+.track-choice[aria-pressed=true]{border-color:#7549eb;background:#f8f3ff;box-shadow:0 3px 12px #7549eb15}
+/* Survol : discret et différent d'un choix fait, uniquement avec une vraie souris (pas d'état collé sur mobile). */
+@media (hover:hover) and (pointer:fine){.track-choice:not([aria-pressed=true]):hover{border-color:#cdbcf5;background:#fdfbff}}
 .track-choice:focus-visible{outline:2px solid #5129a7;outline-offset:3px}
 .track-choice-text{grid-column:1/-1;justify-self:center;min-height:44px;padding:8px 12px;border:0;border-radius:6px;background:transparent;color:#6039bd;font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
-.track-choice-text:hover,.track-choice-text[aria-pressed=true]{color:#45248e}
+.track-choice-text[aria-pressed=true]{color:#45248e}
+@media (hover:hover) and (pointer:fine){.track-choice-text:hover{color:#45248e}}
 .track-choice-text:focus-visible{outline:2px solid #5129a7;outline-offset:2px}
 .track-choice-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#f0e7ff;color:#6136c1;font-size:19px}
 .track-choice-arrow{color:#6741c6;font-size:18px}

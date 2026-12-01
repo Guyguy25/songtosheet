@@ -86,7 +86,7 @@
   <link rel="stylesheet" href="/assets/conversion-flow.css?v=9" />
   <link rel="stylesheet" href="/assets/site-ui.css?v=7" />
   <link rel="stylesheet" href="/assets/account.css?v=10" />
-  <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=15" />
+  <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=16" />
   <script src="/assets/audio-source.js?v=7" defer></script>
   <script src="/backend/web/track-onboarding.js?v=34" defer></script>
   <link rel="stylesheet" href="/backend/web/score-player.css?v=24" />
@@ -2560,7 +2560,8 @@
         const source=audioSource.parse(value);
         if(!source)throw new Error('Colle un lien HTTPS valide.');
         if(source.provider==='YouTube'&&!source.youtubeId)throw new Error('Colle le lien d’une vidéo YouTube.');
-        const draft={audioUrl:source.url.href,instrument};
+        // L'instrument se choisit dans l'étape dédiée : rien n'est présélectionné depuis l'accueil.
+        const draft={audioUrl:source.url.href};
         if(audioSource.needsVersion(source)){
           window.SongToSheetFlow.sourceError('');
           const version=await audioSource.resolveVersion(source);
@@ -2572,7 +2573,7 @@
         const file=$('hero-file').files[0]||state.file;
         if(!file)throw new Error('Ajoute un fichier audio pour commencer.');
         state.file=file;
-        openTrackDraft({file,instrument});
+        openTrackDraft({file});
       }
     }catch(e){window.SongToSheetFlow.sourceError(e.message||'Source non prise en charge.');}
     finally{button.disabled=false;}

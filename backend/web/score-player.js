@@ -160,7 +160,8 @@
           <div class="sp-continuation" hidden><div class="sp-continuation-notation" aria-hidden="true"></div><div class="sp-continuation-marks" aria-hidden="true"></div>
           <div class="sp-continuation-label"><span class="sp-lock-badge"><span aria-hidden="true">🔒</span> Suite masquée</span>
             <strong></strong><div class="sp-lock-progress" aria-hidden="true"><span></span></div><p></p>
-            <a class="sp-lock-cta" href="/upgrade" data-unlock="partition" aria-haspopup="dialog">Débloquer la suite du morceau <span aria-hidden="true">↗</span></a></div></div>
+            <a class="sp-lock-cta" href="/upgrade" data-unlock="partition" aria-haspopup="dialog">Débloquer la suite du morceau <span aria-hidden="true">↗</span></a>
+            <small class="sp-continuation-later">Choisis d’abord ta version : tu pourras débloquer la suite juste après.</small></div></div>
         </div>
         ${showRoll?`<div class="sp-roll">
           <div class="sp-roll-heading"><span aria-hidden="true">●</span> Piano roll <small>Clique dans la grille pour te déplacer</small></div>

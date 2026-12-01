@@ -41,6 +41,9 @@
     [/^On a préparé (\d+) versions de ton morceau$/, 'We made $1 versions of your song'],
     [/^Continuer avec « (.+) »$/, 'Continue with “$1”'],
     [/^Écouter « (.+) »$/, 'Listen to “$1”'],
+    [/^(.+) facturés chaque année$/, '$1 billed annually'],
+    [/^(.+) facturés chaque mois$/, '$1 billed monthly'],
+    [/^(.+) économisés par an$/, '$1 saved per year'],
   ];
 
   // Clés avec nombres variables : "{n} notes estimées." → "{n} estimated notes."

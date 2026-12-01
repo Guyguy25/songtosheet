@@ -14,8 +14,8 @@
   <link rel="alternate" hreflang="fr" href="https://tablurio.com/" data-home-alt />
   <link rel="alternate" hreflang="en" href="https://tablurio.com/en" data-home-alt />
   <link rel="alternate" hreflang="x-default" href="https://tablurio.com/" data-home-alt />
-  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=8"><\/script>')})();</script>
-  <script src="/assets/i18n.js?v=2"></script>
+  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=9"><\/script>')})();</script>
+  <script src="/assets/i18n.js?v=3"></script>
   <script>(function(){var p=location.pathname.replace(/\/+$/,'')||'/';var pub={'/':1,'/fonctionnalites':1,'/resultats':1,'/tarifs':1,'/faq':1,'/legal':1};var l=document.getElementById('canonical-link');if(l){if(pub[p])l.href='https://tablurio.com'+p;else l.remove();}if(p!=='/')document.querySelectorAll('[data-home-alt]').forEach(function(e){e.remove()});})();</script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tablurio" />
@@ -89,9 +89,9 @@
   <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=16" />
   <script src="/assets/audio-source.js?v=7" defer></script>
   <script src="/backend/web/track-onboarding.js?v=34" defer></script>
-  <link rel="stylesheet" href="/backend/web/score-player.css?v=24" />
+  <link rel="stylesheet" href="/backend/web/score-player.css?v=25" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
-  <script src="/backend/web/score-player.js?v=31" defer></script>
+  <script src="/backend/web/score-player.js?v=32" defer></script>
   <link rel="stylesheet" href="/assets/guitar-comparison.css?v=15" />
   <script src="/assets/guitar-result-comparison.js?v=22" defer></script>
   <script src="/assets/wait-survey.js?v=3" defer></script>
@@ -727,7 +727,7 @@
 </style>
 
 
-<link rel="stylesheet" href="/assets/upgrade.css?v=8">
+<link rel="stylesheet" href="/assets/upgrade.css?v=9">
 <style id="lp2-style">
 .lp2{--bg:#07050f;--line:rgba(170,150,255,.18);--v:#7549eb;--v2:#a78bfa;--lilac:#c9bcff;--grad:linear-gradient(90deg,#6d4cf5,#3b82f6);--mute:#b4aecb;--ink:#211c35;--ink-mute:#6b6780;--soft:#f6f3ff;--ok:#5eead4;color:#fff;line-height:1.55}
 .lp2 section{padding:104px 0;margin:0}
@@ -1133,8 +1133,8 @@
       <p id="upgrade-notice" class="upgrade-notice" role="status" hidden></p>
       <p id="upgrade-current" class="upgrade-current" hidden></p>
       <div class="upgrade-cycle" role="group" aria-label="Fréquence de facturation">
-        <button type="button" data-cycle="monthly" aria-pressed="true">Mensuel</button>
-        <button type="button" data-cycle="annual" aria-pressed="false">Annuel <span>−35 %</span></button>
+        <button type="button" data-cycle="monthly" aria-pressed="false">Mensuel</button>
+        <button type="button" data-cycle="annual" aria-pressed="true">Annuel <span>−35 %</span></button>
       </div>
       <p id="upgrade-cycle-status" class="upgrade-sr" role="status"></p>
       <div class="upgrade-grid">
@@ -1381,7 +1381,7 @@
     </div>
     <p class="unlock-proof" id="unlock-proof" hidden></p>
     <button type="button" id="unlock-continue" class="unlock-primary">Débloquer la partition complète</button>
-    <p class="unlock-reassure">Accès immédiat après le paiement · morceau entier prêt en général en moins d’une minute</p>
+    <p class="unlock-reassure">Accès immédiat après le paiement · morceau entier prêt en général en moins d’une minute</p><button type="button" class="unlock-later" data-unlock-later>Plus tard</button>
     <p class="unlock-left" id="unlock-left" hidden></p>
   </div>
   <div id="unlock-offers" hidden>
@@ -1564,7 +1564,7 @@
       upgradeNotice.hidden=false;
     }else{upgradeNotice.hidden=true;if(pathname!=='/upgrade')state.upgradeNotice=null;}
     if(pricing&&!pricingWasOpen){
-      syncPricing('monthly');
+      syncPricing('annual');
       $('upgrade-title').focus({preventScroll:true});
     }
     pricingWasOpen=pricing;
@@ -2499,12 +2499,23 @@
   }
   // A free account's preview played to its end: counted once, and the offer opens by itself,
   // once per song, right when the music stops (no need to scroll to the button).
+  // Règles (comme Spotify / Duolingo : l'offre arrive au bon moment, sans harceler) :
+  // - jamais pendant la comparaison des versions : on écoute pour choisir, pas pour acheter ;
+  // - au plus une ouverture automatique par jour ; les fois suivantes, la page descend
+  //   simplement jusqu'au message « Débloquer la suite » sous la partition.
   const previewEndSeen=new Set();
+  const autoPaywallKey='tb_paywall_auto_day';
   function previewEnded(jobId,cta){
     if(!state.user||(state.user.plan||'free')!=='free'||previewEndSeen.has(jobId))return;
+    if(cta?.closest('.guitar-comparison.is-picking'))return;
     previewEndSeen.add(jobId);
     window.tbTrack?.('preview_end');
-    if(cta?.isConnected)openUnlock(cta,{ended:true});
+    if(!cta?.isConnected)return;
+    const today=new Date().toDateString();
+    let shown=null;try{shown=localStorage.getItem(autoPaywallKey);}catch{}
+    if(shown===today){cta.scrollIntoView({behavior:'smooth',block:'center'});return;}
+    try{localStorage.setItem(autoPaywallKey,today);}catch{}
+    openUnlock(cta,{ended:true});
   }
   window.SongToSheetPreviewEnded=previewEnded;
   // Real figures only: songs transcribed this week (shown above a threshold) and free previews left.
@@ -2543,7 +2554,7 @@
       });
       plans.append(cycle,grid);
     }
-    syncPricing('monthly',dialog);
+    syncPricing('annual',dialog);
     showUnlockStep(true);
   }
 
@@ -3339,6 +3350,7 @@
     $('unlock-continue').addEventListener('click',showUnlockOffers);
     $('unlock-back').addEventListener('click',()=>showUnlockStep(false));
     unlockDialog.querySelector('[data-unlock-close]').addEventListener('click',()=>unlockDialog.close());
+    unlockDialog.querySelector('[data-unlock-later]').addEventListener('click',()=>unlockDialog.close());
     unlockDialog.addEventListener('click',event=>{
       if(event.target===unlockDialog){
         const bounds=unlockDialog.getBoundingClientRect();

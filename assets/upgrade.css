@@ -239,6 +239,9 @@ body:has(.unlock-dialog[open]) { overflow: hidden; }
 .unlock-proof { margin: 14px 0 0; color: #d6c9e7; font-size: 13px; text-align: center; }
 .unlock-proof b { color: #fff; }
 .unlock-reassure { margin: 10px 0 0; color: #b9abcf; font-size: 12px; line-height: 1.45; text-align: center; }
+.unlock-later { display: block; margin: 12px auto 0; padding: 6px 12px; border: 0; background: none; color: #cfc3e6; font: inherit; font-size: 13.5px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.unlock-later:hover { color: #fff; }
+.unlock-dialog.has-offers .unlock-later { display: none; }
 .unlock-left { margin: 8px 0 0; color: #f6c77a; font-size: 12.5px; font-weight: 700; text-align: center; }
 .unlock-dialog.has-offers :is(.unlock-reassure, .unlock-left, .unlock-proof) { display: none; }
 .unlock-primary {

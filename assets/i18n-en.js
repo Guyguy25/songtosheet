@@ -311,6 +311,8 @@ window.TABLURIO_EN={
 "Choisir cette tablature": "Choose this tab",
 "Choisir cette version": "Choose this version",
 "Choisis ta version": "Pick your version",
+"Plus tard": "Later",
+"Choisis d’abord ta version : tu pourras débloquer la suite juste après.": "Pick your version first: you can unlock the rest right after.",
 "APPRENDRE EN JOUANT": "LEARN BY PLAYING",
 "Ta progression.": "Your progress.",
 "Tes morceaux en cours, ton niveau et ta série de jours.": "Your songs in progress, your level and your day streak.",

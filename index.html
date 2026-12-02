@@ -1628,6 +1628,7 @@
     }
   }
   function renderAuth({clearError=false}={}){
+    if(!state.oauth&&!state.user)ensureOauth();
     const verify=state.authMode==='verify';
     $('auth-form').hidden=verify;$('auth-verify').hidden=!verify;$('auth-alternate').hidden=verify;
     if(verify){
@@ -1734,7 +1735,9 @@
     if(open)menu.querySelector('[role="menuitem"]:not([hidden])')?.focus();
   }
 
-  async function loadUser(){try{const data=await api('/api/auth/me');state.oauth=data.oauth||null;setCurrentUser(data.user);}catch{setCurrentUser(null);}}
+  async function loadUser(){try{const data=await api('/api/auth/me');state.oauth=data.oauth||state.oauth||null;setCurrentUser(data.user);}catch{setCurrentUser(null);}}
+  // Liste des connexions possibles (Google…) : rechargée si besoin avant d'afficher la page de connexion.
+  async function ensureOauth(){if(state.oauth)return;try{const data=await api('/api/auth/me');if(data.oauth){state.oauth=data.oauth;if(!$('auth-view').classList.contains('hidden'))renderAuth();}}catch{}}
   const OAUTH_ERRORS={
     cancelled:'Connexion annulée. Tu peux réessayer ou utiliser ton email.',
     expired:'La connexion a pris trop de temps. Réessaie.',

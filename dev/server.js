@@ -80,7 +80,8 @@ const body=req=>new Promise(resolve=>{let text='';req.on('data',chunk=>text+=chu
 http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   const route=url.pathname;
-  if(route==='/api/auth/me')return json(res,200,{user:{id:'demo',email:'demo@songtosheet.local',role:'admin',...(process.env.DEMO_PLAN?{plan:process.env.DEMO_PLAN}:{})}});
+  if(route==='/api/auth/me'&&process.env.DEMO_GUEST)return json(res,200,{user:null,oauth:{google:true,apple:false}});
+  if(route==='/api/auth/me')return json(res,200,{user:{id:'demo',email:'demo@songtosheet.local',role:'admin',...(process.env.DEMO_PLAN?{plan:process.env.DEMO_PLAN}:{})},oauth:{google:true,apple:false}});
   if(route==='/api/auth/rating'){
     // Démo : la pop-up de note apparaît à chaque ouverture de /app.
     if(req.method==='POST')return json(res,200,{ok:true});

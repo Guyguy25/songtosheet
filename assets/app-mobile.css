@@ -91,3 +91,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 }
 /* Focus donné par le code à un titre ou une zone (tabindex="-1") : pas de cadre. */
 [tabindex="-1"]:focus{outline:none}
+
+/* Langue : grandes zones à toucher dans les menus (44 px), et dans le menu ☰ de l'application. */
+.side-lang{display:none}
+@media (max-width: 650px){
+  .side-lang{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px;padding:6px 12px;color:#6f6880;font-size:13.5px;font-weight:650}
+  .side-lang .lang-switch,.user-menu-lang .lang-switch,#mobile-menu .lang-switch{padding:4px;border-color:#e3dcf0}
+  .side-lang .lang-switch{background:#f7f4fd}
+  .side-lang .lang-switch button{color:#6f6880}
+  .side-lang .lang-switch button.active{color:#fff}
+  .side-lang .lang-switch button,.user-menu-lang .lang-switch button,#mobile-menu .lang-switch button{min-width:52px;min-height:40px;font-size:13px}
+  #mobile-menu .lang-switch{justify-self:start;border-color:#8b7fae55}
+}

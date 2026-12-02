@@ -152,7 +152,7 @@
 
   // Sélecteur FR / EN (boutons .lang-switch [data-lang]).
   function setLang(next) {
-    if (next === lang) return;
+    if (next === lang && (root.getAttribute('data-i18n') === 'app' || next === pageLang)) return;
     write(next);
     var target = root.getAttribute('data-alt-' + next);
     if (target) { location.href = target; return; }
@@ -164,7 +164,17 @@
       var b = btns[i], on = b.getAttribute('data-lang') === lang;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.classList.toggle('active', on);
-      b.onclick = function (e) { e.preventDefault(); setLang(this.getAttribute('data-lang')); };
+      b.onclick = function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var next = this.getAttribute('data-lang');
+        // Retour visuel immédiat (la page se recharge juste après) : la langue choisie est cochée partout.
+        var all = document.querySelectorAll('.lang-switch [data-lang]');
+        for (var j = 0; j < all.length; j++) {
+          var mine = all[j].getAttribute('data-lang') === next;
+          all[j].setAttribute('aria-pressed', mine ? 'true' : 'false'); all[j].classList.toggle('active', mine);
+        }
+        setTimeout(function () { setLang(next); }, 120);
+      };
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();

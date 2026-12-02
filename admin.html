@@ -160,7 +160,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     </div>
   </div>
   <nav class="nav" id="nav" aria-label="Sections">
-    <a href="#apercu">Vue d’ensemble</a><a href="#tunnel">Tunnel</a><a href="#utilisateurs">Utilisateurs<small id="nav-users">–</small></a><a href="#sons">Sons<small id="nav-songs">–</small></a>
+    <a href="#apercu">Vue d’ensemble</a><a href="#tunnel">Tunnel</a><a href="#utilisateurs">Utilisateurs<small id="nav-users">–</small></a><a href="#sons">Sons<small id="nav-songs">–</small></a><a href="#avis">Avis</a>
     <a href="#retours">Retours & notes</a><a href="#acquisition">Acquisition</a><a href="#jeu">Mode jeu</a><a href="#liens">Liens</a>
   </nav>
   <div id="content"></div>
@@ -526,6 +526,8 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
       <section class="section" id="sons"><div class="section-head"><h2>Sons</h2><p>Ce qui est écouté et généré sur la période.</p></div>${sounds()}</section>
       <section class="section" id="retours"><div class="section-head"><h2>Retours & notes</h2><p>Qui revient un autre jour, et la note donnée via la pop-up de retour. <a href="/app?noter" target="_blank" rel="noopener">Voir la pop-up ↗</a></p></div>
         ${data.returning?returning(data.returning,data.ratings):''}</section>
+      <section class="section" id="avis"><div class="section-head"><h2>Campagne « ton avis contre un mois de Starter »</h2><p>Mail envoyé une seule fois aux comptes gratuits (email vérifié, pas désabonnés). Chaque réponse active 30 jours de Starter, sans Whop.</p></div>
+        <div class="panel" id="avis-box"><div class="state">Chargement…</div></div></section>
       <section class="section" id="acquisition"><div class="section-head"><h2>Acquisition</h2><p>D’où viennent les visiteurs, et ce qu’ils font.</p></div>
         <div class="panel" id="breakdown">${breakdown()}</div></section>
       <section class="section" id="jeu"><div class="section-head"><h2>Mode jeu</h2><p>Joueurs et niveaux terminés sur la période.</p></div>
@@ -546,9 +548,38 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
       $('tunnel-videos').addEventListener('input',event=>{try{localStorage.setItem(videosKey(),event.target.value);}catch{}paintTunnel();});
     }
     paintUsers();
+    loadFeedback();
     $('user-search').addEventListener('input',event=>{userView.query=event.target.value;userView.shown=50;paintUsers();});
     $('user-sort').addEventListener('change',event=>{userView.sort=event.target.value;paintUsers();});
     if(location.hash&&!render.scrolled){render.scrolled=true;document.querySelector(location.hash)?.scrollIntoView();}
+  }
+
+  // Campagne « ton avis contre un mois de Starter » (lib/feedback-offer.js).
+  async function loadFeedback(note=''){
+    const box=$('avis-box');if(!box)return;
+    try{
+      const response=await fetch('/api/admin/avis',{credentials:'same-origin'});
+      if(!response.ok)throw new Error();
+      const f=await response.json();
+      const p=f.preview||{};
+      const bars=id=>{const c=f.count[id]||{},total=Math.max(1,...Object.values(c));const names=f.labels[id]?.options||{};
+        return `<div><h3 style="margin:0 0 8px;font-size:13.5px">${esc(f.labels[id]?.label||id)}</h3><ul class="facts">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<li>${esc(names[k]||k)} : <b>${num(n)}</b></li>`).join('')}</ul></div>`;};
+      const text=(a,id)=>a?.[id]?`<div class="muted" style="margin-top:4px"><b>${esc(f.labels[id].label)}</b> ${esc(a[id])}</div>`:'';
+      box.innerHTML=`<div class="kpis">
+          ${kpi('Mails envoyés',num(f.sent),p.enabled===false?'Resend non configuré (RESEND_API_KEY / EMAIL_FROM)':`${num(p.audience||0)} compte(s) gratuit(s) pas encore contacté(s) · ${num(p.excluded_paid||0)} payant(s) exclu(s)`)}
+          ${kpi('Réponses',num(f.answered),`${pct(Math.round(f.answer_rate*1000)/10)} des mails envoyés`)}
+          ${kpi('« Très déçu » si Tablurio disparaissait',f.answered?pct(Math.round(f.very_disappointed*1000)/10):'—','Repère : au-dessus de 40 %, le produit a trouvé son marché')}
+          ${kpi('Mois Starter en cours',num(f.gifts_active),`${num(f.converted)} ont payé après avoir répondu`,true)}
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn" id="avis-send" ${p.enabled===false||!p.audience?'disabled':''}>Envoyer à ${num(p.audience||0)} compte(s)</button>
+          ${note?`<span>${note}</span>`:''}
+        </div>
+        ${f.answered?`<div class="split" style="margin-top:16px">${['disappointed','hesitation','source','before','instrument','level'].map(bars).join('')}</div>
+        <h3 style="margin:18px 0 8px;font-size:14px">Dernières réponses</h3>
+        <ul class="facts">${f.recent.map(r=>`<li><b>${esc(r.pseudo||r.email)}</b> <span class="muted">${esc(r.email)} · ${date(r.at)}${r.phone?` · 📞 ok pour un appel : ${esc(r.phone)}`:''}</span>
+          ${text(r.answers,'worst_song')}${text(r.answers,'one_change')}</li>`).join('')}</ul>`:''}`;
+    }catch{box.innerHTML='<div class="state">La campagne n’a pas pu se charger.</div>';}
   }
 
   document.addEventListener('click',async event=>{
@@ -584,6 +615,24 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         $('orphans').innerHTML=`<p>${num(r.accounts)} compte(s) nettoyé(s) : ${num(r.songs)} son(s) et ${num(r.visits)} visite(s) effacés, ${num(r.renewals_stopped)} renouvellement(s) Whop arrêté(s).${r.renewals_failed.length?` <b>${num(r.renewals_failed.length)} compte(s) gardé(s)</b> : Whop n’a pas pu arrêter leur abonnement, fais-le depuis Whop puis relance.`:''}</p><button type="button" class="btn" id="orphans-scan">Analyser à nouveau</button>`;
         load();
       }catch{$('orphans').innerHTML='<p>Le nettoyage n’a pas pu se faire. Réessaie.</p><button type="button" class="btn" id="orphans-scan">Analyser</button>';}
+      return;
+    }
+    if(event.target.closest('#avis-send')){
+      const button=event.target.closest('#avis-send');
+      if(!confirm('Envoyer le mail « ton avis contre un mois de Starter » à tous les comptes gratuits pas encore contactés ? Ça ne peut pas être annulé.'))return;
+      button.disabled=true;
+      let sent=0,failed=0,remaining=0;
+      try{
+        do{
+          button.textContent=`Envoi… ${num(sent)} envoyé(s)`;
+          const response=await fetch('/api/admin/avis',{method:'POST',credentials:'same-origin'});
+          if(!response.ok)throw new Error();
+          const r=await response.json();
+          sent+=r.sent;failed+=r.failed;remaining=r.remaining;
+          if(r.failed||!r.sent)break;
+        }while(remaining>0);
+        loadFeedback(`${num(sent)} mail(s) envoyé(s)${failed?` · <b>${num(failed)} refusé(s) par Resend, relance l’envoi</b>`:''}${remaining&&!failed?` · ${num(remaining)} restant(s)`:''}`);
+      }catch{loadFeedback(`<b>L’envoi s’est arrêté après ${num(sent)} mail(s).</b> Relance-le : personne ne reçoit le mail deux fois.`);}
       return;
     }
     const copy=event.target.closest('[data-copy]');

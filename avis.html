@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ton avis · Tablurio</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+  :root{--ink:#1e1533;--muted:#5f557a;--soft:#8a7fa1;--line:#ebe5f5;--bg:#f6f4fb;--brand:#6d3ddc;--brand-soft:#efe8ff}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);font-family:Inter,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink)}
+  main{max-width:600px;margin:0 auto;padding:28px 16px 60px}
+  .logo{font-size:19px;font-weight:800;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+  .logo span{color:var(--brand)}
+  .card{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 24px}
+  h1{margin:0 0 10px;font-size:25px;line-height:1.2;letter-spacing:-.03em}
+  .lead{margin:0;color:var(--muted);line-height:1.6;font-size:15px}
+  .gift{display:flex;gap:12px;align-items:center;margin:18px 0 4px;padding:14px 16px;border-radius:14px;background:var(--brand-soft);color:#3f2390;font-size:14px;line-height:1.5}
+  .gift b{font-weight:750}
+  fieldset{border:0;margin:22px 0 0;padding:0}
+  legend{font-weight:750;font-size:16px;line-height:1.4;margin-bottom:10px;padding:0}
+  legend small{font-weight:500;color:var(--soft);font-size:13px;margin-left:4px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts label{position:relative}
+  .opts input{position:absolute;opacity:0;inset:0;cursor:pointer}
+  .opts span{display:inline-block;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;color:var(--muted);background:#fff;transition:.15s}
+  .opts input:checked+span{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+  .opts input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+  textarea{width:100%;min-height:84px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:15px;color:var(--ink);resize:vertical}
+  textarea:focus{outline:none;border-color:var(--brand)}
+  .missing legend{color:#c0392b}
+  button{margin-top:26px;width:100%;border:0;border-radius:14px;background:var(--brand);color:#fff;font:inherit;font-weight:750;font-size:16px;padding:15px 18px;cursor:pointer}
+  button[disabled]{opacity:.6;cursor:default}
+  .error{margin:12px 0 0;color:#c0392b;font-size:14px;min-height:1em}
+  .done{text-align:center}
+  .done .big{font-size:44px;margin:4px 0 8px}
+  .cta{display:inline-block;margin-top:18px;background:var(--brand);color:#fff;text-decoration:none;font-weight:750;padding:13px 20px;border-radius:12px}
+  .foot{margin-top:16px;text-align:center;color:var(--soft);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="/">tablurio<span>.com</span></a>
+  <div class="card" id="card"><p class="lead" id="loading">Chargement…</p></div>
+  <p class="foot" id="foot">Tes réponses servent uniquement à améliorer Tablurio.</p>
+</main>
+<script>
+(function(){
+  const params=new URLSearchParams(location.search);
+  const u=params.get('u')||'',t=params.get('t')||'';
+  const cookieLang=(document.cookie.match(/(?:^|;\s*)tablurio_lang=(en|fr)/)||[])[1];
+  const lang=params.get('lang')==='en'||(!params.get('lang')&&cookieLang==='en')?'en':'fr';
+  const en=lang==='en';
+  document.documentElement.lang=lang;
+  const L=(fr,english)=>en?english:fr;
+  const card=document.getElementById('card');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.getElementById('foot').textContent=L('Tes réponses servent uniquement à améliorer Tablurio.','Your answers are only used to improve Tablurio.');
+  document.title=L('Ton avis · Tablurio','Your feedback · Tablurio');
+  const date=d=>new Date(d).toLocaleDateString(en?'en-GB':'fr-FR',{day:'numeric',month:'long'});
+
+  function message(title,text,cta){
+    card.innerHTML=`<div class="done"><div class="big">${cta?'🎸':'🙏'}</div><h1>${esc(title)}</h1><p class="lead">${esc(text)}</p>${cta?`<a class="cta" href="/app/new">${esc(cta)}</a>`:''}</div>`;
+  }
+
+  function form(questions){
+    const required=questions.filter(q=>q.required).length;
+    card.innerHTML=`<h1>${L('Ton avis compte vraiment','Your feedback really matters')}</h1>
+      <p class="lead">${L(`${required} questions rapides, 3 minutes. Sois honnête : c’est ce qui nous aide le plus.`,`${required} quick questions, 3 minutes. Be honest: that’s what helps us most.`)}</p>
+      <div class="gift"><span aria-hidden="true">🎁</span><span>${L('<b>Un mois de Starter offert</b> dès que tu valides : un morceau complet par jour, sur n’importe quel lien YouTube, Spotify ou Deezer.','<b>A free month of Starter</b> as soon as you submit: one full song a day, from any YouTube, Spotify or Deezer link.')}</span></div>
+      <form id="f" novalidate>${questions.map(q=>`<fieldset data-q="${esc(q.id)}" data-required="${q.required}">
+        <legend>${esc(q.label[lang])}${q.required?'':`<small>${L('(facultatif)','(optional)')}</small>`}</legend>
+        ${q.type==='text'?`<textarea name="${esc(q.id)}" maxlength="1000"></textarea>`:
+          `<div class="opts">${Object.entries(q.options).map(([k,v])=>`<label><input type="radio" name="${esc(q.id)}" value="${esc(k)}"><span>${esc(v[lang])}</span></label>`).join('')}</div>`}
+      </fieldset>`).join('')}
+      <button type="submit" id="send">${L('Envoyer et activer mon mois de Starter','Send and activate my month of Starter')}</button>
+      <p class="error" id="err" role="alert"></p></form>`;
+    const f=document.getElementById('f');
+    f.addEventListener('change',e=>e.target.closest('fieldset')?.classList.remove('missing'));
+    f.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const data=new FormData(f),answers={};
+      for(const q of questions){const v=data.get(q.id);if(v&&String(v).trim())answers[q.id]=String(v);}
+      const missing=questions.filter(q=>q.required&&!answers[q.id]);
+      document.querySelectorAll('fieldset').forEach(el=>el.classList.toggle('missing',missing.some(q=>q.id===el.dataset.q)));
+      const err=document.getElementById('err');
+      if(missing.length){err.textContent=L('Il manque une réponse à une question obligatoire.','A required question is missing an answer.');
+        document.querySelector('fieldset.missing')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
+      const btn=document.getElementById('send');btn.disabled=true;err.textContent='';
+      try{
+        const r=await fetch('/api/avis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u,t,answers,lang})});
+        const body=await r.json().catch(()=>({}));
+        if(r.status===409)return message(L('Tu as déjà répondu','You already answered'),L('Merci encore pour ton retour !','Thanks again for your feedback!'));
+        if(!r.ok)throw new Error(body.detail||'');
+        if(body.reward==='starter_month')return message(L('Merci ! Ton mois de Starter est activé','Thank you! Your month of Starter is active'),
+          L(`Tu as un morceau complet par jour jusqu’au ${date(body.until)}. Colle le lien du prochain morceau que tu veux apprendre.`,`You get one full song a day until ${date(body.until)}. Paste the link of the next song you want to learn.`),
+          L('Générer un morceau complet','Generate a full song'));
+        return message(L('Merci pour ton retour !','Thanks for your feedback!'),L('Tu as déjà une offre active, elle reste inchangée. Ton avis va nous aider à améliorer Tablurio.','You already have an active plan, it stays as it is. Your feedback will help us improve Tablurio.'),L('Ouvrir Tablurio','Open Tablurio'));
+      }catch(error){btn.disabled=false;err.textContent=error.message||L('Une erreur est survenue. Réessaie.','Something went wrong. Try again.');}
+    });
+  }
+
+  (async()=>{
+    if(!u||!t)return message(L('Lien incomplet','Incomplete link'),L('Ouvre le lien reçu par email, ou écris-nous à contact@tablurio.com.','Open the link from your email, or write to contact@tablurio.com.'));
+    try{
+      const r=await fetch(`/api/avis?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}`);
+      const body=await r.json().catch(()=>({}));
+      if(r.status===400)return message(L('Lien invalide','Invalid link'),L('Ce lien n’est pas valide. Ouvre celui reçu par email, ou écris-nous à contact@tablurio.com.','This link is not valid. Open the one from your email, or write to contact@tablurio.com.'));
+      if(!r.ok)throw new Error();
+      if(body.answered)return message(L('Tu as déjà répondu','You already answered'),L('Merci encore pour ton retour !','Thanks again for your feedback!'),body.reward==='starter_month'?L('Générer un morceau complet','Generate a full song'):null);
+      form(body.questions);
+    }catch{message(L('Oups','Oops'),L('La page n’a pas pu se charger. Réessaie dans un instant.','The page couldn’t load. Try again in a moment.'));}
+  })();
+})();
+</script>
+</body>
+</html>

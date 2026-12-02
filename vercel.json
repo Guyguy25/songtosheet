@@ -51,6 +51,14 @@
       "destination": "/api/health?route=collect"
     },
     {
+      "source": "/api/avis",
+      "destination": "/api/health?route=feedback"
+    },
+    {
+      "source": "/api/admin/avis",
+      "destination": "/api/health?route=feedback-admin"
+    },
+    {
       "source": "/api/admin/stats",
       "destination": "/api/health?route=stats"
     },
@@ -61,6 +69,10 @@
     {
       "source": "/admin",
       "destination": "/admin.html"
+    },
+    {
+      "source": "/avis",
+      "destination": "/avis.html"
     },
     {
       "source": "/app",

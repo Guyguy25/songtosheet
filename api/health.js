@@ -3,6 +3,8 @@
 //   /api/collect      → ?route=collect (browser reports)
 //   /api/admin/stats  → ?route=stats   (admin dashboard)
 //   /api/admin/cleanup → ?route=cleanup (GET: orphaned data of deleted accounts, POST: clean it)
+//   /api/avis          → ?route=feedback (GET: déjà répondu ?, POST: réponses + mois de Starter offert)
+//   /api/admin/avis    → ?route=feedback-admin (GET: stats de la campagne, POST: envoi, ?dry=1 simulation)
 const {database}=require('../lib/mongodb');
 const {ensureIndexes}=require('../lib/generations');
 const {authenticated,json}=require('../lib/session');
@@ -85,6 +87,36 @@ async function cleanupRoute(req,res){
   return json(res,200,await cleanOrphans(db));
 }
 
+
+// /api/avis?u=…&t=… : questionnaire « ton avis contre un mois de Starter » (lien personnel du mail).
+async function feedbackRoute(req,res){
+  if(!['GET','POST'].includes(req.method)){res.setHeader('Allow','GET, POST');return json(res,405,{detail:'Méthode non autorisée.'});}
+  if(req.method==='POST'&&!method(req,res,'POST'))return;
+  let body=req.body;
+  if(typeof body==='string'){try{body=JSON.parse(body);}catch{body=null;}}
+  const id=String((req.method==='GET'?req.query?.u:body?.u)||''),token=req.method==='GET'?req.query?.t:body?.t;
+  if(!ObjectId.isValid(id)||!feedback.validToken(id,token))return json(res,400,{detail:'Lien invalide.',reason:'invalid'});
+  const db=await database();
+  if(!await allow(db,`feedback:${clientIp(req)}`,30,60000))return json(res,429,{detail:'Trop de tentatives, réessaie dans une minute.'});
+  if(req.method==='GET')return json(res,200,{...await feedback.state(db,id),questions:feedback.QUESTIONS});
+  const {answers,error}=feedback.cleanAnswers(body?.answers);
+  if(error)return json(res,400,{detail:'Réponds à toutes les questions obligatoires.',reason:error});
+  const result=await feedback.submit(db,{userId:id,answers,lang:body?.lang});
+  if(result.status===409)return json(res,409,{detail:'Tu as déjà répondu, merci !',reason:'already'});
+  if(result.status!==200)return json(res,result.status,{detail:'Compte introuvable.'});
+  return json(res,200,{ok:true,reward:result.reward,until:result.until});
+}
+
+async function feedbackAdminRoute(req,res){
+  if(!['GET','POST'].includes(req.method)){res.setHeader('Allow','GET, POST');return json(res,405,{detail:'Méthode non autorisée.'});}
+  if(req.method==='POST'&&!method(req,res,'POST'))return;
+  const user=await authenticated(req);
+  if(user?.role!=='admin')return json(res,403,{detail:'Réservé à l’administrateur.'});
+  const db=await database();
+  if(req.method==='GET')return json(res,200,{...await feedback.adminStats(db),preview:(await feedback.runCampaign(db,{dryRun:true}))});
+  return json(res,200,await feedback.runCampaign(db,{dryRun:req.query?.dry==='1'}));
+}
+const feedback=require('../lib/feedback-offer');
 const {findOrphans,cleanOrphans}=require('../lib/account-cleanup');
 const {learnStats}=require('../lib/learn');
 const {ratingStats}=require('../lib/ratings');
@@ -103,6 +135,12 @@ module.exports=async(req,res)=>{
   if(route==='cleanup'){
     try{return await cleanupRoute(req,res);}
     catch(error){console.error('nettoyage :',error.message);return json(res,500,{detail:'Nettoyage indisponible.'});}
+  }
+  if(route==='feedback'){
+    try{return await feedbackRoute(req,res);}catch(error){console.error('avis :',error.message);return json(res,503,{detail:'Service indisponible, réessaie dans un instant.'});}
+  }
+  if(route==='feedback-admin'){
+    try{return await feedbackAdminRoute(req,res);}catch(error){console.error('avis admin :',error.message);return json(res,500,{detail:error.message});}
   }
   if(route==='stats'){
     try{return await statsRoute(req,res);}

@@ -110,9 +110,10 @@
     const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     chart.setAttribute('viewBox', '0 0 106 106');
     chart.setAttribute('role', 'img');
-    const strings = ['Mi grave','La','Ré','Sol','Si','Mi aigu'];
+    const en = window.TablurioI18n?.lang === 'en';
+    const strings = en ? ['Low E','A','D','G','B','High E'] : ['Mi grave','La','Ré','Sol','Si','Mi aigu'];
     chart.setAttribute('aria-label', name + ' · ' + frets.map((fret, i) =>
-      strings[i] + ' ' + (fret === null ? 'muette' : fret === 0 ? 'à vide' : 'case ' + fret)).join(', '));
+      strings[i] + ' ' + (fret === null ? (en ? 'muted' : 'muette') : fret === 0 ? (en ? 'open' : 'à vide') : (en ? 'fret ' : 'case ') + fret)).join(', '));
     item.append(chart);
     const mark = (tag, attributes, label) => {
       const node = document.createElementNS(chart.namespaceURI, tag);

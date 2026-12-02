@@ -169,3 +169,6 @@ p{margin:0}
   #mobile-menu .lang-switch{justify-self:start;padding:4px}
   #mobile-menu .lang-switch button{min-width:52px;min-height:40px;font-size:13px}
 }
+
+/* Pas de délai ni de zoom au double-tap sur téléphone (le zoom à deux doigts reste possible). */
+html{touch-action:manipulation}

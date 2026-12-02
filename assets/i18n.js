@@ -173,7 +173,16 @@
           var mine = all[j].getAttribute('data-lang') === next;
           all[j].setAttribute('aria-pressed', mine ? 'true' : 'false'); all[j].classList.toggle('active', mine);
         }
-        setTimeout(function () { setLang(next); }, 120);
+        // La page se recharge dans la nouvelle langue : écran de passage immédiat pour que le toucher
+        // soit visiblement pris en compte, même si le rechargement prend une seconde ou deux sur téléphone.
+        if (!(next === lang && (root.getAttribute('data-i18n') === 'app' || next === pageLang))) {
+          var veil = document.createElement('div');
+          veil.setAttribute('role', 'status');
+          veil.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(249,249,252,.92);font:700 15px/1.4 Inter,system-ui,sans-serif;color:#3c3550';
+          veil.innerHTML = '<div style="display:grid;justify-items:center;gap:12px"><span style="width:30px;height:30px;border:3px solid #e6dcff;border-top-color:#6d48d2;border-radius:50%;animation:tb-lang-spin .8s linear infinite"></span>' + (next === 'fr' ? 'Passage en français…' : 'Switching to English…') + '</div><style>@keyframes tb-lang-spin{to{transform:rotate(360deg)}}</style>';
+          document.body.appendChild(veil);
+        }
+        requestAnimationFrame(function () { setLang(next); });
       };
     }
   }

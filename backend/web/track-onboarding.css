@@ -76,6 +76,9 @@
 @media(max-width:540px){
   .track-steps{gap:4px;margin-bottom:18px}
   .track-steps li{font-size:10px;text-align:center}
+  /* Plus de 4 étapes sur téléphone : seule l'étape en cours garde son nom (les noms se chevauchaient). */
+  .track-steps:has(li:nth-child(5)) li:not([aria-current]){color:transparent;font-size:0}
+  .track-steps:has(li:nth-child(5)) li[aria-current]{overflow:visible;white-space:nowrap}
   .track-choices{grid-template-columns:minmax(0,1fr);gap:8px}
   .track-choice{min-height:68px;padding:10px 12px}
   .track-recap{padding-inline:10px}

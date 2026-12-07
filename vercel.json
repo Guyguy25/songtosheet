@@ -265,6 +265,14 @@
     {
       "source": "/en/learn/sheet-music-vs-tab",
       "destination": "/outils/blog/en/learn/sheet-music-vs-tab.html"
+    },
+    {
+      "source": "/apprendre/morceaux-faciles-guitare-debutant",
+      "destination": "/outils/blog/apprendre/morceaux-faciles-guitare-debutant.html"
+    },
+    {
+      "source": "/en/learn/easy-guitar-songs-for-beginners",
+      "destination": "/outils/blog/en/learn/easy-guitar-songs-for-beginners.html"
     }
   ],
   "headers": [

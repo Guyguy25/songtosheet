@@ -11,7 +11,7 @@ export const HUBS = {
     kicker: '📚 Apprendre', h1: 'Apprends à lire <em>et à jouer</em> tes morceaux.',
     lead: 'Des guides clairs pour lire une tablature ou une partition, et passer plus vite du morceau que tu écoutes au morceau que tu joues.',
     listTitle: 'Les guides', readLabel: 'Lire le guide →', minutes: 'min de lecture',
-    soonTitle: 'Bientôt', soon: ['Morceaux faciles à la guitare pour débutant', 'Relever un morceau à l’oreille (et comment l’IA le fait)'],
+    soonTitle: 'Bientôt', soon: ['Relever un morceau à l’oreille (et comment l’IA le fait)'],
   },
   en: {
     path: 'en/learn', alt: 'apprendre', nav: 'Learn',
@@ -20,7 +20,7 @@ export const HUBS = {
     kicker: '📚 Learn', h1: 'Learn to read <em>and play</em> your songs.',
     lead: 'Clear guides to read tabs and sheet music, and get from the song you listen to, to the song you play, faster.',
     listTitle: 'Guides', readLabel: 'Read the guide →', minutes: 'min read',
-    soonTitle: 'Coming soon', soon: ['Easy guitar songs for beginners', 'Learning a song by ear (and how AI does it)'],
+    soonTitle: 'Coming soon', soon: ['Learning a song by ear (and how AI does it)'],
   },
 };
 
@@ -531,6 +531,144 @@ ${tab(['e|-----0-----0-----', 'B|---1-----1-------', 'G|-0-----0---------', 'D|-
         ['Can I get both the sheet music and the tab of a song?', 'Yes. Many guitar songbooks show the staff and the tab one above the other. On Tablurio, you choose tab or standard notation when you generate the song.'],
       ],
       ctaTitle: 'Tab or sheet music, your call', ctaText: 'Paste a link and get the tab or the sheet music of your song. 3 free 30-second previews.', ctaBtn: 'Try it with my song ↗', ctaHref: '/en/guitar-tab-generator',
+    },
+  },
+  {
+    id: 'morceaux-faciles-guitare',
+    tools: ['tablature-guitare'],
+    date: '2026-12-07',
+    minutes: 9,
+    fr: {
+      slug: 'morceaux-faciles-guitare-debutant',
+      title: 'Morceaux faciles à la guitare pour débutant | Tablurio',
+      description: 'Morceaux faciles à la guitare pour débutant en 4 paliers : accords, capo, rythme à gratter, et comment savoir si ton morceau préféré est jouable.',
+      nav: 'Morceaux faciles à la guitare',
+      h1: 'Morceaux faciles à la guitare <em>pour débutant</em>',
+      lead: 'Dix morceaux classés en quatre paliers, avec les accords, le capo et le rythme à gratter. Et surtout : comment savoir seul si la chanson que tu as en tête est jouable maintenant.',
+      teaser: 'Dix morceaux classés en 4 paliers, avec accords, capo et rythme, et la méthode pour juger n’importe quelle chanson.',
+      toc: 'Au sommaire',
+      body: [
+        ['Ce qui rend un morceau facile (ou pas)', `<p>Les listes de <strong>morceaux faciles à la guitare pour débutant</strong> se ressemblent toutes, et pourtant un titre « facile » peut te bloquer pendant des semaines. La raison : la difficulté ne vient pas du nombre d’accords, elle vient de quatre choses précises.</p>
+<ul><li><strong>Les accords eux-mêmes.</strong> Mi mineur, la mineur, ré, sol, do, la, mi : ce sont des accords ouverts, sans barré. Un morceau qui demande un fa barré n’est plus un morceau de débutant, sauf astuce (on y vient).</li>
+<li><strong>La vitesse des changements.</strong> Deux accords qui changent toutes les deux mesures, c’est facile. Quatre accords qui changent à chaque temps, beaucoup moins.</li>
+<li><strong>Le rythme de la main droite.</strong> Un coup vers le bas sur chaque temps, tout le monde y arrive. Un rythme à contretemps, il faut le travailler.</li>
+<li><strong>Le tempo.</strong> Un morceau lent te laisse le temps de placer tes doigts.</li></ul>
+<p>Garde ces quatre critères en tête : ils te serviront à la fin pour juger n’importe quelle chanson, pas seulement celles de cette liste.</p>`],
+        ['Le kit de départ : 7 accords ouverts', `<p>Tous les morceaux ci-dessous se jouent avec ces accords. Lis-les comme une <a href="/apprendre/lire-une-tablature-guitare">tablature</a> : chaque colonne est un accord, les chiffres sont les cases, <strong>x</strong> veut dire qu’on ne joue pas la corde.</p>
+${tab(['e|--0---0---0---3---2---0---0--', 'B|--0---1---1---0---3---2---0--', 'G|--0---2---0---0---2---2---1--', 'D|--2---2---2---0---0---2---2--', 'A|--2---0---3---2---x---0---2--', 'E|--0---x---x---3---x---x---0--', '   Em  Am  C   G   D   A   E'])}
+<p>Commence par <strong>mi mineur (Em)</strong> et <strong>la mineur (Am)</strong> : pour passer de l’un à l’autre, décale tes deux doigts d’une corde vers les aigus et ajoute l’index sur la corde de si, case 1. C’est le premier changement d’accord à maîtriser.</p>`],
+        ['Deux rythmes à gratter pour tout jouer', `<p>Les tablatures trouvées en ligne donnent souvent les accords sans dire <strong>comment</strong> gratter. Deux rythmes suffisent pour débuter. Compte « 1 et 2 et 3 et 4 et » à voix haute, B = coup vers le bas, H = coup vers le haut :</p>
+<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th></th><th>1</th><th>et</th><th>2</th><th>et</th><th>3</th><th>et</th><th>4</th><th>et</th></tr></thead><tbody>
+<tr><td><strong>Rythme 1</strong></td><td>B</td><td></td><td>B</td><td></td><td>B</td><td></td><td>B</td><td></td></tr>
+<tr><td><strong>Rythme 2</strong></td><td>B</td><td></td><td>B</td><td>H</td><td></td><td>H</td><td>B</td><td>H</td></tr>
+</tbody></table></div>
+<p>Le secret du rythme 2 : ta main ne s’arrête jamais. Elle monte et descend en continu, et tu touches les cordes seulement sur les cases marquées. Sur le « 3 », tu passes au-dessus des cordes sans les toucher.</p>`],
+        ['Palier 1 : deux accords pour démarrer', `<p><strong>A Horse with No Name (America)</strong> est le classique du tout premier morceau : deux accords, mi mineur et une forme de ré simplifiée (notée D6add9/F# dans certaines grilles), qui se jouent en gardant une partie des doigts au même endroit. C’est aussi le morceau qu’un membre conseille à un débutant découragé sur le forum HGuitare, justement parce qu’il n’a que deux accords très simples.</p>
+<p>Objectif du palier : enchaîner les deux accords sans t’arrêter, au rythme 1, pendant toute une minute.</p>`],
+        ['Palier 2 : trois accords, sans barré', `<p>Trois accords, c’est la base d’une énorme partie de la pop, du rock et du folk. Les quatre morceaux de ce palier n’utilisent que des accords ouverts :</p>
+<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th>Morceau</th><th>Accords</th><th>Capo</th></tr></thead><tbody>
+<tr><td><strong>Three Little Birds</strong> (Bob Marley)</td><td>La, Ré, Mi (A, D, E)</td><td>Non</td></tr>
+<tr><td><strong>Bad Moon Rising</strong> (Creedence Clearwater Revival)</td><td>Ré, La, Sol (D, A, G)</td><td>Non</td></tr>
+<tr><td><strong>Free Fallin’</strong> (Tom Petty)</td><td>Ré, Sol, La (D, G, A)</td><td>Case 3</td></tr>
+<tr><td><strong>What’s Up?</strong> (4 Non Blondes)</td><td>Sol, La mineur, Do (G, Am, C)</td><td>Case 2</td></tr>
+</tbody></table></div>
+<p>Commence par <strong>Bad Moon Rising</strong> ou <strong>Free Fallin’</strong> : ce sont les mêmes trois accords, donc ce que tu travailles sur l’un sert directement à l’autre. Garde <strong>What’s Up?</strong> pour la fin du palier : le passage de sol à la mineur demande de déplacer tous les doigts.</p>`],
+        ['Le capo, ton meilleur allié', `<p>Le <strong>capodastre</strong> (capo) se pince sur le manche et raccourcit toutes les cordes d’un coup. Il te permet de jouer dans la tonalité de l’enregistrement en gardant des formes d’accords ouverts faciles. C’est l’astuce qu’utilise MusicRadar dans sa sélection pour débutants : mettre un capo pour éviter les accords barrés.</p>
+<p>Avec un capo en case 2, tu joues tes formes habituelles (sol, la mineur, do), mais le son est plus aigu d’un ton, comme sur le disque. Rappel : quand une tab indique « capo 2 », le <strong>0</strong> désigne la case du capo, pas la corde à vide.</p>`],
+        ['Palier 3 : quatre accords, les grands classiques', `<p>Quatre accords et une grille qui tourne en boucle : c’est le palier où tu commences à jouer des chansons que tout le monde reconnaît autour d’un feu.</p>
+<ul><li><strong>Knockin’ on Heaven’s Door (Bob Dylan)</strong> : sol, ré, la mineur, puis sol, ré, do (G, D, Am / G, D, C). Il figure dans la plupart des sélections pour débutants que nous avons consultées. MusicRadar conseille un coup par temps, avec un double coup sur le quatrième.</li>
+<li><strong>Stand By Me (Ben E. King)</strong> : sol, mi mineur, do, ré (G, Em, C, D), avec un capo en case 2 pour retrouver la tonalité du disque. Chaque accord dure longtemps : parfait pour travailler le rythme 2.</li>
+<li><strong>Save Tonight (Eagle Eye Cherry)</strong> : la mineur, fa, do, sol (Am, F, C, G). Il y a un fa, mais pas besoin de le barrer : une version simplifiée sur quatre cordes suffit (index sur les cordes de si et de mi aigu à la case 1, majeur case 2 sur la corde de sol, annulaire case 3 sur la corde de ré).</li></ul>
+<p>Objectif du palier : jouer un morceau entier, du début à la fin, en suivant l’enregistrement. Si les changements sont trop rapides, ralentis le morceau plutôt que de t’arrêter à chaque accord.</p>`],
+        ['Palier 4 : tes premiers riffs', `<p>Un <strong>riff</strong> se joue note par note, sur une ou deux cordes. Pas d’accord à former : c’est une autre compétence, celle de la main gauche qui se déplace sur le manche et de la main droite qui vise la bonne corde.</p>
+<ul><li><strong>Smoke on the Water (Deep Purple)</strong> : le riff le plus connu se joue sur les cordes de ré et de sol, dans les toutes premières cases du manche (de la corde à vide à la case 6). Pose deux doigts à plat sur les deux cordes à la même case.</li>
+<li><strong>Come As You Are (Nirvana)</strong> : un riff en notes seules, dans le bas du manche, en accordage standard sur la plupart des tabs pour débutants. Plus long à mémoriser, mais très gratifiant.</li></ul>
+<p>Pour les riffs, la tablature est indispensable : elle te dit exactement quelle corde et quelle case, ce que le nom des accords ne fait pas.</p>`],
+        ['Changer d’accord plus vite : la méthode qui marche', `<p>« Je mets une à deux secondes pour changer d’accord, c’est normal ? » C’est la question qui revient le plus chez les débutants, par exemple sur le forum HGuitare. La réponse des guitaristes plus expérimentés est toujours la même : oui, c’est normal au début, et ça se règle avec de la régularité plutôt qu’avec de longues séances.</p>
+<ul><li><strong>Isole le changement difficile.</strong> Ne joue pas tout le morceau : alterne seulement les deux accords qui te bloquent, par exemple sol vers la mineur.</li>
+<li><strong>Utilise un métronome.</strong> Change d’accord tous les 4 temps à un tempo lent (60 battements par minute), puis tous les 2 temps, puis à chaque temps. Monte le tempo seulement quand c’est propre.</li>
+<li><strong>Garde les doigts communs.</strong> Entre do et la mineur, l’index et le majeur ne bougent pas : seul l’annulaire se déplace.</li>
+<li><strong>Ne t’arrête pas sur la main droite.</strong> Continue de gratter même si l’accord n’est pas prêt, quitte à jouer les cordes à vide. Le rythme compte plus qu’un accord parfait.</li>
+<li><strong>Un peu tous les jours.</strong> Dix minutes quotidiennes valent mieux qu’une heure le dimanche.</li></ul>`],
+        ['Et si ton morceau préféré n’est pas dans la liste ?', `<p>C’est le vrai problème : tu n’as pas appris la guitare pour jouer <em>Bad Moon Rising</em>, mais pour jouer <strong>la</strong> chanson que tu as en tête. Pour savoir si elle est à ta portée, applique les quatre critères du début : quels accords, à quelle vitesse ils changent, quel rythme, quel tempo.</p>
+<p>Encore faut-il avoir une tab fiable. Celles qu’on trouve en ligne sont parfois fausses, sans rythme, ou n’existent pas pour une reprise ou un titre peu connu. Avec Tablurio, tu colles le lien YouTube, Spotify ou Deezer du morceau dans le <a href="/tablature-guitare">générateur de tablature guitare</a> et tu récupères la tab en une trentaine de secondes. Tu vois tout de suite s’il y a des barrés ou des changements rapides, tu peux suivre la tab pendant que le morceau joue et la ralentir, puis le travailler dans le mode Apprendre, où le micro t’écoute jouer. Le détail étape par étape est dans notre guide pour <a href="/apprendre/transformer-video-youtube-en-tablature">transformer une chanson YouTube en tablature</a>.</p>
+<p>C’est une transcription automatique : vérifie les passages chargés à l’oreille. Et utilise-la pour des morceaux dont tu as le droit de te servir, pour apprendre et jouer chez toi.</p>`],
+        ['Sources des grilles d’accords', `<p>Les accords et les capos indiqués ont été recoupés sur plusieurs sélections publiées, dont <a href="https://www.musicradar.com/how-to/beginner-guitar-songs" rel="nofollow noopener" target="_blank">MusicRadar</a> (Knockin’ on Heaven’s Door, Stand By Me, Save Tonight, Free Fallin’, What’s Up?) et <a href="https://www.fender.com/articles/how-to/10-easy-songs-to-learn-with-3-chords-or-less" rel="nofollow noopener" target="_blank">Fender</a> (Bad Moon Rising). Certaines tabs utilisent d’autres positions ou d’autres tonalités : fie-toi toujours à ton oreille et à l’enregistrement.</p>`],
+      ],
+      faq: [
+        ['Quel est le morceau le plus facile à la guitare ?', 'A Horse with No Name d’America est souvent cité comme le tout premier morceau : deux accords simples, un tempo tranquille et un rythme régulier.'],
+        ['Combien d’accords faut-il connaître pour jouer des chansons ?', 'Avec mi mineur, la mineur, do, sol et ré, tu peux déjà jouer beaucoup de chansons pop, rock et folk. Ajoute la et mi pour élargir encore le choix.'],
+        ['Comment jouer un morceau avec un fa sans faire de barré ?', 'Utilise une version simplifiée du fa sur quatre cordes, ou un capo qui permet de jouer le morceau avec d’autres formes d’accords ouverts.'],
+        ['Je mets plusieurs secondes à changer d’accord, c’est normal ?', 'Oui, au début. Travaille le changement difficile seul, lentement, avec un métronome, quelques minutes par jour, et accélère seulement quand le changement est propre.'],
+        ['Comment savoir si une chanson est facile à jouer ?', 'Regarde quatre choses : les accords (ouverts ou barrés), la vitesse des changements, le rythme de la main droite et le tempo. Si tu n’as pas la tab, tu peux la générer à partir d’un lien YouTube, Spotify ou Deezer avec Tablurio.'],
+      ],
+      ctaTitle: 'La tab de ta chanson, pas celle d’une liste', ctaText: 'Colle ton lien sur tablurio.com et récupère ta tablature en 30 secondes. 3 aperçus gratuits de 30 secondes.', ctaBtn: 'Générer ma tablature ↗', ctaHref: '/tablature-guitare',
+    },
+    en: {
+      slug: 'easy-guitar-songs-for-beginners',
+      title: 'Easy guitar songs for beginners, step by step | Tablurio',
+      description: 'Easy guitar songs for beginners in 4 levels: the chords, the capo, the strumming pattern, and how to tell if the song you love is playable yet.',
+      nav: 'Easy guitar songs for beginners',
+      h1: 'Easy guitar songs <em>for beginners</em>',
+      lead: 'Ten songs in four levels, with chords, capo and strumming. And, more useful: how to tell on your own whether the song stuck in your head is playable right now.',
+      teaser: 'Ten songs in 4 levels, with chords, capo and strumming, plus a way to judge any song.',
+      toc: 'Contents',
+      body: [
+        ['What makes a song easy (or not)', `<p>Lists of <strong>easy guitar songs for beginners</strong> all look alike, yet an “easy” song can still stop you cold for weeks. That’s because difficulty doesn’t come from how many chords there are. It comes from four specific things.</p>
+<ul><li><strong>The chords themselves.</strong> E minor, A minor, D, G, C, A, E: these are open chords, no barre. A song that needs a barre F isn’t a beginner song, unless you know the workaround (coming up).</li>
+<li><strong>How fast the chords change.</strong> Two chords that change every two bars is easy. Four chords changing on every beat, much less so.</li>
+<li><strong>The strumming rhythm.</strong> One downstroke per beat, anyone can do it. Off-beat strumming takes practice.</li>
+<li><strong>The tempo.</strong> A slow song gives your fingers time to land.</li></ul>
+<p>Keep these four in mind: at the end, they’ll help you judge any song, not just the ones on this list.</p>`],
+        ['Your starter kit: 7 open chords', `<p>Every song below uses these chords. Read them like a <a href="/en/learn/how-to-read-guitar-tabs">tab</a>: each column is a chord, numbers are frets, and <strong>x</strong> means don’t play that string.</p>
+${tab(['e|--0---0---0---3---2---0---0--', 'B|--0---1---1---0---3---2---0--', 'G|--0---2---0---0---2---2---1--', 'D|--2---2---2---0---0---2---2--', 'A|--2---0---3---2---x---0---2--', 'E|--0---x---x---3---x---x---0--', '   Em  Am  C   G   D   A   E'])}
+<p>Start with <strong>E minor (Em)</strong> and <strong>A minor (Am)</strong>: to go from one to the other, move your two fingers over by one string towards the treble side and add your index on the B string, fret 1. It’s the first chord change worth nailing.</p>`],
+        ['Two strumming patterns to play everything', `<p>Tabs online often give you the chords without saying <strong>how</strong> to strum. Two patterns are enough to get started. Count “1 and 2 and 3 and 4 and” out loud; D = downstroke, U = upstroke:</p>
+<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th></th><th>1</th><th>and</th><th>2</th><th>and</th><th>3</th><th>and</th><th>4</th><th>and</th></tr></thead><tbody>
+<tr><td><strong>Pattern 1</strong></td><td>D</td><td></td><td>D</td><td></td><td>D</td><td></td><td>D</td><td></td></tr>
+<tr><td><strong>Pattern 2</strong></td><td>D</td><td></td><td>D</td><td>U</td><td></td><td>U</td><td>D</td><td>U</td></tr>
+</tbody></table></div>
+<p>The trick with pattern 2: your hand never stops. It keeps moving down and up, and only hits the strings on the marked slots. On “3”, it swings past the strings without touching them.</p>`],
+        ['Level 1: two chords to get going', `<p><strong>A Horse with No Name (America)</strong> is the classic first song: two chords, E minor and a simplified D shape (written D6add9/F# in some charts), and you keep some fingers in place between them. It’s also the song an experienced player recommends to a discouraged beginner on a French guitar forum, precisely because it only has two very simple chords.</p>
+<p>Goal for this level: switch between the two chords without stopping, using pattern 1, for one full minute.</p>`],
+        ['Level 2: three chords, no barre', `<p>Three chords are the backbone of a huge amount of pop, rock and folk. The four songs at this level only use open chords:</p>
+<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th>Song</th><th>Chords</th><th>Capo</th></tr></thead><tbody>
+<tr><td><strong>Three Little Birds</strong> (Bob Marley)</td><td>A, D, E</td><td>No</td></tr>
+<tr><td><strong>Bad Moon Rising</strong> (Creedence Clearwater Revival)</td><td>D, A, G</td><td>No</td></tr>
+<tr><td><strong>Free Fallin’</strong> (Tom Petty)</td><td>D, G, A</td><td>3rd fret</td></tr>
+<tr><td><strong>What’s Up?</strong> (4 Non Blondes)</td><td>G, Am, C</td><td>2nd fret</td></tr>
+</tbody></table></div>
+<p>Start with <strong>Bad Moon Rising</strong> or <strong>Free Fallin’</strong>: same three chords, so practising one directly helps the other. Save <strong>What’s Up?</strong> for last: going from G to A minor means moving every finger.</p>`],
+        ['The capo is your best friend', `<p>A <strong>capo</strong> clamps onto the neck and shortens all the strings at once. It lets you play in the key of the recording while keeping easy open-chord shapes. That’s the trick MusicRadar uses in its beginner picks: a capo to avoid barre chords.</p>
+<p>With a capo on the 2nd fret, you play your usual shapes (G, A minor, C), but everything sounds a whole step higher, like on the record. Remember: when a tab says “capo 2”, a <strong>0</strong> means the capo fret, not the open string.</p>`],
+        ['Level 3: four chords, the big classics', `<p>Four chords and a progression on repeat: this is where you start playing songs everyone around a campfire knows.</p>
+<ul><li><strong>Knockin’ on Heaven’s Door (Bob Dylan)</strong>: G, D, Am, then G, D, C. It shows up in most of the beginner lists we checked. MusicRadar suggests one strum per beat, with a double strum on the fourth.</li>
+<li><strong>Stand By Me (Ben E. King)</strong>: G, Em, C, D, with a capo on the 2nd fret to match the record. Each chord lasts a long time: perfect for practising pattern 2.</li>
+<li><strong>Save Tonight (Eagle Eye Cherry)</strong>: Am, F, C, G. There’s an F, but no need to barre it: a simplified four-string version works (index on the B and high E strings at fret 1, middle finger on the G string at fret 2, ring finger on the D string at fret 3).</li></ul>
+<p>Goal for this level: play a whole song, start to finish, along with the recording. If the changes are too fast, slow the song down rather than stopping at every chord.</p>`],
+        ['Level 4: your first riffs', `<p>A <strong>riff</strong> is played note by note, on one or two strings. No chord shapes: it’s a different skill, your fretting hand moving along the neck and your picking hand finding the right string.</p>
+<ul><li><strong>Smoke on the Water (Deep Purple)</strong>: the famous riff sits on the D and G strings, right at the bottom of the neck (open strings up to fret 6). Lay two fingers flat across both strings at the same fret.</li>
+<li><strong>Come As You Are (Nirvana)</strong>: a single-note riff low on the neck, in standard tuning in most beginner tabs. Longer to memorise, but very rewarding.</li></ul>
+<p>For riffs, tab is essential: it tells you exactly which string and fret, which chord names can’t.</p>`],
+        ['Changing chords faster: what actually works', `<p>“It takes me one or two seconds to change chords, is that normal?” It’s the most common beginner question, for example on the French forum HGuitare. Experienced players always answer the same way: yes, it’s normal at first, and consistency fixes it better than long sessions.</p>
+<ul><li><strong>Isolate the hard change.</strong> Don’t play the whole song: just switch back and forth between the two chords that trip you up, for example G to A minor.</li>
+<li><strong>Use a metronome.</strong> Change chords every 4 beats at a slow tempo (60 beats per minute), then every 2 beats, then every beat. Only speed up when it’s clean.</li>
+<li><strong>Keep shared fingers down.</strong> Between C and A minor, your index and middle fingers stay put: only the ring finger moves.</li>
+<li><strong>Don’t stop strumming.</strong> Keep the strumming hand going even if the chord isn’t ready, even if that means hitting open strings. Rhythm matters more than a perfect chord.</li>
+<li><strong>A little every day.</strong> Ten minutes a day beats an hour on Sunday.</li></ul>`],
+        ['What if your favourite song isn’t on the list?', `<p>That’s the real issue: you didn’t pick up a guitar to play <em>Bad Moon Rising</em>, you picked it up to play <strong>that</strong> song. To know whether it’s within reach, use the four criteria from the start: which chords, how fast they change, what rhythm, what tempo.</p>
+<p>You still need a reliable tab. The ones online are sometimes wrong, have no rhythm, or don’t exist at all for a cover or a lesser-known track. With Tablurio, you paste the song’s YouTube, Spotify or Deezer link into the <a href="/en/guitar-tab-generator">guitar tab generator</a> and get the tab in about thirty seconds. You see straight away whether there are barre chords or fast changes, you can follow the tab while the song plays and slow it down, then practise it in Learn mode, where the mic listens to you play. The step-by-step version is in our guide on <a href="/en/learn/youtube-to-guitar-tabs">turning a YouTube song into guitar tabs</a>.</p>
+<p>It’s an automatic transcription, so check busy passages by ear. And use it for songs you have the right to use, to learn and play at home.</p>`],
+        ['Chord chart sources', `<p>The chords and capo positions above were cross-checked against several published beginner lists, including <a href="https://www.musicradar.com/how-to/beginner-guitar-songs" rel="nofollow noopener" target="_blank">MusicRadar</a> (Knockin’ on Heaven’s Door, Stand By Me, Save Tonight, Free Fallin’, What’s Up?) and <a href="https://www.fender.com/articles/how-to/10-easy-songs-to-learn-with-3-chords-or-less" rel="nofollow noopener" target="_blank">Fender</a> (Bad Moon Rising). Some tabs use other positions or keys: always trust your ear and the recording.</p>`],
+      ],
+      faq: [
+        ['What is the easiest song to play on guitar?', 'A Horse with No Name by America is often named as the very first song: two simple chords, a relaxed tempo and a steady rhythm.'],
+        ['How many chords do I need to know to play songs?', 'With E minor, A minor, C, G and D you can already play lots of pop, rock and folk songs. Add A and E to widen the choice even more.'],
+        ['How do I play a song with an F chord without a barre?', 'Use a simplified four-string F, or a capo that lets you play the song with other open-chord shapes.'],
+        ['It takes me several seconds to change chords. Is that normal?', 'Yes, at first. Practise the hard change on its own, slowly, with a metronome, a few minutes a day, and only speed up once it’s clean.'],
+        ['How can I tell if a song is easy to play?', 'Look at four things: the chords (open or barre), how fast they change, the strumming rhythm and the tempo. If you don’t have the tab, you can generate it from a YouTube, Spotify or Deezer link with Tablurio.'],
+      ],
+      ctaTitle: 'The tab of your song, not a list’s', ctaText: 'Paste your link on tablurio.com and get your tab in 30 seconds. 3 free 30-second previews.', ctaBtn: 'Generate my tab ↗', ctaHref: '/en/guitar-tab-generator',
     },
   },
 ];

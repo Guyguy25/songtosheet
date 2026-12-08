@@ -1,5 +1,6 @@
 /* Dictionnaire FR -> EN de l'interface Tablurio (landing, parcours, onboarding, studio). Clé = texte français exact (espaces normalisés). */
 window.TABLURIO_EN={
+"Prix en euros (EUR), toutes taxes comprises. Le paiement est sécurisé par Whop, qui affiche le montant final avant que tu payes.": "Prices in euros (EUR), taxes included. Payment is secured by Whop, which shows the final amount before you pay.",
 "Même les morceaux introuvables dans les catalogues : tu colles un lien, Tablurio génère la partition à la demande, et tu joues.": "Even songs no catalog has: paste a link, Tablurio generates the sheet music on demand, and you play.",
 "♾️ Un morceau ou toute ta bibliothèque": "♾️ One song or your whole library",
 "Choisis la formule adaptée à ta façon de jouer : un seul titre, ou tous tes morceaux.": "Pick the option that fits how you play: a single song, or all your songs.",

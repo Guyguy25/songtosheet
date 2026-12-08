@@ -379,6 +379,16 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         <td class="n">${num(x.paid)}<span class="rate-cell">${pct(x.paid_rate)} du paywall</span></td>
         <td class="n">${pct(x.overall_rate)}</td></tr>`).join('')
         :'<tr><td colspan="7" class="muted">Pas encore de visiteur sur cette période.</td></tr>'}
+      </tbody></table></div></div>
+      <div class="panel" style="margin-top:14px"><h2>Tunnel par langue et pays</h2><p>Mêmes étapes, par langue d’interface (FR / EN) et zone du visiteur. Les prix sont affichés en euros partout : si le paywall est vu mais que le paiement s’effondre dans une zone, regarde d’abord le paiement Whop (devise, moyens de paiement). La langue n’est connue que pour les visites depuis le 8 décembre 2026.</p>
+      <div class="table-wrap"><table><thead><tr><th>Langue · zone</th><th class="n">Landing</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Paywall vu</th><th class="n">Paiements</th><th class="n">Landing → paiement</th></tr></thead><tbody>
+      ${(t.segments||[]).length?t.segments.map(x=>`<tr><td>${esc(x.key)}</td><td class="n">${num(x.landing)}</td>
+        <td class="n">${num(x.generated)}<span class="rate-cell">${pct(x.generated_rate)} de la landing</span></td>
+        <td class="n">${num(x.account)}<span class="rate-cell">${pct(x.account_rate)} de la landing</span></td>
+        <td class="n">${num(x.paywall)}<span class="rate-cell">${pct(x.paywall_rate)} des comptes</span></td>
+        <td class="n">${num(x.paid)}<span class="rate-cell">${pct(x.paid_rate)} du paywall</span></td>
+        <td class="n">${pct(x.overall_rate)}</td></tr>`).join('')
+        :'<tr><td colspan="7" class="muted">Pas encore de visiteur sur cette période.</td></tr>'}
       </tbody></table></div></div>`;
   }
   function paintTunnel(){

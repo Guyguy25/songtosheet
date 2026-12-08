@@ -294,3 +294,4 @@ body:has(.unlock-dialog[open]) { overflow: hidden; }
 .flow-score-continuation .flow-paywall-progress { background: #ffffff35; }
 .upgrade-notice{max-width:760px;margin:0 auto 18px;padding:12px 16px;border-radius:12px;background:#fff4e5;color:#7a4b12;font-size:14px;font-weight:650;text-align:center}
 .upgrade-notice[hidden]{display:none}
+.upgrade-currency { margin: 16px auto 0; max-width: 760px; color: #c9bfd8; font-size: 12.5px; line-height: 1.5; text-align: center; }

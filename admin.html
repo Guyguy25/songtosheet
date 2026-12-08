@@ -318,7 +318,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         ${kpi('Comptes revenus',num(r.returning),`Revenus sur la période un autre jour que leur inscription · ${num(r.returning_days)} jours de retour`)}
         ${kpi('Revenus le lendemain',pct(r.d1),`${num(r.d1_back)} sur ${num(r.d1_cohort)} inscrits de la période (J+1)`)}
         ${kpi('Revenus sous 7 jours',pct(r.d7),`${num(r.d7_back)} sur ${num(r.d7_cohort)} inscrits d’au moins 7 jours`)}
-        ${kpi('Pop-ups affichées',num(rated.shown||0),`${pct(rated.answer_rate)} ont noté · ${num(rated.dismissed)} fermées sans note`)}
+        ${kpi('Demandes de note affichées',num(rated.shown||0),`${pct(rated.answer_rate)} ont noté · ${num(rated.dismissed)} fermées sans note`)}
         ${kpi('Note moyenne',rated.count?`${String(rated.average).replace('.',',')} / 5`:'—',rated.count?`Sur ${num(rated.count)} générations notées`:'Pas encore de note sur la période',true)}
       </div>
       ${r.tracked_since?'<p class="note">Les jours de passage sont enregistrés depuis la mise en ligne de ce suivi : les chiffres de retour se remplissent à partir de maintenant.</p>':''}
@@ -524,7 +524,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
       <section class="section" id="utilisateurs"><div class="section-head"><h2>Utilisateurs</h2><p>Tous les comptes depuis le début, avec leur activité. Recherche, filtres et tri.</p></div>${usersSection()}
         <div class="panel" style="margin-top:14px"><h2>Comptes supprimés à la main</h2><p>Sons, visites et abonnements restés en base après la suppression d’un compte directement dans <code>users</code>. Le nettoyage arrête d’abord leurs renouvellements Whop, puis efface tout pour que les KPI ne comptent plus ces comptes.</p><div id="orphans"><button type="button" class="btn" id="orphans-scan">Analyser</button></div></div></section>
       <section class="section" id="sons"><div class="section-head"><h2>Sons</h2><p>Ce qui est écouté et généré sur la période.</p></div>${sounds()}</section>
-      <section class="section" id="retours"><div class="section-head"><h2>Retours & notes</h2><p>Qui revient un autre jour, et la note donnée via la pop-up de retour. <a href="/app?noter" target="_blank" rel="noopener">Voir la pop-up ↗</a></p></div>
+      <section class="section" id="retours"><div class="section-head"><h2>Retours & notes</h2><p>Qui revient un autre jour, et la note donnée dans la page (fin de l’aperçu écouté, PDF téléchargé). <a href="/app?noter" target="_blank" rel="noopener">Voir la demande de note ↗</a></p></div>
         ${data.returning?returning(data.returning,data.ratings):''}</section>
       <section class="section" id="prix"><div class="section-head"><h2>Test prix : « Ce morceau uniquement » à 4,99 €</h2><p>Test A/B tiré au hasard au premier paywall vu. Témoin : Starter / Pro. Variante : + un morceau à 4,99 € (paiement unique), déductible d’un abonnement pendant 7 jours. Critère : la contribution nette par visiteur du paywall, pas le taux de clic.</p></div>
         <div class="panel" id="prix-box"><div class="state">Chargement…</div></div></section>

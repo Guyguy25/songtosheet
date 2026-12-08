@@ -83,10 +83,11 @@ http.createServer(async(req,res)=>{
   if(route==='/api/auth/me'&&process.env.DEMO_GUEST)return json(res,200,{user:null,oauth:{google:true,apple:false}});
   if(route==='/api/auth/me')return json(res,200,{user:{id:'demo',email:'demo@songtosheet.local',role:'admin',...(process.env.DEMO_PLAN?{plan:process.env.DEMO_PLAN}:{})},oauth:{google:true,apple:false}});
   if(route==='/api/auth/rating'){
-    // Démo : la pop-up de note apparaît à chaque ouverture de /app.
+    // Démo : la demande de note s'affiche dans la page à chaque fin d'aperçu ou PDF téléchargé.
     if(req.method==='POST')return json(res,200,{ok:true});
     const {QUESTIONS}=require('../lib/ratings.js');
-    return json(res,200,{prompt:{job:'',title:'Balade d’exemple (accès complet)',instrument:'guitare',kind:'full',created_at:new Date((now-86400)*1000)},questions:QUESTIONS});
+    const job=jobs.find(item=>item.id===url.searchParams.get('job'))||jobs[0];
+    return json(res,200,{prompt:{job:job.id,title:job.title,instrument:job.instrument,kind:job.preview_limit?'preview':'full',created_at:new Date(job.created_at*1000)},questions:QUESTIONS});
   }
   if(route==='/api/billing')return json(res,200,{tier:'pro',status:'active',period_end:new Date((now+20*86400)*1000).toISOString(),
     cancel_at_period_end:false,manage_url:'https://whop.com/@me/settings/memberships/',quota:{}});

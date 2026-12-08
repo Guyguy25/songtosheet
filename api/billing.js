@@ -82,7 +82,7 @@ async function webhook(req,res){
 async function checkout(req,res,user){
   const {plan,period}=req.body||{};
   if(plan==='song'){
-    const result=await songs.songCheckout(await database(),user,req.body?.preview,{whop:store.whop});
+    const result=await songs.songCheckout(await database(),user,req.body?.preview,{whop:store.whop,variant:req.body?.variant});
     return json(res,result.status,result.body);
   }
   // Lifetime is no longer sold to new customers (its cost per song is not yet known);

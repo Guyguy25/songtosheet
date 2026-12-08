@@ -138,3 +138,13 @@
 .guitar-comparison.is-picking.is-free .sp-continuation .sp-lock-cta,
 .guitar-comparison.is-picking.is-free .sp-continuation-label p{display:none}
 .guitar-comparison.is-picking.is-free .sp-continuation-later{display:block}
+/* Achat à l'unité : la suite se génère toute seule au retour du paiement (index.html, songBought). */
+.sp-continuation.is-song-loading .sp-lock-cta,.sp-continuation.is-song-loading .sp-continuation-later{display:none!important}
+.sp-song-loader{display:grid;justify-items:center;gap:10px;width:100%;max-width:300px;margin-top:14px}
+.sp-song-spinner{width:34px;height:34px;border:3px solid #e6dcff;border-top-color:#7549eb;border-radius:50%;animation:sp-song-spin .8s linear infinite}
+.sp-song-bar{position:relative;display:block;width:100%;height:6px;overflow:hidden;border-radius:999px;background:#ece4ff}
+.sp-song-bar i{position:absolute;inset:0 auto 0 0;width:40%;border-radius:999px;background:linear-gradient(90deg,#7549eb,#a487ff);animation:sp-song-bar 1.4s ease-in-out infinite}
+.sp-song-loader small{color:#6b6480;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+@keyframes sp-song-spin{to{transform:rotate(360deg)}}
+@keyframes sp-song-bar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){.sp-song-spinner,.sp-song-bar i{animation-duration:3s}}

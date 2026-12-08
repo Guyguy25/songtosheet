@@ -182,3 +182,7 @@
 @media(prefers-reduced-motion:reduce){.sidebar-backdrop{animation:none}}
 .score-download summary .score-download-label{font-size:13px;font-weight:750}
 @media(max-width:650px){.score-download summary{gap:6px;padding:0 11px}.score-download summary .score-download-label{font-size:12.5px}}
+/* « Récents » : génération en cours (aperçu ou suite du morceau), même pendant qu'on est ailleurs. */
+.side-recents .side-recent-spinner{flex:none;width:12px;height:12px;border:2px solid #e2d8fb;border-top-color:#7549eb;border-radius:50%;animation:side-recent-spin .8s linear infinite}
+@keyframes side-recent-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.side-recents .side-recent-spinner{animation-duration:3s}}

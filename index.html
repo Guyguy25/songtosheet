@@ -89,7 +89,7 @@
   <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=18" />
   <script src="/assets/audio-source.js?v=7" defer></script>
   <script src="/backend/web/track-onboarding.js?v=35" defer></script>
-  <link rel="stylesheet" href="/backend/web/score-player.css?v=26" />
+  <link rel="stylesheet" href="/backend/web/score-player.css?v=27" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
   <script src="/backend/web/score-player.js?v=33" defer></script>
   <link rel="stylesheet" href="/assets/guitar-comparison.css?v=16" />
@@ -869,7 +869,7 @@
 .track-guest-lock-content{display:grid;justify-items:center;gap:14px;padding:24px;text-align:center}
 .track-guest-lock-content .btn{white-space:normal}
 </style>
-<link rel="stylesheet" href="/assets/score-view.css?v=7" />
+<link rel="stylesheet" href="/assets/score-view.css?v=8" />
 <link rel="stylesheet" href="/assets/practice.css?v=1" />
 <link rel="stylesheet" href="/assets/app-mobile.css?v=3" />
 </head>
@@ -1586,7 +1586,7 @@
       }
       $('workspace').classList.toggle('track-guest',!state.user);
       if(state.user&&new URLSearchParams(location.search).get('abonnement')==='merci'){welcomeBack();}
-      else if(state.user&&route.page==='result'&&new URLSearchParams(location.search).get('achat')==='merci'){showAppPage(state.activePage,{replace:true});songBought(route.id);}
+      else if(state.user&&route.page==='result'&&new URLSearchParams(location.search).get('achat')==='merci'){const version=new URLSearchParams(location.search).get('version');showAppPage(state.activePage,{replace:true});songBought(route.id,version);}
       else if(route.page==='learn')openLearn(route.id);
       else showAppPage(state.activePage,{replace:true});
     }
@@ -1775,14 +1775,46 @@
   const entryTarget=j=>Object.values(j.full_jobs||{}).at(-1)||j.id;
   const songOf=id=>state.jobs.find(j=>j.id===id)?.parent_id||id;
   let recentsExpanded=false;
+  // Une génération (aperçu ou suite du morceau) continue côté serveur même si l'on change de page :
+  // l'entrée de « Récents » affiche un petit chargement tant qu'elle tourne.
+  const RUNNING=['queued','processing'];
+  const busy=j=>RUNNING.includes(j.status)||state.jobs.some(c=>c.parent_id===j.id&&RUNNING.includes(c.status));
+  let jobsWatch=null;
+  function watchJobs(){
+    if(jobsWatch||!state.user)return;
+    jobsWatch=setTimeout(async()=>{
+      jobsWatch=null;
+      if(!state.user)return;
+      const before=new Map(state.jobs.map(j=>[j.id,j.status]));
+      try{
+        const data=await api('/api/jobs');
+        state.jobs=data.jobs||[];
+      }catch{watchJobs();return;}
+      // Prête pendant qu'on était ailleurs : on le dit, sans interrompre.
+      for(const j of state.jobs){
+        if(RUNNING.includes(before.get(j.id))&&j.status==='completed'&&state.resultId!==j.id){
+          const song=state.jobs.find(p=>p.id===(j.parent_id||j.id));
+          toast(L(`« ${song?.title||j.title} » est prêt ✦ Retrouve-le dans tes récents.`,`“${song?.title||j.title}” is ready ✦ Find it in your recents.`));
+        }
+      }
+      renderRecents();
+      if(state.activePage==='library')renderJobs('library-jobs',filterJobs());
+      if(state.activePage==='dashboard')renderJobs('recent-jobs',songs().slice(0,5));
+      if(state.jobs.some(j=>RUNNING.includes(j.status)))watchJobs();
+    },5000);
+  }
   function renderRecents(){
     const box=$('side-recents'),limit=8,all=songs();
     // Replié : les 8 plus récentes, plus la partition ouverte si elle est plus ancienne.
     const opened=state.activePage==='result'&&state.resultId?songOf(state.resultId):null;
     const jobs=recentsExpanded?all:all.filter((j,i)=>i<limit||j.id===opened);
     const toggle=all.length>limit?`<button type="button" class="side-recents-toggle" data-recents-toggle aria-expanded="${recentsExpanded}">${recentsExpanded?'Réduire':`Tout afficher (${all.length})`}</button>`:'';
-    box.innerHTML=jobs.map(j=>`<a href="${appPath('result',entryTarget(j))}" data-job="${safe(entryTarget(j))}"${j.id===opened?' aria-current="page"':''} title="${safe(j.title)}"><span aria-hidden="true">♪</span><b>${safe(j.title)}</b></a>`).join('')+toggle;
+    box.innerHTML=jobs.map(j=>{
+      const running=busy(j);
+      return `<a href="${appPath('result',entryTarget(j))}" data-job="${safe(entryTarget(j))}"${j.id===opened?' aria-current="page"':''} title="${safe(j.title)}${running?' · '+L('génération en cours','generating'):''}">${running?`<span class="side-recent-spinner" role="img" aria-label="${L('Génération en cours','Generating')}"></span>`:'<span aria-hidden="true">♪</span>'}<b>${safe(j.title)}</b></a>`;
+    }).join('')+toggle;
     box.previousElementSibling.hidden=!all.length;
+    if(all.some(busy))watchJobs();
   }
   function filterJobs(){const query=($('library-search').value||'').toLowerCase().trim();return songs().filter(j=>(j.title+' '+j.instrument+' '+(j.format||'')).toLowerCase().includes(query));}
   const statusText={ready:'À générer',completed:'Aperçu disponible',failed:'Échec',processing:'En cours',queued:'En attente'};
@@ -2441,7 +2473,9 @@
       const result=await post('/api/track',{action:'full',id:jobId,variant});
       if(!result.existing&&state.user?.plan==='starter'){state.user.starter_until=new Date(Date.now()+DAY_MS).toISOString();renderIdentity();}
       toast(result.existing?'Voici ton morceau entier.':'C’est parti : ton morceau entier se génère.');
+      if(!result.existing)state.jobs=[...state.jobs,{id:result.id,parent_id:jobId,status:'queued'}];
       openResult(result.id);
+      watchJobs();
       return true;
     }catch(e){
       if(e.status===402&&e.body?.reason==='daily_limit'){openQuotaDialog(e.body.resets_at);return true;}
@@ -2616,29 +2650,113 @@
     link.setAttribute('aria-busy','true');
     try{
       window.tbTrack?.('checkout');
-      const {url}=await post('/api/billing',{action:'checkout',plan:'song',preview});
+      // La version de la carte où l'on a cliqué « Débloquer » : sa suite se lancera toute seule au retour.
+      const variant=unlockTrigger?.isConnected?fullVariantFor(unlockTrigger):null;
+      const {url}=await post('/api/billing',{action:'checkout',plan:'song',preview,...(variant?{variant}:{})});
       location.href=url;
     }catch(e){
       toast(e.message||'Le paiement n’a pas pu démarrer.',true);
       link.removeAttribute('aria-busy');
     }
   }
-  // Retour du paiement à l'unité : le webhook de Whop arrive en quelques secondes, puis « Générer la suite ».
-  async function songBought(id){
+  // Retour du paiement à l'unité : pas de bouton à recliquer. La page de l'aperçu affiche un chargement explicite,
+  // le paiement est confirmé (webhook Whop, quelques secondes), la suite de la version choisie se lance toute seule,
+  // puis la partition complète s'ouvre dès qu'elle est prête.
+  let songLoading=null;
+  function paintSongLoading(){
+    const info=songLoading;
+    if(!info)return;
+    const seconds=Math.round((Date.now()-info.started)/1000);
+    const elapsed=`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
+    const title=info.phase==='payment'?L('Paiement reçu : on confirme ton achat…','Payment received: confirming your purchase…')
+      :L('La suite de ton morceau est en cours de génération…','The rest of your song is being generated…');
+    const text=info.phase==='payment'?L('Encore quelques secondes, ne ferme pas la page.','Just a few seconds, keep this page open.')
+      :L('Ne ferme pas la page : la partition complète s’ouvrira toute seule dès qu’elle est prête (en général moins d’une minute).','Keep this page open: the full sheet music opens by itself as soon as it’s ready (usually under a minute).');
+    document.querySelectorAll('#result-page .sp-continuation').forEach(box=>{
+      box.hidden=false;
+      box.classList.add('is-included','is-song-loading');
+      const badge=box.querySelector('.sp-lock-badge');
+      if(badge)badge.textContent=L('✦ Morceau débloqué','✦ Song unlocked');
+      const strong=box.querySelector('.sp-continuation-label strong'),p=box.querySelector('.sp-continuation-label p');
+      if(strong)strong.textContent=title;
+      if(p)p.textContent=text;
+      box.querySelectorAll('.sp-lock-cta,.sp-continuation-later').forEach(el=>el.hidden=true);
+      let loader=box.querySelector('.sp-song-loader');
+      if(!loader){
+        loader=document.createElement('div');
+        loader.className='sp-song-loader';
+        loader.setAttribute('role','status');
+        loader.innerHTML='<span class="sp-song-spinner" aria-hidden="true"></span><span class="sp-song-bar" aria-hidden="true"><i></i></span><small></small>';
+        box.querySelector('.sp-continuation-label')?.append(loader);
+      }
+      loader.querySelector('small').textContent=`${info.phase==='payment'?L('Confirmation du paiement','Confirming payment'):L('Génération','Generating')} · ${elapsed}`;
+    });
+    document.querySelectorAll('#result-page .sp-lock-strip-text strong').forEach(el=>el.textContent=title);
+  }
+  function stopSongLoading(){
+    if(!songLoading)return;
+    clearInterval(songLoading.timer);
+    songLoading=null;
+    document.querySelectorAll('#result-page .sp-song-loader').forEach(el=>el.remove());
+    document.querySelectorAll('#result-page .sp-continuation').forEach(box=>box.classList.remove('is-song-loading'));
+    document.querySelectorAll('#result-page .sp-lock-cta,#result-page .sp-continuation-later').forEach(el=>el.hidden=false);
+  }
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function songBought(id,version){
     history.replaceState(null,'',location.pathname);
-    toast(L('Paiement reçu ! On débloque ton morceau…','Payment received! Unlocking your song…'));
-    for(let attempt=0;attempt<15;attempt++){
-      try{
-        const job=await api('/api/jobs/'+encodeURIComponent(id));
-        if(job.song_purchase){
-          toast(L('Morceau débloqué ✦ Choisis ta version puis « Générer la suite ».','Song unlocked ✦ Pick your version, then “Generate the rest”.'));
-          openResult(id);
-          return;
-        }
-      }catch{}
-      await new Promise(resolve=>setTimeout(resolve,3000));
+    stopSongLoading();
+    songLoading={id,phase:'payment',started:Date.now(),timer:setInterval(paintSongLoading,1000)};
+    paintSongLoading();
+    // 1. Le paiement confirmé par Whop (webhook).
+    let preview=null;
+    for(let attempt=0;attempt<20&&!preview;attempt++){
+      try{const job=await api('/api/jobs/'+encodeURIComponent(id));if(job.song_purchase)preview=job;}catch{}
+      if(!preview)await wait(3000);
     }
-    toast(L('Le paiement est en cours de confirmation. Recharge la page dans une minute : ton morceau sera débloqué.','Your payment is being confirmed. Reload the page in a minute: your song will be unlocked.'),true);
+    if(state.resultId!==id){stopSongLoading();return;}
+    if(!preview){
+      stopSongLoading();
+      toast(L('Le paiement est en cours de confirmation. Recharge la page dans une minute : ton morceau sera débloqué.','Your payment is being confirmed. Reload the page in a minute: your song will be unlocked.'),true);
+      return;
+    }
+    // 2. La suite de la version choisie se lance toute seule.
+    state.currentTrack={...(state.currentTrack||{}),song_purchase:preview.song_purchase};
+    window.SongToSheetSongBought=true;
+    const variant=version||preview.song_purchase.variant||fullVariantFor(document.createElement('a'));
+    songLoading.phase='generating';songLoading.started=Date.now();
+    paintSongLoading();
+    let fullId;
+    try{
+      const result=await post('/api/track',{action:'full',id,variant});
+      fullId=result.id;
+      // Si l'on change de page, la génération continue : « Récents » montre le chargement.
+      if(!state.jobs.some(j=>j.id===fullId))state.jobs=[...state.jobs,{id:fullId,parent_id:id,status:'queued'}];
+      renderRecents();
+    }catch(e){
+      stopSongLoading();
+      toast(e.message||L('La génération n’a pas pu démarrer. Clique sur « Générer la suite » : c’est déjà payé.','The generation couldn’t start. Click “Generate the rest”: it’s already paid.'),true);
+      return;
+    }
+    // 3. La partition complète s'ouvre dès qu'elle est prête.
+    for(let attempt=0;attempt<200;attempt++){
+      await wait(3000);
+      if(state.resultId!==id){stopSongLoading();return;}
+      let job;
+      try{job=await api('/api/jobs/'+encodeURIComponent(fullId));}catch{continue;}
+      if(job.status==='completed'){
+        stopSongLoading();
+        toast(L('Ton morceau entier est prêt ✦','Your full song is ready ✦'));
+        openResult(fullId);
+        return;
+      }
+      if(job.status==='failed'){
+        stopSongLoading();
+        toast(L('La génération de la suite a échoué. Clique sur « Générer la suite » pour la relancer : c’est déjà payé.','Generating the rest failed. Click “Generate the rest” to try again: it’s already paid.'),true);
+        return;
+      }
+    }
+    stopSongLoading();
+    openResult(fullId);
   }
 
   async function inspectLink(value){const info=await post('/api/links/inspect',{url:value});state.link=info.source_url;toast(info.message);return info;}

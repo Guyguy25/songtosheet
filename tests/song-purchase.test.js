@@ -104,6 +104,12 @@ test('paiement à 4,99 € : variant unique, en euros, lié au compte et à l’
   assert.strictEqual(body.variant.product_id,'prod_tab');
   assert.deepStrictEqual(body.metadata,{user_id:String(user._id),kind:'song',preview_id:String(preview._id)});
   assert.deepStrictEqual(db.data.billing_settings[0].ids,['plan_song1']);
+  assert.strictEqual(body.redirect_url,`https://tablurio.com/app/${preview._id}?achat=merci`);
+  // La version choisie revient dans l'adresse de retour : sa suite se génère toute seule.
+  await songs.songCheckout(db,user,String(preview._id),{whop,variant:'original-v1'});
+  assert.strictEqual(calls.filter(([path])=>path==='/checkout_configurations').at(-1)[1].body.redirect_url,`https://tablurio.com/app/${preview._id}?achat=merci&version=original-v1`);
+  await songs.songCheckout(db,user,String(preview._id),{whop,variant:'<script>'});
+  assert.strictEqual(calls.filter(([path])=>path==='/checkout_configurations').at(-1)[1].body.redirect_url,`https://tablurio.com/app/${preview._id}?achat=merci`);
 });
 
 test('groupe témoin : pas d’offre à l’unité',async()=>{

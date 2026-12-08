@@ -1,34 +1,33 @@
-/* Tablurio — pop-up « Combien tu notes ta génération ? »
- * S'affiche quand un compte revient un jour après une génération terminée (le serveur choisit laquelle,
- * une seule pop-up par jour). Les questions qui suivent dépendent de la note donnée.
- * Aperçu admin : /app?noter (rien n'est enregistré).
+/* Tablurio — « Tu notes cette partition ? », dans la page (plus de pop-up).
+ * Demandée juste après le moment de valeur :
+ *   - listen_end : l'aperçu vient d'être écouté jusqu'au bout (appelé par index.html) ;
+ *   - pdf        : le PDF vient d'être téléchargé ou ouvert pour l'impression.
+ * Un clic sur un emoji suffit (la note est gardée tout de suite). Les questions sur le pourquoi
+ * ne s'ouvrent qu'ensuite, pour ceux qui ont noté. Une seule demande par morceau (versions comprises),
+ * jamais sur le compte admin. Aperçu admin : /app?noter (rien n'est enregistré).
  */
 (() => {
   'use strict';
   const EN=()=>window.TablurioI18n?.lang==='en';
   const T=(fr,en)=>EN()?en:fr;
   const pick=value=>value&&typeof value==='object'?(EN()?value.en:value.fr):value;
-  const LABELS=[
+  const FACES=[
     ['😣','Très décevant','Very disappointing'],
     ['😕','Bof','Meh'],
     ['🙂','Correct','Okay'],
     ['😃','Très bien','Very good'],
     ['🤩','Parfait !','Perfect!']
   ];
-  const INSTRUMENTS={piano:['🎹','Piano','Piano'],guitare:['🎸','Guitare','Guitar'],basse:['🎸','Basse','Bass'],violon:['🎻','Violon','Violin'],voix:['🎤','Voix','Vocals']};
   const bucketOf=score=>score<=2?'low':score===3?'mid':'high';
   const THANKS={
-    low:['Merci, c’est noté.','Thanks, noted.','Ton retour part directement à l’équipe. Essaie aussi une autre version du morceau dans ta bibliothèque : certaines technos s’en sortent mieux selon les sons.','Your feedback goes straight to the team. Also try another version of the song in your library: some engines do better on some songs.'],
-    mid:['Merci pour ton avis !','Thanks for your feedback!','On travaille chaque semaine sur la précision. Ta réponse nous dit quoi améliorer en premier.','We work on accuracy every week. Your answer tells us what to improve first.'],
-    high:['Merci, ça fait plaisir !','Thanks, that means a lot!','Bonne session de jeu. Ta prochaine partition t’attend quand tu veux.','Have a great practice session. Your next sheet is ready whenever you are.']
+    low:['Merci, c’est noté. Essaie aussi une autre version du morceau : certaines technos s’en sortent mieux selon les sons.','Thanks, noted. Also try another version of the song: some engines do better on some songs.'],
+    mid:['Merci ! Ta réponse nous dit quoi améliorer en premier.','Thanks! Your answer tells us what to improve first.'],
+    high:['Merci, ça fait plaisir ! Bonne session de jeu.','Thanks, that means a lot! Have a great practice session.']
   };
-  let started=false;
-
-  function ago(date){
-    const days=Math.max(1,Math.round((Date.now()-new Date(date))/86400000));
-    if(days===1)return T('hier','yesterday');
-    return EN()?`${days} days ago`:`il y a ${days} jours`;
-  }
+  const asked=new Set(); // morceaux déjà proposés sur cette page
+  const doneKey=job=>`tb_rated_${job}`;
+  const isDone=job=>{try{return localStorage.getItem(doneKey(job))==='1';}catch{return false;}};
+  const markDone=job=>{try{localStorage.setItem(doneKey(job),'1');}catch{}};
 
   async function api(url,options){
     const response=await fetch(url,{credentials:'same-origin',...options});
@@ -36,74 +35,65 @@
     return response.json();
   }
 
-  function open({prompt,questions,preview}){
-    const dialog=document.createElement('dialog');
-    dialog.className='rate-dialog';
-    dialog.setAttribute('aria-labelledby','rate-title');
-    const instrument=INSTRUMENTS[prompt.instrument]||['🎵',prompt.instrument||'',prompt.instrument||''];
-    const kind=prompt.kind==='full'?T('Morceau entier','Whole song'):T('Aperçu 30 s','30 s preview');
-    dialog.innerHTML=`<form class="rate-inner" method="dialog" novalidate>
-      <button type="button" class="rate-close" data-rate-close aria-label="${T('Fermer','Close')}">×</button>
-      <span class="rate-badge"><span aria-hidden="true">👋</span> ${T('Content de te revoir','Welcome back')}${preview?` · <b>${T('aperçu admin','admin preview')}</b>`:''}</span>
-      <h2 id="rate-title" tabindex="-1" autofocus>${T('Combien tu notes ta dernière génération ?','How would you rate your last generation?')}</h2>
-      <div class="rate-song">
-        <span class="rate-song-icon" aria-hidden="true">${instrument[0]}</span>
-        <span class="rate-song-text"><b></b><small>${EN()?instrument[2]:instrument[1]} · ${kind} · ${T('générée','made')} ${ago(prompt.created_at)}</small></span>
+  // Sous le lecteur (ou sous toute la comparaison des versions), jamais au milieu d'une carte de version.
+  function anchorFrom(element){
+    const page=document.getElementById('result-content');
+    return element?.closest?.('#guitar-comparison')||element?.closest?.('.score-player')
+      ||page?.querySelector('#guitar-comparison,#score-player')||document.getElementById('track-result-summary');
+  }
+
+  function card({prompt,questions,preview},trigger){
+    const box=document.createElement('section');
+    box.className='rate-inline';
+    box.setAttribute('aria-label',T('Noter cette partition','Rate this sheet music'));
+    const question=trigger==='pdf'
+      ?T('Ta partition est téléchargée. Tu la notes comment ?','Your sheet music is downloaded. How would you rate it?')
+      :T('Alors, ce que tu viens d’écouter, ça donne quoi ?','So, how did what you just heard sound?');
+    box.innerHTML=`<button type="button" class="rate-inline-close" data-rate-close aria-label="${T('Pas maintenant','Not now')}" title="${T('Pas maintenant','Not now')}">×</button>
+      <div class="rate-inline-head"><span class="rate-inline-icon" aria-hidden="true">🎼</span>
+        <div><p class="rate-inline-q">${question}${preview?` <b class="rate-inline-admin">${T('aperçu admin','admin preview')}</b>`:''}</p><small class="rate-inline-song"></small></div></div>
+      <div class="rate-faces" role="radiogroup" aria-label="${T('Note de 1 à 5','Rating from 1 to 5')}">
+        ${FACES.map(([emoji,fr,en],index)=>`<button type="button" class="rate-face" role="radio" aria-checked="false" data-score="${index+1}" title="${EN()?en:fr}">
+          <span aria-hidden="true">${emoji}</span><small>${EN()?en:fr}</small></button>`).join('')}
       </div>
-      <div class="rate-stars" role="radiogroup" aria-label="${T('Note de 1 à 5','Rating from 1 to 5')}">
-        ${[1,2,3,4,5].map(n=>`<button type="button" class="rate-star" role="radio" aria-checked="false" data-score="${n}" aria-label="${n} / 5">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg></button>`).join('')}
-      </div>
-      <p class="rate-mood" aria-live="polite"><span class="rate-emoji" aria-hidden="true">🎼</span><span class="rate-mood-text">${T('Touche une étoile','Tap a star')}</span></p>
-      <div class="rate-more" hidden>
-        <h3 class="rate-q"></h3>
-        <p class="rate-hint">${T('Plusieurs choix possibles','Pick as many as you like')}</p>
+      <form class="rate-more" hidden novalidate>
+        <p class="rate-q"></p>
         <div class="rate-chips"></div>
-        <label class="rate-label" for="rate-comment">${T('Pourquoi cette note ?','Why this rating?')} <span>${T('facultatif','optional')}</span></label>
-        <textarea id="rate-comment" class="rate-comment" rows="3" maxlength="600"></textarea>
-        <div class="rate-actions"><button type="button" class="btn btn-outline" data-rate-skip>${T('Plus tard','Later')}</button><button type="submit" class="btn btn-primary" data-rate-send>${T('Envoyer','Send')}</button></div>
-      </div>
-      <p class="rate-foot">${T('30 secondes, et ça nous aide vraiment à améliorer tes partitions.','30 seconds, and it really helps us improve your sheet music.')}</p>
-      <p class="rate-error" role="status"></p>
-    </form>
-    <div class="rate-thanks" hidden><span class="rate-thanks-emoji" aria-hidden="true"></span><h2></h2><p></p><button type="button" class="btn btn-primary" data-rate-close>${T('Fermer','Close')}</button></div>`;
-    dialog.querySelector('.rate-song-text b').textContent=prompt.title||T('Ta partition','Your sheet music');
-    document.body.append(dialog);
+        <textarea class="rate-comment" rows="2" maxlength="600" aria-label="${T('Commentaire (facultatif)','Comment (optional)')}"></textarea>
+        <div class="rate-actions"><button type="button" class="btn btn-outline" data-rate-skip>${T('C’est tout','That’s all')}</button><button type="submit" class="btn btn-primary">${T('Envoyer','Send')}</button></div>
+        <p class="rate-error" role="status"></p>
+      </form>
+      <p class="rate-thanks" hidden role="status"></p>`;
+    box.querySelector('.rate-inline-song').textContent=prompt.title||'';
 
-    const form=dialog.querySelector('form'),stars=[...dialog.querySelectorAll('.rate-star')];
-    const more=dialog.querySelector('.rate-more'),chips=dialog.querySelector('.rate-chips');
-    const emoji=dialog.querySelector('.rate-emoji'),mood=dialog.querySelector('.rate-mood-text');
-    let score=0,bucket=null,done=false;
-
+    const faces=[...box.querySelectorAll('.rate-face')],more=box.querySelector('.rate-more'),chips=box.querySelector('.rate-chips');
+    let score=0,bucket=null;
     const save=payload=>preview||!prompt.job?Promise.resolve():api('/api/auth/rating',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({job:prompt.job,lang:EN()?'en':'fr',...payload})});
+      body:JSON.stringify({job:prompt.job,trigger,lang:EN()?'en':'fr',...payload})});
 
-    function paint(value){
-      stars.forEach((star,index)=>star.classList.toggle('on',index<value));
-      const label=LABELS[(value||score)-1];
-      emoji.textContent=label?label[0]:'🎼';
-      mood.textContent=label?(EN()?label[2]:label[1]):T('Touche une étoile','Tap a star');
-      dialog.dataset.mood=value||score?bucketOf(value||score):'';
+    function thanks(){
+      markDone(prompt.job);
+      const line=box.querySelector('.rate-thanks');
+      line.textContent=`${FACES[score-1]?.[0]||'🎶'} ${pick({fr:THANKS[bucket||'high'][0],en:THANKS[bucket||'high'][1]})}`;
+      more.hidden=true;box.querySelector('.rate-faces').hidden=true;box.querySelector('.rate-inline-head').hidden=true;
+      box.querySelector('.rate-inline-close').hidden=true;
+      line.hidden=false;box.classList.add('is-done');
+      setTimeout(()=>{box.classList.add('is-leaving');setTimeout(()=>box.remove(),400);},6000);
     }
-    stars.forEach(star=>{
-      star.addEventListener('mouseenter',()=>paint(Number(star.dataset.score)));
-      star.addEventListener('focus',()=>paint(Number(star.dataset.score)));
-      star.addEventListener('click',()=>choose(Number(star.dataset.score)));
-    });
-    dialog.querySelector('.rate-stars').addEventListener('mouseleave',()=>paint(score));
 
     function choose(value){
       score=value;
-      stars.forEach(star=>star.setAttribute('aria-checked',String(Number(star.dataset.score)===value)));
-      paint(value);
-      // La note est gardée tout de suite, même si l'utilisateur ferme sans répondre aux questions.
+      faces.forEach(face=>{const on=Number(face.dataset.score)===value;face.setAttribute('aria-checked',String(on));face.classList.toggle('on',on);});
+      box.dataset.mood=bucketOf(value);
+      // Un clic suffit : la note est gardée tout de suite, même sans répondre à la suite.
       save({score}).catch(()=>{});
+      markDone(prompt.job);
       const next=bucketOf(value);
       if(next!==bucket){
         bucket=next;
         const set=questions[bucket];
-        dialog.querySelector('.rate-q').textContent=pick(set.title);
-        dialog.querySelector('.rate-comment').placeholder=pick(set.placeholder);
+        box.querySelector('.rate-q').textContent=`${pick(set.title)} ${T('(facultatif)','(optional)')}`;
+        box.querySelector('.rate-comment').placeholder=pick(set.placeholder);
         chips.replaceChildren(...Object.entries(set.reasons).map(([id,label])=>{
           const chip=document.createElement('label');chip.className='rate-chip';
           const input=document.createElement('input');input.type='checkbox';input.value=id;
@@ -112,58 +102,75 @@
         }));
       }
       more.hidden=false;
-      dialog.querySelector('.rate-foot').hidden=true;
-      dialog.classList.add('rate-open');
     }
+    faces.forEach(face=>face.addEventListener('click',()=>choose(Number(face.dataset.score))));
 
-    function thanks(){
-      const [title,titleEn,text,textEn]=THANKS[bucket||'high'];
-      const box=dialog.querySelector('.rate-thanks');
-      box.querySelector('.rate-thanks-emoji').textContent=LABELS[score-1]?.[0]||'🎶';
-      box.querySelector('h2').textContent=EN()?titleEn:title;
-      box.querySelector('p').textContent=EN()?textEn:text;
-      form.hidden=true;box.hidden=false;
-      box.querySelector('button').focus();
-    }
-
-    form.addEventListener('submit',async event=>{
+    more.addEventListener('submit',async event=>{
       event.preventDefault();
       if(!score)return;
-      const send=dialog.querySelector('[data-rate-send]');send.disabled=true;
+      const send=more.querySelector('[type=submit]');send.disabled=true;
       try{
-        await save({score,reasons:[...chips.querySelectorAll('input:checked')].map(input=>input.value),comment:dialog.querySelector('.rate-comment').value});
-        done=true;thanks();
+        await save({score,reasons:[...chips.querySelectorAll('input:checked')].map(input=>input.value),comment:box.querySelector('.rate-comment').value});
+        thanks();
       }catch{
         send.disabled=false;
-        dialog.querySelector('.rate-error').textContent=T('Impossible d’envoyer pour l’instant. Réessaie.','Couldn’t send right now. Try again.');
+        box.querySelector('.rate-error').textContent=T('Impossible d’envoyer pour l’instant. Réessaie.','Couldn’t send right now. Try again.');
       }
     });
-    function close(){
-      // Fermé sans note : cette génération ne sera plus proposée.
-      if(!score&&!done)save({dismiss:true}).catch(()=>{});
-      dialog.close();
-    }
-    dialog.addEventListener('click',event=>{
-      if(event.target.closest('[data-rate-close],[data-rate-skip]')||event.target===dialog)close();
+    box.addEventListener('click',event=>{
+      if(event.target.closest('[data-rate-skip]'))return thanks();
+      if(!event.target.closest('[data-rate-close]'))return;
+      // Fermé sans note : ce morceau ne sera plus proposé.
+      if(!score)save({dismiss:true}).catch(()=>{});
+      markDone(prompt.job);
+      box.remove();
     });
-    dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
-    dialog.addEventListener('close',()=>dialog.remove());
-    dialog.showModal();
     save({shown:true}).catch(()=>{});
+    return box;
   }
 
-  async function check(user){
-    if(started||!user||!/^\/app(\/|$)/.test(location.pathname))return;
-    started=true;
-    const preview=user.role==='admin'&&new URLSearchParams(location.search).has('noter');
+  /** Moment de valeur sur une génération : propose la note dans la page, une fois par morceau. */
+  async function moment(job,trigger,element){
+    if(!job||asked.has(job)||isDone(job))return;
+    asked.add(job);
     try{
-      const data=await api('/api/auth/rating'+(preview?'?preview=1':''));
+      const data=await api('/api/auth/rating?job='+encodeURIComponent(job));
       if(!data.prompt)return;
-      // Laisser l'espace se charger, et ne jamais passer par-dessus une autre fenêtre.
-      let tries=0;
-      const show=()=>{if(document.querySelector('dialog[open]')){if(++tries<10)setTimeout(show,3000);return;}open(data);};
-      setTimeout(show,1200);
+      const anchor=anchorFrom(element);
+      if(!anchor?.isConnected||document.querySelector('.rate-inline'))return;
+      const box=card(data,trigger);
+      anchor.after(box);
+      if(trigger==='pdf')box.scrollIntoView({behavior:'smooth',block:'nearest'});
     }catch{}
   }
-  window.TablurioRating={check,open};
+
+  // Téléchargement ou impression du PDF depuis l'écran partition.
+  document.addEventListener('click',event=>{
+    const link=event.target.closest?.('a[href]');
+    if(!link||!link.closest('#result-page'))return;
+    const href=link.getAttribute('href')||'';
+    const match=href.match(/[?&]id=([a-f0-9]{24})&(?:amp;)?download=pdf\b/i)||href.match(/\/api\/jobs\/([a-f0-9]{24})\/download\/pdf\b/i)
+      ||href.match(/imprimer\.html\?id=([a-f0-9]{24})/i);
+    if(match)setTimeout(()=>moment(match[1],'pdf',null),1500);
+  },true);
+
+  // Aperçu admin : /app?noter ouvre la dernière partition, avec la demande de note affichée (rien n'est enregistré).
+  async function check(user){
+    if(user?.role!=='admin'||!new URLSearchParams(location.search).has('noter'))return;
+    try{
+      const data=await api('/api/auth/rating?preview=1');
+      if(/^\/app\/?$/.test(location.pathname)){
+        if(data.prompt?.job)location.replace(`/app/${data.prompt.job}?noter`);
+        return;
+      }
+      let tries=0;
+      const show=()=>{
+        const anchor=anchorFrom(null);
+        if(!anchor||!document.querySelector('#result-content .score-player,#result-content #guitar-comparison')){if(++tries<20)setTimeout(show,700);return;}
+        if(!document.querySelector('.rate-inline'))anchor.after(card(data,'listen_end'));
+      };
+      show();
+    }catch{}
+  }
+  window.TablurioRating={check,moment};
 })();

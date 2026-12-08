@@ -14,8 +14,8 @@
   <link rel="alternate" hreflang="fr" href="https://tablurio.com/" data-home-alt />
   <link rel="alternate" hreflang="en" href="https://tablurio.com/en" data-home-alt />
   <link rel="alternate" hreflang="x-default" href="https://tablurio.com/" data-home-alt />
-  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=8"><\/script>')})();</script>
-  <script src="/assets/i18n.js?v=2"></script>
+  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=14"><\/script>')})();</script>
+  <script src="/assets/i18n.js?v=5"></script>
   <script>(function(){var p=location.pathname.replace(/\/+$/,'')||'/';var pub={'/':1,'/fonctionnalites':1,'/resultats':1,'/tarifs':1,'/faq':1,'/legal':1};var l=document.getElementById('canonical-link');if(l){if(pub[p])l.href='https://tablurio.com'+p;else l.remove();}if(p!=='/')document.querySelectorAll('[data-home-alt]').forEach(function(e){e.remove()});})();</script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tablurio" />
@@ -66,7 +66,7 @@
           { "@type": "Offer", "name": "Gratuit", "price": "0", "priceCurrency": "EUR", "description": "3 aperçus gratuits de 30 secondes", "url": "https://tablurio.com/tarifs" },
           { "@type": "Offer", "name": "Starter", "price": "10", "priceCurrency": "EUR", "description": "1 morceau complet toutes les 24 h", "url": "https://tablurio.com/tarifs", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "10", "priceCurrency": "EUR", "unitText": "mois", "billingDuration": "P1M" } },
           { "@type": "Offer", "name": "Pro", "price": "19", "priceCurrency": "EUR", "description": "Sans limite quotidienne, tous les instruments, exports PDF, MIDI et MusicXML", "url": "https://tablurio.com/tarifs", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "19", "priceCurrency": "EUR", "unitText": "mois", "billingDuration": "P1M" } },
-          { "@type": "Offer", "name": "Lifetime", "price": "99", "priceCurrency": "EUR", "description": "Paiement unique, accès sans renouvellement", "url": "https://tablurio.com/tarifs" }
+          { "@type": "Offer", "name": "Ce morceau uniquement", "price": "4.99", "priceCurrency": "EUR", "description": "Le morceau entier d’un aperçu, paiement unique, aucun abonnement", "url": "https://tablurio.com/tarifs" }
         ]
       }
     ]
@@ -77,27 +77,27 @@
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <script defer src="/assets/tb-analytics.js?v=2"></script>
+  <script defer src="/assets/tb-analytics.js?v=3"></script>
   <script>document.documentElement.classList.toggle('has-overlay-header', /^\/(?:tarifs\/?|upgrade\/?)?$/.test(location.pathname.toLowerCase()));</script>
   <!-- Pages autres que l'accueil (/app, connexion, tarifs…) : on ne montre pas la landing le temps que le compte soit vérifié. -->
   <script>(function(){var p=(location.pathname.replace(/\/+$/,'')||'/').toLowerCase();if(p!=='/'){document.documentElement.classList.add('booting');setTimeout(function(){document.documentElement.classList.remove('booting');},10000);}})();</script>
   <style>html.booting #landing,html.booting #public-header,html.booting #public-footer{display:none!important}html.booting body{background:#f9f9fc}html.booting body::after{content:"";position:fixed;left:50%;top:50%;z-index:999;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #e6dcff;border-top-color:#6d48d2;border-radius:50%;opacity:0;animation:boot-spin .8s linear infinite,boot-show .2s .35s forwards}@keyframes boot-spin{to{transform:rotate(360deg)}}@keyframes boot-show{to{opacity:1}}@media(prefers-reduced-motion:reduce){html.booting body::after{animation:boot-show .2s .35s forwards}}</style>
   
-  <link rel="stylesheet" href="/assets/conversion-flow.css?v=9" />
+  <link rel="stylesheet" href="/assets/conversion-flow.css?v=10" />
   <link rel="stylesheet" href="/assets/site-ui.css?v=7" />
   <link rel="stylesheet" href="/assets/account.css?v=10" />
-  <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=15" />
+  <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=18" />
   <script src="/assets/audio-source.js?v=7" defer></script>
-  <script src="/backend/web/track-onboarding.js?v=34" defer></script>
-  <link rel="stylesheet" href="/backend/web/score-player.css?v=25" />
+  <script src="/backend/web/track-onboarding.js?v=35" defer></script>
+  <link rel="stylesheet" href="/backend/web/score-player.css?v=28" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
   <script src="/backend/web/score-meter.js?v=1" defer></script>
-  <script src="/backend/web/score-player.js?v=32" defer></script>
-  <link rel="stylesheet" href="/assets/guitar-comparison.css?v=15" />
-  <script src="/assets/guitar-result-comparison.js?v=23" defer></script>
+  <script src="/backend/web/score-player.js?v=34" defer></script>
+  <link rel="stylesheet" href="/assets/guitar-comparison.css?v=16" />
+  <script src="/assets/guitar-result-comparison.js?v=26" defer></script>
   <script src="/assets/wait-survey.js?v=3" defer></script>
-  <link rel="stylesheet" href="/assets/rating-prompt.css?v=1" />
-  <script src="/assets/rating-prompt.js?v=1" defer></script>
+  <link rel="stylesheet" href="/assets/rating-prompt.css?v=2" />
+  <script src="/assets/rating-prompt.js?v=2" defer></script>
   <style>
 :root{--ink:#211c35;--muted:#7d7a8c;--purple:#7549eb;--purple-dark:#6136d0;--purple-pale:#f0ebff;--line:#eae7f0;--canvas:#fbfaff;--white:#fff;--radius:20px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--canvas);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.6}a{color:inherit;text-decoration:none}p,h1,h2,h3{margin-top:0}h1,h2,h3{letter-spacing:-.045em}.hidden{display:none!important}.container{max-width:1216px;width:calc(100% - 64px);margin:0 auto}.section-pad{padding:104px 0}.btn{border:1px solid transparent;display:inline-flex;justify-content:center;align-items:center;gap:14px;font-weight:750;border-radius:13px;min-height:49px;padding:13px 21px;transition:.18s transform,.18s background,.18s box-shadow;white-space:nowrap}.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(0)}.btn span:last-child{font-size:19px;font-weight:500}.btn-primary{color:#fff;background:var(--purple);box-shadow:0 8px 22px rgba(109,61,220,.16)}.btn-primary:hover{background:var(--purple-dark);box-shadow:0 11px 23px rgba(109,61,220,.24)}.btn-outline{border-color:#ded7ed;background:#fff;color:var(--ink)}.btn-outline:hover{border-color:var(--purple);background:#f9f6ff}.btn-dark{color:#fff;background:#29213e}.btn-dark:hover{background:#443363}.btn-white{background:white;color:var(--purple-dark)}.section-label{display:block;font-size:12px;letter-spacing:.14em;color:var(--purple);font-weight:850;margin-bottom:18px}.section-intro h2,.showcase-content h2,.faq-grid h2{font-size:clamp(38px,4vw,55px);line-height:1.12;margin-bottom:18px}.section-intro h2 span,.showcase-content h2 span,.faq-grid h2 span{color:var(--purple)}.section-intro>p{font-size:16px;color:var(--muted);max-width:530px;margin:0 auto;line-height:1.7}.center{text-align:center}
@@ -443,7 +443,7 @@
 .hero-action-panel .rev-mode{min-width:0;margin:0}
 .hero-action-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:5px;border:1px solid #c5acff55;border-radius:999px;background:#2d2343;box-shadow:0 10px 35px #130b2d55}
 .hero-action-row:focus-within{border-color:#c5acff}
-.hero-action-row:has(#upload-panel.hidden){grid-template-columns:minmax(0,1fr)}
+
 .hero-action-row .source-platforms{color:#d2c4e6;--source-icon-cutout:#2d2343}
 .hero-action-panel .hero-input>.source-platforms{margin-left:auto}
 .hero-action-panel .hero-source-panel{min-width:0}
@@ -693,7 +693,7 @@
 .wait-survey-skip{border:0;background:none;color:#5f4c7b;text-decoration:underline;font-size:12px;padding:7px}
 .wait-survey-note,.wait-survey-error{font-size:11px;color:#665777;margin:9px 0 0}
 .wait-survey-error:empty{display:none}
-.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:100px;border:1px solid #8b7fae55;background:#ffffff10}.lang-switch button{border:0;background:none;color:#a99bd0;font:inherit;font-size:11px;font-weight:800;letter-spacing:.04em;padding:6px 9px;border-radius:100px;cursor:pointer;line-height:1}.lang-switch button:hover{color:#fff}.lang-switch button.active{background:#7549eb;color:#fff}.mobile-menu .lang-switch{justify-self:start;margin:4px 0}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:100px;border:1px solid #8b7fae55;background:#ffffff10}.lang-switch button{border:0;background:none;color:#a99bd0;font:inherit;font-size:11px;font-weight:800;letter-spacing:.04em;padding:6px 9px;border-radius:100px;cursor:pointer;line-height:1}.lang-switch button:hover{color:#fff}.lang-switch button.active{background:#7549eb;color:#fff}.mobile-menu .lang-switch{justify-self:start;margin:4px 0}#auth-view .auth-lang{position:absolute;top:44px;right:55px;border-color:#e8e2f2;background:#fff}#auth-view .auth-lang button{color:#6f6186}#auth-view .auth-lang button:hover{color:#261b43}#auth-view .auth-lang button.active{background:#7549eb;color:#fff}@media(max-width:900px){#auth-view .auth-lang{right:20px;top:28px}}
 
 /* Hero CTA labels: desktop keeps "Continuer →"; phones get an explicit verb-object label. */
 .hero-action-panel #hero-generate .hg-label{font-size:inherit}
@@ -728,7 +728,7 @@
 </style>
 
 
-<link rel="stylesheet" href="/assets/upgrade.css?v=8">
+<link rel="stylesheet" href="/assets/upgrade.css?v=11">
 <style id="lp2-style">
 .lp2{--bg:#07050f;--line:rgba(170,150,255,.18);--v:#7549eb;--v2:#a78bfa;--lilac:#c9bcff;--grad:linear-gradient(90deg,#6d4cf5,#3b82f6);--mute:#b4aecb;--ink:#211c35;--ink-mute:#6b6780;--soft:#f6f3ff;--ok:#5eead4;color:#fff;line-height:1.55}
 .lp2 section{padding:104px 0;margin:0}
@@ -870,9 +870,9 @@
 .track-guest-lock-content{display:grid;justify-items:center;gap:14px;padding:24px;text-align:center}
 .track-guest-lock-content .btn{white-space:normal}
 </style>
-<link rel="stylesheet" href="/assets/score-view.css?v=8" />
+<link rel="stylesheet" href="/assets/score-view.css?v=9" />
 <link rel="stylesheet" href="/assets/practice.css?v=1" />
-<link rel="stylesheet" href="/assets/app-mobile.css?v=1" />
+<link rel="stylesheet" href="/assets/app-mobile.css?v=3" />
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -959,7 +959,7 @@
    <div class="hero-action-row">
      <div id="link-panel" class="hero-source-panel"><label class="hero-input" for="hero-link"><span aria-hidden="true">↗</span><input id="hero-link" type="url" inputmode="url" autocomplete="off" aria-label="Lien du morceau" placeholder="Colle un lien (YouTube, Spotify, Deezer)"></label></div>
      <div id="upload-panel" class="hero-source-panel hidden"><label id="hero-drop" class="hero-upload" for="hero-file"><span aria-hidden="true">⇧</span><span><b id="hero-file-label">Déposer ou choisir un audio</b><small>MP3, WAV, M4A, FLAC · 25 Mo</small></span><input id="hero-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac"></label></div>
-     <button id="hero-generate" class="split-submit hidden" type="button"><span class="hg-label">Continuer</span><span class="hg-label-m">Créer ma partition</span> <span aria-hidden="true">→</span></button>
+     <button id="hero-generate" class="split-submit" type="button"><span class="hg-label">Créer ma partition</span><span class="hg-label-m">Créer ma partition</span> <span aria-hidden="true">→</span></button>
    </div>
    <select id="hero-instrument" aria-label="Instrument" hidden><option value="piano">Piano</option><option value="guitare">Guitare</option><option value="violon">Violon</option><option value="voix">Voix</option><option value="basse">Basse</option></select>
  </div>
@@ -1000,11 +1000,11 @@
 <div class="lp2">
 <section class="light center"><div class="w">
 <h2><b>Des millions de morceaux</b>, leur partition en 30 secondes</h2>
-<p class="sub">Chaque partition se paie normalement à l'unité, pour un titre dont on se lasse vite. Ici, tu colles un lien et tu joues.</p>
+<p class="sub">Même les morceaux introuvables dans les catalogues : tu colles un lien, Tablurio génère la partition à la demande, et tu joues.</p>
 <div class="bento">
 <div class="bc"><span class="lab">⚡ 30 secondes</span><div class="mid"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="75" fill="none" stroke="#2b2447" stroke-width="10"/><circle cx="85" cy="85" r="75" fill="none" stroke="#a78bfa" stroke-width="10" stroke-linecap="round"/></svg><b>0:30</b></div></div><p>Le temps de générer ta partition, pas des heures à relever à l'oreille.</p></div>
 <div class="bc"><span class="lab">🎯 Précision</span><div class="mid"><div class="pct"><b>98 %*</b><div class="dots" id="lp2-dots" aria-hidden="true"></div></div></div><p>Des notes fidèles au morceau, prêtes à être jouées.</p></div>
-<div class="bc wide"><span class="lab">♾️ Fini l'achat à l'unité</span><span class="inf" aria-hidden="true">∞</span><div class="mid"><div class="stack" aria-hidden="true"><div class="sh"><u></u><u></u><u></u><u></u></div><div class="sh"><u></u><u></u><u></u><u></u></div><div class="sh"><u></u><u></u><u></u><u></u></div><div class="sh"><u></u><u></u><u></u><u></u></div><div class="sh"><u></u><u></u><u></u><u></u></div></div></div><p>Un seul accès pour tous tes morceaux. Change de titre aussi souvent que tu veux.</p></div>
+<div class="bc wide"><span class="lab">♾️ Un morceau ou toute ta bibliothèque</span><span class="inf" aria-hidden="true">∞</span><div class="mid"><div class="stack" aria-hidden="true"><div class="sh"><u></u><u></u><u></u><u></u></div><div class="sh"><u></u><u></u><u></u><u></u></div><div class="sh"><u></u><u></u><u></u><u></u></div><div class="sh"><u></u><u></u><u></u><u></u></div><div class="sh"><u></u><u></u><u></u><u></u></div></div></div><p>Choisis la formule adaptée à ta façon de jouer : un seul titre, ou tous tes morceaux.</p></div>
 </div>
 </div></section>
 <section class="dark center" id="fonctionnalites"><div class="w">
@@ -1071,13 +1071,13 @@
 <div class="vs">
 <div class="r"><div><span>tablurio<em>.com</em></span></div><div>Sans Tablurio</div></div>
 <div class="r"><div class="y">Ta partition en 30 secondes</div><div class="n">Des heures à relever à l'oreille</div></div>
-<div class="r"><div class="y">Un accès, tous tes morceaux</div><div class="n">Chaque partition payée à l'unité</div></div>
+<div class="r"><div class="y">N’importe quel titre, généré à la demande</div><div class="n">Seulement les titres présents au catalogue</div></div>
 <div class="r"><div class="y">Des millions de titres via YouTube, Spotify, Deezer</div><div class="n">Catalogues limités, titres récents introuvables</div></div>
 <div class="r"><div class="y">Le même morceau pour guitare, piano ou voix</div><div class="n">Une partition, un instrument</div></div>
 </div>
 <div class="why">
 <div><i>01</i><b>Gain de temps</b><p>Une partition générée en 30 secondes.</p></div>
-<div><i>02</i><b>Économies</b><p>Fini les achats à l'unité pour un titre joué deux semaines.</p></div>
+<div><i>02</i><b>Sans engagement</b><p>Teste gratuitement. Débloque uniquement ce morceau, ou passe en abonnement si tu veux en jouer plusieurs.</p></div>
 <div><i>03</i><b>Précision</b><p>98 %* de notes justes, retouchables en MIDI ou MusicXML.</p></div>
 </div>
 <div class="cta-row"><button type="button" class="lp-btn" id="showcase-cta">Créer ma partition ↗</button></div>
@@ -1128,14 +1128,15 @@
     <div class="upgrade-inner">
       <a href="/app" data-nav="app" class="upgrade-back hidden" id="upgrade-back">← Retour à mon espace</a>
       <header class="upgrade-heading">
-        <h1 id="upgrade-title" tabindex="-1">Choisis ton abonnement</h1>
-        <p>Compare les offres pour débloquer tes partitions complètes.</p>
+        <h1 id="upgrade-title" tabindex="-1">Choisis ta formule</h1>
+        <p>Teste gratuitement. Débloque uniquement ce morceau, ou passe en abonnement si tu veux en jouer plusieurs.</p>
       </header>
       <p id="upgrade-notice" class="upgrade-notice" role="status" hidden></p>
       <p id="upgrade-current" class="upgrade-current" hidden></p>
+      <p class="upgrade-credit" data-song-credit hidden></p>
       <div class="upgrade-cycle" role="group" aria-label="Fréquence de facturation">
-        <button type="button" data-cycle="monthly" aria-pressed="true">Mensuel</button>
-        <button type="button" data-cycle="annual" aria-pressed="false">Annuel <span>−35 %</span></button>
+        <button type="button" data-cycle="monthly" aria-pressed="false">Mensuel</button>
+        <button type="button" data-cycle="annual" aria-pressed="true">Annuel <span>−35 %</span></button>
       </div>
       <p id="upgrade-cycle-status" class="upgrade-sr" role="status"></p>
       <div class="upgrade-grid">
@@ -1146,11 +1147,12 @@
           <p class="upgrade-charge" data-plan-billed="essential">10 € facturés chaque mois</p>
           <p class="upgrade-saving" data-plan-saved="essential" hidden></p>
           <p class="upgrade-limit">1 morceau complet toutes les 24 h</p>
+          <p class="upgrade-song-hint" data-song-hint hidden>Dès 2 morceaux, l’abonnement peut être plus intéressant</p>
           <ul class="upgrade-features">
             <li class="upgrade-unavailable"><span class="upgrade-feature-mark" aria-hidden="true">×</span><span class="upgrade-sr">Non inclus – </span><span>Transcriptions illimitées*</span></li>
             <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Tous les instruments</span></li>
             <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Exports PDF, MIDI et MusicXML</span></li>
-            <li class="upgrade-unavailable"><span class="upgrade-feature-mark" aria-hidden="true">×</span><span class="upgrade-sr">Non inclus – </span><span>Accès sans renouvellement</span></li>
+            <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Sans engagement, résiliable à tout moment</span></li>
           </ul>
           <a class="upgrade-plan-action" href="https://whop.com/checkout/plan_IDC4CtmdcNpi7" data-plan-checkout="essential">Choisir Starter</a>
         </article>
@@ -1166,32 +1168,18 @@
             <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Transcriptions illimitées*</span></li>
             <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Tous les instruments</span></li>
             <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Exports PDF, MIDI et MusicXML</span></li>
-            <li class="upgrade-unavailable"><span class="upgrade-feature-mark" aria-hidden="true">×</span><span class="upgrade-sr">Non inclus – </span><span>Accès sans renouvellement</span></li>
+            <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Sans engagement, résiliable à tout moment</span></li>
           </ul>
           <a class="upgrade-plan-action" href="https://whop.com/checkout/plan_4jV8ToLJhBWKm" data-plan-checkout="unlimited">Choisir Pro</a>
         </article>
-        <article class="upgrade-card upgrade-lifetime" aria-labelledby="upgrade-lifetime">
-          <span class="upgrade-card-badge">À vie</span>
-          <div class="upgrade-plan-heading"><h2 id="upgrade-lifetime">Lifetime</h2></div>
-          <p class="upgrade-description">Pour garder ton accès avec un seul paiement.</p>
-          <div class="upgrade-price"><strong data-plan-price="lifetime">99 €</strong><span>une fois</span></div>
-          <p class="upgrade-charge" data-plan-billed="lifetime">Paiement unique de 99 €</p>
-          <p class="upgrade-limit">Sans limite quotidienne*</p>
-          <ul class="upgrade-features">
-            <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Transcriptions illimitées*</span></li>
-            <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Tous les instruments</span></li>
-            <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Exports PDF, MIDI et MusicXML</span></li>
-            <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Accès sans renouvellement</span></li>
-          </ul>
-          <a class="upgrade-plan-action" href="https://whop.com/checkout/plan_tXX5q8JhuWQui" data-plan-checkout="lifetime">Choisir l’accès à vie</a>
-        </article>
       </div>
-      <p class="upgrade-note">* Dans le cadre d’un usage personnel raisonnable. Starter : le morceau suivant est disponible 24 h après le précédent, sans cumul.</p>
+      <p class="upgrade-currency">Prix en euros (EUR), toutes taxes comprises. Le paiement est sécurisé par Whop, qui affiche le montant final avant que tu payes.</p>
+      <p class="upgrade-note">Tu veux un seul titre ? Après ton aperçu gratuit, tu peux débloquer uniquement ce morceau (4,99 €, paiement unique), déductible d’un abonnement pendant 7 jours.<br>* Dans le cadre d’un usage personnel raisonnable. Starter : le morceau suivant est disponible 24 h après le précédent, sans cumul.</p>
     </div>
   </section>
 <section class="sub-section pricing-faq"><div class="container"><div class="sub-title"><h2>Questions sur les abonnements</h2></div><div class="simple-faq">
 <details><summary>Pourquoi l'annuel est-il moins cher ? <span>+</span></summary><p>La réduction annuelle de 35 % ramène Starter à 78 €/an (6,50 €/mois) et Pro à 148,20 €/an (12,35 €/mois), avec paiement de l'année entière.</p></details>
-<details><summary>Que comprend l'offre à vie ? <span>+</span></summary><p>L’offre À vie donne accès aux fonctionnalités de l’offre pour un paiement unique de 99 €, dans le cadre d’une utilisation raisonnable.</p></details>
+<details><summary>Puis-je payer un seul morceau ? <span>+</span></summary><p>Oui. Après ton aperçu gratuit de 30 secondes, tu peux débloquer uniquement ce morceau pour 4,99 €, en paiement unique, sans abonnement. Si tu passes ensuite à Starter ou Pro dans les 7 jours, les 4,99 € sont déduits avec un code personnel.</p></details>
 <details><summary>Comment se passe le paiement ? <span>+</span></summary><p>Le règlement se fait sur Whop. Ton compte gratuit inclut 3 aperçus de 30 secondes pour tester avant de choisir une offre.</p></details>
 </div></div></section></main>
 <main id="faq-view" class="site-subpage hidden">
@@ -1203,15 +1191,15 @@
 <details><summary>Quels instruments sont disponibles ? <span>+</span></summary><p>Guitare (partition ou tablature), piano et voix sont disponibles. La basse est en bêta ; le violon et la batterie arrivent bientôt.</p></details>
 <details><summary>La partition est-elle toujours correcte ? <span>+</span></summary><p>Non. La qualité dépend de la source. Les mélodies isolées sont plus simples à analyser que les morceaux avec accords, percussions et plusieurs instruments superposés.</p></details>
 <details><summary>Quels fichiers puis-je récupérer ? <span>+</span></summary><p>Un PDF pour lire et imprimer, un fichier MIDI et un MusicXML pour reprendre la transcription dans un logiciel de musique.</p></details>
-<details><summary>Y a-t-il un essai gratuit ? <span>+</span></summary><p>Tu as 3 aperçus gratuits de 30 secondes pour juger le résultat sur tes propres morceaux. Ensuite, les offres sont Starter (10 €/mois, 1 morceau complet par jour), Pro (19 €/mois, sans limite quotidienne) et Lifetime (99 € une fois), avec une réduction de 35 % en annuel sur les abonnements.</p></details>
-<details><summary>Les abonnements et la génération sont-ils actifs ? <span>+</span></summary><p>Oui. Ton compte gratuit inclut 3 aperçus de 30 secondes ; avec une offre Starter, Pro ou Lifetime, tu génères le morceau complet. Le paiement est sécurisé par Whop.</p></details>
+<details><summary>Y a-t-il un essai gratuit ? <span>+</span></summary><p>Tu as 3 aperçus gratuits de 30 secondes pour juger le résultat sur tes propres morceaux. Ensuite, tu peux débloquer un seul morceau (4,99 €, paiement unique) ou choisir Starter (10 €/mois, 1 morceau complet par jour) ou Pro (19 €/mois, sans limite quotidienne), avec une réduction de 35 % en annuel sur les abonnements.</p></details>
+<details><summary>Les abonnements et la génération sont-ils actifs ? <span>+</span></summary><p>Oui. Ton compte gratuit inclut 3 aperçus de 30 secondes ; avec un morceau débloqué ou une offre Starter ou Pro, tu génères le morceau complet. Le paiement est sécurisé par Whop.</p></details>
 </div></div></section></main>
 <main id="workspace" class="hidden">
-    <aside class="sidebar"><button type="button" class="sidebar-close" aria-label="Fermer le menu">✕</button><a href="/" class="brand sidebar-brand" data-nav="home"><span class="brand-mark" aria-hidden="true"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio" width="40" height="40" loading="eager" decoding="async"/></span><span>tablurio<span class="brand-dot">.com</span></span></a><button id="menu-create" class="side-new" type="button"><span aria-hidden="true">＋</span> Nouvelle partition</button><nav class="side-nav" aria-label="Ton espace"><button id="menu-dashboard" class="side-active"><span>⌂</span> Vue d'ensemble</button><button id="menu-library"><span>▤</span> Ma bibliothèque</button><button id="menu-practice"><span>★</span> Apprendre<b class="side-streak" id="side-streak" hidden></b></button><button id="menu-account"><span>◇</span> Mon abonnement</button></nav><span class="sidebar-label side-recents-label" hidden>RÉCENTS</span><nav id="side-recents" class="side-recents" aria-label="Partitions récentes"></nav><div class="side-bottom"><div class="credit-panel"><div><span>◇</span> Mon abonnement</div><strong id="sidebar-credits">Gratuit</strong><small id="sidebar-plan-detail">Aperçus de 30 s</small><a class="btn btn-primary" id="sidebar-plan-action" href="/upgrade" data-nav="upgrade">Voir les abonnements ↗</a></div><button id="sidebar-logout" class="side-logout">⇥ &nbsp; Se déconnecter</button></div></aside><div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+    <aside class="sidebar"><button type="button" class="sidebar-close" aria-label="Fermer le menu">✕</button><a href="/" class="brand sidebar-brand" data-nav="home"><span class="brand-mark" aria-hidden="true"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio" width="40" height="40" loading="eager" decoding="async"/></span><span>tablurio<span class="brand-dot">.com</span></span></a><button id="menu-create" class="side-new" type="button"><span aria-hidden="true">＋</span> Nouvelle partition</button><nav class="side-nav" aria-label="Ton espace"><button id="menu-dashboard" class="side-active"><span>⌂</span> Vue d'ensemble</button><button id="menu-library"><span>▤</span> Ma bibliothèque</button><button id="menu-practice"><span>★</span> Apprendre<b class="side-streak" id="side-streak" hidden></b></button><button id="menu-account"><span>◇</span> Mon abonnement</button></nav><span class="sidebar-label side-recents-label" hidden>RÉCENTS</span><nav id="side-recents" class="side-recents" aria-label="Partitions récentes"></nav><div class="side-bottom"><div class="credit-panel"><div><span>◇</span> Mon abonnement</div><strong id="sidebar-credits">Gratuit</strong><small id="sidebar-plan-detail">Aperçus de 30 s</small><a class="btn btn-primary" id="sidebar-plan-action" href="/upgrade" data-nav="upgrade">Voir les abonnements ↗</a></div><div class="side-lang"><span>Langue</span><div class="lang-switch" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button></div></div><button id="sidebar-logout" class="side-logout">⇥ &nbsp; Se déconnecter</button></div></aside><div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
     <div class="app-layout"><header class="app-header"><a href="/" class="brand track-guest-brand" data-nav="home" aria-label="Tablurio, accueil"><span class="brand-mark" aria-hidden="true"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio" width="40" height="40"/></span><span>tablurio<span class="brand-dot">.com</span></span></a><div><span class="app-breadcrumb">MON ESPACE <span> / </span> <strong id="page-crumb">Vue d'ensemble</strong></span></div><div class="app-header-right"><button id="mobile-sidebar" class="mobile-dashboard-menu">☰</button><div class="lang-switch app-lang" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button></div><button type="button" class="small-credit" id="plan-pill" title="Mon abonnement"><span aria-hidden="true">◇</span> <b id="top-credits">Démo</b><span id="top-credits-detail" class="plan-pill-detail"></span></button><div class="user-menu"><button type="button" class="user-avatar" id="user-avatar" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu" aria-label="Ouvrir le menu du compte">T</button><div id="user-menu" class="user-menu-panel" role="menu" hidden><div class="user-menu-head"><span class="user-menu-photo" id="user-menu-photo" aria-hidden="true"></span><div><b id="user-menu-name"></b><small id="user-menu-email"></small></div></div><button type="button" role="menuitem" data-user-menu="profile"><span aria-hidden="true">☺</span>Profil et paramètres</button><button type="button" role="menuitem" data-user-menu="account"><span aria-hidden="true">◇</span>Mon abonnement</button><button type="button" role="menuitem" data-user-menu="upgrade" id="user-menu-upgrade"><span aria-hidden="true">✦</span><span>Passer au Pro</span></button><button type="button" role="menuitem" data-user-menu="library"><span aria-hidden="true">▤</span>Ma bibliothèque</button><a role="menuitem" href="/admin" id="user-menu-admin" class="user-menu-admin" hidden><span aria-hidden="true">▦</span>Tableau de bord KPI</a><div class="user-menu-lang"><span>Langue</span><div class="lang-switch" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button></div></div><hr><button type="button" role="menuitem" data-user-menu="logout" class="user-menu-logout"><span aria-hidden="true">⇥</span>Se déconnecter</button></div></div></div></header><div class="app-scroll">
       <section id="dashboard-page" class="app-page"><div class="app-welcome"><div><span class="dashboard-kicker">TON STUDIO PERSONNEL ✦</span><h1>Prêt à jouer quelque chose<br/><span>de nouveau ?</span></h1><p>Transforme tes enregistrements en partitions en quelques étapes.</p><button type="button" class="btn welcome-new" id="welcome-new">＋ Nouvelle partition</button></div><div class="welcome-decor">♫</div></div><div id="dashboard-resume" class="dashboard-resume" hidden></div><div class="overview-cards"><div class="overview-card"><span class="metric-symbol purple">◇</span><div><strong id="metric-credits">Démo</strong><small>Accès actuel</small></div></div><div class="overview-card"><span class="metric-symbol green">▤</span><div><strong id="metric-total">0</strong><small>Partitions générées</small></div></div><div class="overview-card"><span class="metric-symbol orange">✧</span><div><strong id="metric-progress">0</strong><small>Générations en cours</small></div></div></div><div class="dashboard-grid"><div class="dashboard-create"><div><span class="section-label">CRÉATION RAPIDE</span><h2>Ta prochaine partition est à un clic.</h2><p>Dépose un morceau et laisse Tablurio faire le premier relevé.</p><button id="dashboard-start" class="btn btn-primary">Nouvelle partition <span>↗</span></button></div><div class="dashboard-illustration">♬</div></div><div class="dashboard-helper"><span class="helper-symbol">✦</span><h3>Comment ça marche ?</h3><p>Importe ton fichier audio, choisis ton instrument, puis lance la génération. Le résultat sera sauvegardé dans ta bibliothèque.</p><a href="/#comment-ca-marche" id="learn-more">Voir les étapes <span>↗</span></a></div></div><div class="list-heading"><h2>Dernières partitions</h2><button id="view-all">Tout voir →</button></div><div id="recent-jobs" class="jobs-list"></div><p id="admin-guitar-comparison" hidden><a class="btn btn-primary" href="/admin">Tableau de bord KPI</a> <a class="btn btn-outline" href="/statistiques.html">Statistiques des moteurs</a> <a class="btn btn-outline" href="/comparatif.html">Comparer les tablatures guitare</a> <label class="admin-direct" style="display:inline-flex;align-items:center;gap:8px;margin-left:12px;font-size:13px;font-weight:700;color:#5d546d"><input type="checkbox" id="admin-direct"> Morceau entier direct (sans comparer les versions)</label></p></section>
 
-      <section id="create-page" class="app-page hidden"><div class="app-title-row"><div><span class="dashboard-kicker">NOUVELLE CRÉATION</span><h1>Créons ta partition <span>✦</span></h1><p>Ton morceau, ton instrument, ta partition.</p></div><span class="app-title-icon">♫</span></div><div class="create-grid"><div class="create-box"><div class="create-step-head"><span>1</span><div><h3>Choisis ta source audio</h3><p>Importe un enregistrement autorisé à la transcription.</p></div></div><label class="workspace-upload" id="workspace-drop" for="workspace-file"><span>⇧</span><strong id="workspace-file-name">Glisse un fichier ici, ou clique pour choisir</strong><small>MP3 · WAV · M4A · FLAC · OGG · AAC — 25 Mo max.</small><input type="file" id="workspace-file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac" /></label><label class="label-form" for="workspace-url">Lien de référence (facultatif)</label><input id="workspace-url" class="field" placeholder="https://youtube.com/watch?v=..."/><p class="form-caption">Nous n'extrayons pas le son des plateformes. Le fichier doit être fourni séparément.</p><div class="create-divider"></div><div class="create-step-head"><span>2</span><div><h3>Personnalise le relevé</h3><p>Choisis un titre et l'instrument à afficher.</p></div></div><label for="workspace-title" class="label-form">Nom de la partition</label><input class="field" id="workspace-title" maxlength="90" placeholder="Ex. Mon morceau au piano" value="Ma partition"/><label for="workspace-instrument" class="label-form">Instrument</label><select id="workspace-instrument" class="field select-field"><option value="piano">🎹 Piano</option><option value="guitare">🎸 Guitare</option><option value="violon">🎻 Violon</option><option value="voix">🎙️ Voix</option><option value="basse">🎼 Basse</option></select><div id="track-onboarding"></div><div class="submit-row"><button id="workspace-generate" class="btn btn-primary">Générer la partition <span>↗</span></button><span id="create-plan-note">◇ <b id="create-balance">Démo</b> · aucun paiement actif</span></div><p id="upload-feedback" class="upload-feedback hidden"></p></div><aside class="create-aside"><span>✦</span><h3>Avant de commencer</h3><div class="tip-line"><i>✓</i><p>Starter : 1 morceau complet par jour.</p></div><div class="tip-line"><i>✓</i><p>Pro et Lifetime : sans limite, usage personnel raisonnable.</p></div><div class="tip-line"><i>✓</i><p>Les mélodies isolées donnent de meilleurs relevés en V1.</p></div><a class="btn btn-outline" href="/upgrade" data-nav="upgrade">Voir les abonnements ↗</a></aside></div></section>
+      <section id="create-page" class="app-page hidden"><div class="app-title-row"><div><span class="dashboard-kicker">NOUVELLE CRÉATION</span><h1>Créons ta partition <span>✦</span></h1><p>Ton morceau, ton instrument, ta partition.</p></div><span class="app-title-icon">♫</span></div><div class="create-grid"><div class="create-box"><div class="create-step-head"><span>1</span><div><h3>Choisis ta source audio</h3><p>Importe un enregistrement autorisé à la transcription.</p></div></div><label class="workspace-upload" id="workspace-drop" for="workspace-file"><span>⇧</span><strong id="workspace-file-name">Glisse un fichier ici, ou clique pour choisir</strong><small>MP3 · WAV · M4A · FLAC · OGG · AAC — 25 Mo max.</small><input type="file" id="workspace-file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac" /></label><label class="label-form" for="workspace-url">Lien de référence (facultatif)</label><input id="workspace-url" class="field" placeholder="https://youtube.com/watch?v=..."/><div class="create-divider"></div><div class="create-step-head"><span>2</span><div><h3>Personnalise le relevé</h3><p>Choisis un titre et l'instrument à afficher.</p></div></div><label for="workspace-title" class="label-form">Nom de la partition</label><input class="field" id="workspace-title" maxlength="90" placeholder="Ex. Mon morceau au piano" value="Ma partition"/><label for="workspace-instrument" class="label-form">Instrument</label><select id="workspace-instrument" class="field select-field"><option value="piano">🎹 Piano</option><option value="guitare">🎸 Guitare</option><option value="violon">🎻 Violon</option><option value="voix">🎙️ Voix</option><option value="basse">🎼 Basse</option></select><div id="track-onboarding"></div><div class="submit-row"><button id="workspace-generate" class="btn btn-primary">Générer la partition <span>↗</span></button><span id="create-plan-note">◇ <b id="create-balance">Démo</b> · aucun paiement actif</span></div><p id="upload-feedback" class="upload-feedback hidden"></p></div><aside class="create-aside"><span>✦</span><h3>Avant de commencer</h3><div class="tip-line"><i>✓</i><p>Starter : 1 morceau complet par jour.</p></div><div class="tip-line"><i>✓</i><p>Pro : sans limite, usage personnel raisonnable.</p></div><div class="tip-line"><i>✓</i><p>Les mélodies isolées donnent de meilleurs relevés en V1.</p></div><a class="btn btn-outline" href="/upgrade" data-nav="upgrade">Voir les abonnements ↗</a></aside></div></section>
 
       <section id="library-page" class="app-page hidden"><div class="app-title-row"><div><span class="dashboard-kicker">TA BIBLIOTHÈQUE</span><h1>Toutes tes partitions.</h1><p>Retrouve et télécharge les musiques que tu as transcrites.</p></div><button id="library-new" class="btn btn-primary">＋ Nouvelle partition</button></div><div class="library-toolbar"><span id="library-count">0 partition</span><div class="search-wrapper"><span>⌕</span><input id="library-search" placeholder="Rechercher un morceau..."/></div></div><div id="library-jobs" class="jobs-list library-jobs"></div></section>
 
@@ -1224,7 +1212,7 @@
 <div id="learn-view" class="hidden" aria-label="Mode Apprentissage"></div>
 <main id="generation-view" class="hidden">
  <div class="flow-shell">
-  <header class="flow-header"><a href="/" class="flow-logo"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio"><span>tablurio.com</span></a><button type="button" id="flow-back" class="flow-back">← Modifier mon morceau</button></header>
+  <header class="flow-header"><a href="/" class="flow-logo"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio"><span>tablurio.com</span></a><div class="flow-header-actions"><div class="lang-switch flow-lang" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button></div><button type="button" id="flow-back" class="flow-back">← Modifier mon morceau</button></div></header>
   <section id="flow-select" class="flow-card flow-select-card hidden" aria-labelledby="flow-select-title">
    <span class="flow-eyebrow">✦ Étape 2 sur 4 · Choisis ton instrument</span>
    <h1 id="flow-select-title">Quel instrument veux-tu <em>jouer ?</em></h1>
@@ -1242,7 +1230,6 @@
     <label class="flow-instrument"><input type="radio" name="flow-instrument" value="basse" disabled><span>🎸</span><b>Basse <small>Bêta</small></b><span class="flow-radio-check">✓</span></label>
    </fieldset>
    <button id="flow-select-continue" class="flow-main-btn" type="button">Continuer <span aria-hidden="true">↗</span></button>
-   <p class="flow-note"><strong>Simulation :</strong> aucun audio n’est réellement transcrit. L’extrait présenté est illustratif.</p>
   </section>
   <section id="flow-format" class="flow-card flow-format-card hidden" aria-labelledby="flow-format-title">
    <span class="flow-eyebrow">✦ Étape 3 sur 4 · Choisis ton format</span>
@@ -1268,13 +1255,12 @@
     </label>
    </fieldset>
    <button id="flow-format-continue" class="flow-main-btn" type="button">Générer mon aperçu <span aria-hidden="true">↗</span></button>
-   <p class="flow-note"><strong>Simulation :</strong> l’aperçu est un exemple illustratif, pas une transcription réelle.</p>
   </section>
   <section id="flow-working" class="flow-card flow-working" aria-labelledby="flow-working-title">
-   <span class="flow-eyebrow">✦ Étape 4 sur 4 · Simulation interactive</span><div class="flow-circle" aria-hidden="true">♫</div>
-   <h1 id="flow-working-title">Ton aperçu prend <em>forme.</em></h1><p class="flow-lead">Préparation de l’aperçu illustratif pour <strong id="flow-work-track">ton morceau</strong>.</p><p id="flow-work-provider" class="flow-work-source">YouTube · Piano</p>
+   <span class="flow-eyebrow">✦ Étape 4 sur 4</span><div class="flow-circle" aria-hidden="true">♫</div>
+   <h1 id="flow-working-title">Ton aperçu prend <em>forme.</em></h1><p class="flow-lead">Préparation de l’aperçu pour <strong id="flow-work-track">ton morceau</strong>.</p><p id="flow-work-provider" class="flow-work-source">YouTube · Piano</p>
    <div class="flow-progress-info"><span id="flow-progress-label" role="status" aria-live="polite">Préparation de ton aperçu…</span><strong id="flow-percent">0 %</strong></div>
-   <div id="flow-progressbar" class="flow-track" role="progressbar" aria-label="Progression de la simulation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="flow-bar" class="flow-fill"></div></div>
+   <div id="flow-progressbar" class="flow-track" role="progressbar" aria-label="Progression de l’aperçu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="flow-bar" class="flow-fill"></div></div>
    <ol id="flow-step-list" class="flow-step-list"><li class="flow-step current"><span>1</span>Préparation de la musique</li><li class="flow-step"><span>2</span>Construction de la maquette</li><li class="flow-step"><span>3</span><span id="flow-step-notation">Disposition des notes</span></li><li class="flow-step"><span>4</span>Finalisation de l’aperçu</li></ol>
    <p class="flow-note"><strong>Aperçu illustratif :</strong> la transcription réelle de ton morceau se lance une fois ton compte créé.</p>
    <section id="demo-wait-survey" class="wait-survey" aria-label="Questions facultatives" hidden></section>
@@ -1319,7 +1305,7 @@
  </div>
 </main>
 
-  <main id="auth-view" class="hidden"><div class="auth-container"><a href="/" class="brand auth-brand" data-nav="home"><span class="brand-mark" aria-hidden="true"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio" width="40" height="40" loading="eager" decoding="async"/></span><span>tablurio<span class="brand-dot">.com</span></span></a><div class="auth-card"><span class="auth-flower">✦</span><h1 id="auth-title">Bienvenue sur Tablurio</h1><p id="auth-subtitle">Crée ton compte pour retrouver toutes tes partitions.</p><div id="auth-oauth" class="auth-oauth" hidden><a id="auth-google" class="oauth-btn oauth-google" href="/api/auth/oauth/google" hidden><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continuer avec Google</span></a><a id="auth-apple" class="oauth-btn oauth-apple" href="/api/auth/oauth/apple" hidden><svg viewBox="0 0 384 512" width="16" height="18" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span>Continuer avec Apple</span></a><p class="auth-or"><span>ou avec ton email</span></p></div><form id="auth-form"><div id="auth-email-row" class="auth-phone-row"><label for="auth-email">Adresse email</label><input id="auth-email" class="field" type="email" autocomplete="email" placeholder="toi@exemple.com" required/></div><div id="auth-phone-row" class="auth-phone-row"><label for="auth-phone">Numéro de téléphone</label><input id="auth-phone" class="field" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" maxlength="24"/></div><div id="auth-password-row" class="auth-phone-row"><label for="auth-password">Mot de passe</label><input id="auth-password" class="field" type="password" autocomplete="new-password" minlength="8" placeholder="8 caractères minimum" required/><button type="button" id="auth-forgot" class="auth-forgot" hidden>Mot de passe oublié ?</button><p id="auth-password-hint" class="auth-demo-hint">8 caractères minimum. Ton mot de passe est haché sur le serveur et n’est jamais conservé en clair.</p></div><label id="auth-consent-row" class="auth-consent"><input type="checkbox" id="auth-consent"/><span>J’accepte de recevoir des conseils et des offres de Tablurio par SMS ou WhatsApp (facultatif, désinscription à tout moment).</span></label><p id="auth-error" class="auth-error hidden"></p><button id="auth-submit" class="btn btn-primary" type="submit">Créer mon compte <span>↗</span></button><p id="auth-terms" class="auth-terms">En créant un compte, tu acceptes les <a href="/legal#cgu" target="_blank">conditions d’utilisation</a>, les <a href="/legal#cgv" target="_blank">conditions de vente</a> et la <a href="/legal#confidentialite" target="_blank">politique de confidentialité</a>.</p></form><div id="auth-verify" class="auth-verify" hidden><label for="auth-code">Code à 6 chiffres</label><input id="auth-code" class="field code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="••••••"/><p id="auth-verify-error" class="auth-error hidden" role="alert"></p><button id="auth-verify-submit" class="btn btn-primary" type="button">Valider mon adresse <span>↗</span></button><p class="auth-verify-links"><button type="button" id="auth-resend">Renvoyer le code</button><span aria-hidden="true">·</span><button type="button" id="auth-change">Utiliser une autre adresse</button></p></div><p id="auth-alternate" class="auth-alternate">Déjà un compte ? <a href="/connexion" data-nav="login">Se connecter</a></p></div><p class="auth-footer">Tablurio · Ton studio de musique en ligne</p></div><div class="auth-art"><div class="auth-art-inner"><span>♫</span><h2>Chaque morceau a une histoire.<br/>À toi de la <i>jouer.</i></h2><div class="auth-art-card"><div class="auth-lines"></div><span>Ta prochaine partition commence ici. ✦</span></div></div></div></main>
+  <main id="auth-view" class="hidden"><div class="auth-container"><div class="lang-switch auth-lang" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button></div><a href="/" class="brand auth-brand" data-nav="home"><span class="brand-mark" aria-hidden="true"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio" width="40" height="40" loading="eager" decoding="async"/></span><span>tablurio<span class="brand-dot">.com</span></span></a><div class="auth-card"><span class="auth-flower">✦</span><h1 id="auth-title">Bienvenue sur Tablurio</h1><p id="auth-subtitle">Crée ton compte pour retrouver toutes tes partitions.</p><div id="auth-oauth" class="auth-oauth" hidden><a id="auth-google" class="oauth-btn oauth-google" href="/api/auth/oauth/google" hidden><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continuer avec Google</span></a><a id="auth-apple" class="oauth-btn oauth-apple" href="/api/auth/oauth/apple" hidden><svg viewBox="0 0 384 512" width="16" height="18" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span>Continuer avec Apple</span></a><p class="auth-or"><span>ou avec ton email</span></p></div><form id="auth-form"><div id="auth-email-row" class="auth-phone-row"><label for="auth-email">Adresse email</label><input id="auth-email" class="field" type="email" autocomplete="email" placeholder="toi@exemple.com" required/></div><div id="auth-phone-row" class="auth-phone-row"><label for="auth-phone">Numéro de téléphone</label><input id="auth-phone" class="field" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" maxlength="24"/></div><div id="auth-password-row" class="auth-phone-row"><label for="auth-password">Mot de passe</label><input id="auth-password" class="field" type="password" autocomplete="new-password" minlength="8" placeholder="8 caractères minimum" required/><button type="button" id="auth-forgot" class="auth-forgot" hidden>Mot de passe oublié ?</button><p id="auth-password-hint" class="auth-demo-hint">8 caractères minimum. Ton mot de passe est haché sur le serveur et n’est jamais conservé en clair.</p></div><label id="auth-consent-row" class="auth-consent"><input type="checkbox" id="auth-consent"/><span>J’accepte de recevoir des conseils et des offres de Tablurio par SMS ou WhatsApp (facultatif, désinscription à tout moment).</span></label><p id="auth-error" class="auth-error hidden"></p><button id="auth-submit" class="btn btn-primary" type="submit">Créer mon compte <span>↗</span></button><p id="auth-terms" class="auth-terms">En créant un compte, tu acceptes les <a href="/legal#cgu" target="_blank">conditions d’utilisation</a>, les <a href="/legal#cgv" target="_blank">conditions de vente</a> et la <a href="/legal#confidentialite" target="_blank">politique de confidentialité</a>.</p></form><div id="auth-verify" class="auth-verify" hidden><label for="auth-code">Code à 6 chiffres</label><input id="auth-code" class="field code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="••••••"/><p id="auth-verify-error" class="auth-error hidden" role="alert"></p><button id="auth-verify-submit" class="btn btn-primary" type="button">Valider mon adresse <span>↗</span></button><p class="auth-verify-links"><button type="button" id="auth-resend">Renvoyer le code</button><span aria-hidden="true">·</span><button type="button" id="auth-change">Utiliser une autre adresse</button></p></div><p id="auth-alternate" class="auth-alternate">Déjà un compte ? <a href="/connexion" data-nav="login">Se connecter</a></p></div><p class="auth-footer">Tablurio · Ton studio de musique en ligne</p></div><div class="auth-art"><div class="auth-art-inner"><span>♫</span><h2>Chaque morceau a une histoire.<br/>À toi de la <i>jouer.</i></h2><div class="auth-art-card"><div class="auth-lines"></div><span>Ta prochaine partition commence ici. ✦</span></div></div></div></main>
 
   <main id="legal-view" class="hidden legal-view"><div class="container"><a href="/" class="brand" data-nav="home"><span class="brand-mark" aria-hidden="true"><img src="/assets/tablurio-wave-mark.svg" alt="Logo Tablurio" width="40" height="40" loading="eager" decoding="async"/></span><span>tablurio<span class="brand-dot">.com</span></span></a>
 <h1>Informations légales</h1>
@@ -1339,7 +1325,8 @@
 <p><b>Disponibilité.</b> Le service est fourni tel quel. Nous faisons le maximum pour qu’il fonctionne, sans garantie d’absence d’interruption. Une génération qui échoue n’est jamais décomptée de ton quota.</p></section>
 
 <section id="cgv"><h2>Conditions générales de vente</h2>
-<p><b>Offres.</b> Starter (un morceau entier toutes les 24 heures), Pro (morceaux entiers sans limite quotidienne) et Lifetime (accès à vie, paiement unique). Les prix affichés sur la page Tarifs sont en euros, toutes taxes comprises.</p>
+<p><b>Offres.</b> Achat à l’unité (le morceau entier d’un aperçu, pour la version choisie, paiement unique de 4,99 €), Starter (un morceau entier toutes les 24 heures) et Pro (morceaux entiers sans limite quotidienne). Les accès à vie (Lifetime) déjà achetés restent valables ; cette offre n’est plus proposée. Les prix affichés sont en euros, toutes taxes comprises.</p>
+<p><b>Achat à l’unité.</b> Le paiement unique débloque le morceau entier de l’aperçu concerné, pour une version ; si sa génération échoue, tu peux la relancer sans repayer. Si tu souscris Starter ou Pro dans les 7 jours suivant l’achat, un code personnel à usage unique, affiché dans ton espace, déduit 4,99 € de ton premier paiement.</p>
 <p><b>Paiement et renouvellement.</b> Le paiement est encaissé par Whop. Les abonnements mensuels et annuels se renouvellent automatiquement à la fin de chaque période, jusqu’à résiliation. Tu peux résilier à tout moment depuis « Mon abonnement » : tu gardes l’accès jusqu’à la fin de la période déjà payée. En passant à une offre supérieure, l’ancienne s’arrête à la fin de sa période, sans double paiement.</p>
 <p><b>Droit de rétractation.</b> Tu disposes de 14 jours pour te rétracter après l’achat. Le service étant fourni immédiatement, tu acceptes, en lançant une génération complète pendant ce délai, que son exécution commence et tu reconnais perdre ton droit de rétractation pour ce qui a déjà été fourni. Pour te rétracter, écris à <a href="mailto:contact@tablurio.com">contact@tablurio.com</a>.</p>
 <p><b>Réclamations et médiation.</b> Pour toute réclamation, écris d’abord à <a href="mailto:contact@tablurio.com">contact@tablurio.com</a>. En cas de désaccord, tu peux recourir gratuitement au médiateur de la consommation : <span data-legal="mediator">[nom et site du médiateur]</span>. Droit applicable : droit français.</p></section>
@@ -1382,12 +1369,14 @@
     </div>
     <p class="unlock-proof" id="unlock-proof" hidden></p>
     <button type="button" id="unlock-continue" class="unlock-primary">Débloquer la partition complète</button>
-    <p class="unlock-reassure">Accès immédiat après le paiement · morceau entier prêt en général en moins d’une minute</p>
+    <p class="unlock-reassure">Accès immédiat après le paiement · morceau entier prêt en général en moins d’une minute</p><button type="button" class="unlock-later" data-unlock-later>Plus tard</button>
     <p class="unlock-left" id="unlock-left" hidden></p>
   </div>
   <div id="unlock-offers" hidden>
     <p class="unlock-offers-copy">Choisis ton offre pour accéder au relevé complet.</p>
+    <p class="upgrade-credit" data-song-credit hidden></p>
     <div id="unlock-plans"></div>
+    <p class="upgrade-currency">Prix en euros (EUR), toutes taxes comprises. Le paiement est sécurisé par Whop, qui affiche le montant final avant que tu payes.</p>
     <p id="unlock-cycle-status" class="upgrade-sr" role="status"></p>
     <button type="button" class="unlock-back" id="unlock-back">← Retour</button>
   </div>
@@ -1565,7 +1554,7 @@
       upgradeNotice.hidden=false;
     }else{upgradeNotice.hidden=true;if(pathname!=='/upgrade')state.upgradeNotice=null;}
     if(pricing&&!pricingWasOpen){
-      syncPricing('monthly');
+      syncPricing('annual');
       $('upgrade-title').focus({preventScroll:true});
     }
     pricingWasOpen=pricing;
@@ -1598,6 +1587,7 @@
       }
       $('workspace').classList.toggle('track-guest',!state.user);
       if(state.user&&new URLSearchParams(location.search).get('abonnement')==='merci'){welcomeBack();}
+      else if(state.user&&route.page==='result'&&new URLSearchParams(location.search).get('achat')==='merci'){const version=new URLSearchParams(location.search).get('version');showAppPage(state.activePage,{replace:true});songBought(route.id,version);}
       else if(route.page==='learn')openLearn(route.id);
       else showAppPage(state.activePage,{replace:true});
     }
@@ -1629,6 +1619,7 @@
     }
   }
   function renderAuth({clearError=false}={}){
+    if(!state.oauth&&!state.user)ensureOauth();
     const verify=state.authMode==='verify';
     $('auth-form').hidden=verify;$('auth-verify').hidden=!verify;$('auth-alternate').hidden=verify;
     if(verify){
@@ -1725,8 +1716,8 @@
     $('top-credits-detail').textContent=plan==='starter'?(starterLeft()?L(` · prochain dans ${hoursLeft(starterLeft())}`,` · next in ${hoursLeft(starterLeft())}`):' · morceau dispo')
       :plan==='pro'||plan==='lifetime'||plan==='admin'?' · illimité':' · aperçus gratuits';
     const upgrade=$('user-menu-upgrade');
-    upgrade.hidden=plan==='lifetime'||plan==='admin';
-    upgrade.lastElementChild.textContent=plan==='starter'?'Passer au Pro':plan==='pro'?'Passer à l’accès à vie':'Voir les abonnements';
+    upgrade.hidden=plan==='lifetime'||plan==='admin'||plan==='pro';
+    upgrade.lastElementChild.textContent=plan==='starter'?'Passer au Pro':'Voir les offres';
   }
   function toggleUserMenu(open){
     const menu=$('user-menu'),button=$('user-avatar');
@@ -1735,7 +1726,9 @@
     if(open)menu.querySelector('[role="menuitem"]:not([hidden])')?.focus();
   }
 
-  async function loadUser(){try{const data=await api('/api/auth/me');state.oauth=data.oauth||null;setCurrentUser(data.user);}catch{setCurrentUser(null);}}
+  async function loadUser(){try{const data=await api('/api/auth/me');state.oauth=data.oauth||state.oauth||null;setCurrentUser(data.user);}catch{setCurrentUser(null);}}
+  // Liste des connexions possibles (Google…) : rechargée si besoin avant d'afficher la page de connexion.
+  async function ensureOauth(){if(state.oauth)return;try{const data=await api('/api/auth/me');if(data.oauth){state.oauth=data.oauth;if(!$('auth-view').classList.contains('hidden'))renderAuth();}}catch{}}
   const OAUTH_ERRORS={
     cancelled:'Connexion annulée. Tu peux réessayer ou utiliser ton email.',
     expired:'La connexion a pris trop de temps. Réessaie.',
@@ -1783,14 +1776,46 @@
   const entryTarget=j=>Object.values(j.full_jobs||{}).at(-1)||j.id;
   const songOf=id=>state.jobs.find(j=>j.id===id)?.parent_id||id;
   let recentsExpanded=false;
+  // Une génération (aperçu ou suite du morceau) continue côté serveur même si l'on change de page :
+  // l'entrée de « Récents » affiche un petit chargement tant qu'elle tourne.
+  const RUNNING=['queued','processing'];
+  const busy=j=>RUNNING.includes(j.status)||state.jobs.some(c=>c.parent_id===j.id&&RUNNING.includes(c.status));
+  let jobsWatch=null;
+  function watchJobs(){
+    if(jobsWatch||!state.user)return;
+    jobsWatch=setTimeout(async()=>{
+      jobsWatch=null;
+      if(!state.user)return;
+      const before=new Map(state.jobs.map(j=>[j.id,j.status]));
+      try{
+        const data=await api('/api/jobs');
+        state.jobs=data.jobs||[];
+      }catch{watchJobs();return;}
+      // Prête pendant qu'on était ailleurs : on le dit, sans interrompre.
+      for(const j of state.jobs){
+        if(RUNNING.includes(before.get(j.id))&&j.status==='completed'&&state.resultId!==j.id){
+          const song=state.jobs.find(p=>p.id===(j.parent_id||j.id));
+          toast(L(`« ${song?.title||j.title} » est prêt ✦ Retrouve-le dans tes récents.`,`“${song?.title||j.title}” is ready ✦ Find it in your recents.`));
+        }
+      }
+      renderRecents();
+      if(state.activePage==='library')renderJobs('library-jobs',filterJobs());
+      if(state.activePage==='dashboard')renderJobs('recent-jobs',songs().slice(0,5));
+      if(state.jobs.some(j=>RUNNING.includes(j.status)))watchJobs();
+    },5000);
+  }
   function renderRecents(){
     const box=$('side-recents'),limit=8,all=songs();
     // Replié : les 8 plus récentes, plus la partition ouverte si elle est plus ancienne.
     const opened=state.activePage==='result'&&state.resultId?songOf(state.resultId):null;
     const jobs=recentsExpanded?all:all.filter((j,i)=>i<limit||j.id===opened);
     const toggle=all.length>limit?`<button type="button" class="side-recents-toggle" data-recents-toggle aria-expanded="${recentsExpanded}">${recentsExpanded?'Réduire':`Tout afficher (${all.length})`}</button>`:'';
-    box.innerHTML=jobs.map(j=>`<a href="${appPath('result',entryTarget(j))}" data-job="${safe(entryTarget(j))}"${j.id===opened?' aria-current="page"':''} title="${safe(j.title)}"><span aria-hidden="true">♪</span><b>${safe(j.title)}</b></a>`).join('')+toggle;
+    box.innerHTML=jobs.map(j=>{
+      const running=busy(j);
+      return `<a href="${appPath('result',entryTarget(j))}" data-job="${safe(entryTarget(j))}"${j.id===opened?' aria-current="page"':''} title="${safe(j.title)}${running?' · '+L('génération en cours','generating'):''}">${running?`<span class="side-recent-spinner" role="img" aria-label="${L('Génération en cours','Generating')}"></span>`:'<span aria-hidden="true">♪</span>'}<b>${safe(j.title)}</b></a>`;
+    }).join('')+toggle;
     box.previousElementSibling.hidden=!all.length;
+    if(all.some(busy))watchJobs();
   }
   function filterJobs(){const query=($('library-search').value||'').toLowerCase().trim();return songs().filter(j=>(j.title+' '+j.instrument+' '+(j.format||'')).toLowerCase().includes(query));}
   const statusText={ready:'À générer',completed:'Aperçu disponible',failed:'Échec',processing:'En cours',queued:'En attente'};
@@ -2009,6 +2034,7 @@
   // Offers page for someone who already pays: their plan is marked, lower plans are included,
   // higher ones read as an upgrade.
   function markCurrentPlan(container=$('pricing-view')){
+    if(container===$('pricing-view'))loadSongCredit();
     const plan=state.user?.role==='admin'?'lifetime':state.user?.plan||'free';
     const rank=PLAN_RANK[plan]??0;
     container.querySelectorAll('[data-plan-checkout]').forEach(link=>{
@@ -2023,13 +2049,13 @@
       link.classList.toggle('is-disabled',locked);
       if(locked){link.setAttribute('aria-disabled','true');link.tabIndex=-1;}else{link.removeAttribute('aria-disabled');link.removeAttribute('tabindex');}
       link.textContent=current?'Ton offre actuelle ✓':included?'Inclus dans ton offre':
-        rank>0?(tier==='pro'?'Passer au Pro':'Passer à l’accès à vie'):{starter:'Choisir Starter',pro:'Choisir Pro',lifetime:'Choisir l’accès à vie'}[tier];
+        rank>0?'Passer au Pro':{starter:'Choisir Starter',pro:'Choisir Pro',lifetime:'Choisir l’accès à vie'}[tier];
     });
     const banner=$('upgrade-current');
     if(banner){
       banner.hidden=rank===0;
       banner.innerHTML=plan==='lifetime'?'Tu as l’<b>accès à vie</b> : tout est déjà inclus.'
-        :plan==='pro'?'Tu es sur <b>Pro</b>. Passe à l’accès à vie pour ne plus jamais renouveler : ton Pro s’arrête tout seul à la fin de la période déjà payée.'
+        :plan==='pro'?'Tu es sur <b>Pro</b> : tous les morceaux entiers sont déjà inclus.'
         :'Tu es actuellement sur <b>Starter</b>. En passant au Pro, ton Starter s’arrête tout seul à la fin de la période déjà payée : tu ne paies jamais deux abonnements.';
     }
   }
@@ -2212,15 +2238,16 @@
     try{data=await api('/api/billing');}
     catch(e){box.innerHTML=`<p class="account-error">${safe(e.message||'Impossible de charger ton abonnement.')}</p>`;return null;}
     const {tier,status,period_end:end,cancel_at_period_end:ending,manage_url:manage,quota}=data;
+    const bought=data.songs_bought||[];
     const paid=tier!=='free';
     if(state.user){
       state.user.starter_until=tier==='starter'&&quota.resets_at?quota.resets_at:null;
       if(state.user.plan!==tier){state.user.plan=tier;showPlan(tier);}
       renderIdentity();
     }
-    const statusText=!paid?'Aucun abonnement actif':status==='past_due'?'Paiement en attente — Whop va réessayer':
+    const statusText=!paid?(bought.length?L(`Pas d’abonnement · ${bought.length} morceau${bought.length>1?'x':''} acheté${bought.length>1?'s':''} à l’unité`,`No subscription · ${bought.length} song${bought.length>1?'s':''} bought one-off`):'Aucun abonnement actif'):status==='past_due'?'Paiement en attente — Whop va réessayer':
       ending?L(`Actif jusqu’au ${accountDate(end)}, puis arrêté`,`Active until ${accountDate(end)}, then stopped`):tier==='lifetime'?'Actif à vie':end?L(`Renouvellement le ${accountDate(end)}`,`Renews on ${accountDate(end)}`):'Actif';
-    const chip=!paid?'<span class="account-chip is-free">Gratuit</span>':status==='past_due'?'<span class="account-chip is-warn">Paiement en attente</span>'
+    const chip=!paid?(bought.length?`<span class="account-chip">${L('À l’unité','One-off')}</span>`:'<span class="account-chip is-free">Gratuit</span>'):status==='past_due'?'<span class="account-chip is-warn">Paiement en attente</span>'
       :ending?'<span class="account-chip is-warn">Se termine</span>':'<span class="account-chip">Actif</span>';
     const fullSongs=state.jobs.filter(j=>j.variant);
     const month=new Date();month.setDate(1);month.setHours(0,0,0,0);
@@ -2252,12 +2279,11 @@
       <div class="account-grid">
         <section class="account-card account-plan-card">
           <div class="account-plan-top"><span class="account-label">Ton offre</span>${chip}</div>
-          <strong class="account-plan">${safe(PLAN_NAMES[tier]||tier)}</strong>
+          <strong class="account-plan">${!paid&&bought.length?L('Achat à l’unité','One-off purchase'):safe(PLAN_NAMES[tier]||tier)}</strong>
           <p class="account-status">${safe(statusText)}</p>
           <div class="account-actions">
             ${tier==='starter'?'<a class="btn btn-primary" href="/upgrade" data-nav="upgrade">Passer au Pro ↗</a>':''}
-            ${tier==='pro'?'<a class="btn btn-outline" href="/upgrade" data-nav="upgrade">Passer à l’accès à vie</a>':''}
-            ${!paid?'<a class="btn btn-primary" href="/upgrade" data-nav="upgrade">Voir les abonnements ↗</a>':''}
+            ${!paid?'<a class="btn btn-primary" href="/upgrade" data-nav="upgrade">Voir les offres ↗</a>':''}
             ${manage?`<a class="btn btn-outline" href="${safe(manage)}" target="_blank" rel="noopener">Gérer mon paiement ↗</a>`:''}
           </div>
         </section>
@@ -2266,6 +2292,12 @@
           <ul class="account-features">${(PLAN_FEATURES[tier]||PLAN_FEATURES.free).map(item=>`<li>${safe(item)}</li>`).join('')}</ul></section>
         <section class="account-card"><span class="account-label">Derniers morceaux entiers</span>
           ${recent?`<div class="account-songs">${recent}</div>`:`<p class="account-empty">Aucun morceau entier pour l’instant. ${paid?'Lance-en un depuis un aperçu avec « Générer la suite ».':''}</p>`}</section>
+        ${bought.length?`<section class="account-card account-purchases"><span class="account-label">${L('Tes achats à l’unité','Your one-off purchases')}</span>
+          <div class="account-songs">${bought.map(b=>`<a class="account-song" href="${appPath('result',b.full||b.preview)}" data-job="${safe(b.full||b.preview)}">
+            <span aria-hidden="true">${instrumentIcon[b.instrument]||'♫'}</span><span><b>${safe(b.title||L('Morceau','Song'))}</b>
+            <small>${euros(b.amount)} · ${L('payé le','paid on')} ${accountDate(b.paid_at)} · ${b.full?L('morceau entier','full song'):L('suite à générer','rest to generate')}</small></span></a>`).join('')}</div>
+          ${bought.find(b=>b.credit)?`<p class="account-note">${L(`🎁 Crédit de 4,99 € jusqu’au ${accountDate(bought.find(b=>b.credit).credit.until)} : code <b>${safe(bought.find(b=>b.credit).credit.code)}</b> à saisir au paiement de Starter ou Pro.`,`🎁 €4.99 credit until ${accountDate(bought.find(b=>b.credit).credit.until)}: code <b>${safe(bought.find(b=>b.credit).credit.code)}</b> to enter when paying for Starter or Pro.`)}</p>`:''}
+          <p class="account-note">${L('Reçus et remboursements : sur Whop, avec l’email utilisé au paiement.','Receipts and refunds: on Whop, with the email used to pay.')}</p></section>`:''}
         ${tier==='starter'?`<section class="account-card account-upsell"><div><span class="account-label">Besoin de plus ?</span>
           <strong>Le Pro, sans attendre 24 h</strong><p>Morceaux entiers sans limite quotidienne. Ton Starter s’arrête tout seul à la fin de la période déjà payée : jamais deux abonnements.</p></div>
           <a class="btn btn-primary" href="/upgrade" data-nav="upgrade">Voir le Pro ↗</a></section>`:''}
@@ -2449,7 +2481,9 @@
       const result=await post('/api/track',{action:'full',id:jobId,variant});
       if(!result.existing&&state.user?.plan==='starter'){state.user.starter_until=new Date(Date.now()+DAY_MS).toISOString();renderIdentity();}
       toast(result.existing?'Voici ton morceau entier.':'C’est parti : ton morceau entier se génère.');
+      if(!result.existing)state.jobs=[...state.jobs,{id:result.id,parent_id:jobId,status:'queued'}];
       openResult(result.id);
+      watchJobs();
       return true;
     }catch(e){
       if(e.status===402&&e.body?.reason==='daily_limit'){openQuotaDialog(e.body.resets_at);return true;}
@@ -2462,10 +2496,11 @@
   async function openUnlock(trigger,{ended=false}={}){
     const dialog=$('unlock-dialog');
     if(dialog.open)return;
-    const paid=(state.user?.plan||'free')!=='free';
     const previewJob=trigger.closest('#result-page')&&state.currentTrack?.preview_limit&&state.currentTrack.id===state.resultId;
+    const bought=Boolean(previewJob&&state.currentTrack.song_purchase);
+    const paid=(state.user?.plan||'free')!=='free'||bought;
     // Starter whose song of the day is used: explain the wait (or the Pro) instead of the offers page.
-    if(paid&&previewJob&&state.user?.plan==='starter'&&starterLeft()){openQuotaDialog();return;}
+    if(paid&&previewJob&&!bought&&state.user?.plan==='starter'&&starterLeft()){openQuotaDialog();return;}
     if(paid&&previewJob){
       if(trigger.getAttribute('aria-busy')==='true')return;
       trigger.setAttribute('aria-busy','true');
@@ -2487,7 +2522,7 @@
     const heard=current?.preview_limit&&current.duration>(current.preview_duration||0)+1?current:null;
     $('unlock-heard').hidden=!heard;
     if(heard){
-      $('unlock-heard-text').textContent=`${timeFmt(Math.round(heard.preview_duration||heard.preview_limit))} sur ${timeFmt(Math.round(heard.duration))}`;
+      $('unlock-heard-text').textContent=`${timeFmt(Math.round(heard.preview_duration||heard.preview_limit))} ${L('sur','of')} ${timeFmt(Math.round(heard.duration))}`;
       $('unlock-heard-bar').style.width=Math.max(4,Math.min(100,(heard.preview_duration||heard.preview_limit)/heard.duration*100))+'%';
     }
     fillUnlockStats();
@@ -2500,12 +2535,25 @@
   }
   // A free account's preview played to its end: counted once, and the offer opens by itself,
   // once per song, right when the music stops (no need to scroll to the button).
+  // Règles (comme Spotify / Duolingo : l'offre arrive au bon moment, sans harceler) :
+  // - jamais pendant la comparaison des versions : on écoute pour choisir, pas pour acheter ;
+  // - au plus une ouverture automatique par jour ; les fois suivantes, la page descend
+  //   simplement jusqu'au message « Débloquer la suite » sous la partition.
   const previewEndSeen=new Set();
+  const autoPaywallKey='tb_paywall_auto_day';
   function previewEnded(jobId,cta){
+    // Moment de valeur : la demande de note s'affiche dans la page, sous le lecteur.
+    window.TablurioRating?.moment(jobId,'listen_end',cta);
     if(!state.user||(state.user.plan||'free')!=='free'||previewEndSeen.has(jobId))return;
+    if(cta?.closest('.guitar-comparison.is-picking'))return;
     previewEndSeen.add(jobId);
     window.tbTrack?.('preview_end');
-    if(cta?.isConnected)openUnlock(cta,{ended:true});
+    if(!cta?.isConnected)return;
+    const today=new Date().toDateString();
+    let shown=null;try{shown=localStorage.getItem(autoPaywallKey);}catch{}
+    if(shown===today){cta.scrollIntoView({behavior:'smooth',block:'center'});return;}
+    try{localStorage.setItem(autoPaywallKey,today);}catch{}
+    openUnlock(cta,{ended:true});
   }
   window.SongToSheetPreviewEnded=previewEnded;
   // Real figures only: songs transcribed this week (shown above a threshold) and free previews left.
@@ -2514,7 +2562,10 @@
     proof.hidden=left.hidden=true;
     if(!state.user)return;
     try{
-      const stats=await api('/api/track?unlock=1');
+      const previewId=state.currentTrack?.preview_limit&&state.currentTrack.id===state.resultId?state.currentTrack.id:'';
+      const stats=await api('/api/track?unlock=1'+(previewId?'&id='+encodeURIComponent(previewId):''));
+      state.songOffer={...stats,preview:previewId};
+      renderSongOffer($('unlock-dialog'));
       if(!$('unlock-dialog').open)return;
       if(stats.songs_week){
         proof.innerHTML=L(`<b>${Number(stats.songs_week).toLocaleString(LOC)}</b> morceaux transcrits sur Tablurio ces 7 derniers jours`,
@@ -2544,12 +2595,180 @@
       });
       plans.append(cycle,grid);
     }
-    syncPricing('monthly',dialog);
+    syncPricing('annual',dialog);
+    renderSongOffer(dialog);
     showUnlockStep(true);
   }
 
+  // ---- Test « Ce morceau uniquement » à 4,99 € (lib/song-purchase.js) ----
+  // Groupe « oneshot » : une carte de plus, avant Starter et Pro. Groupe témoin : le paywall habituel.
+  const SONG_COPY='Teste gratuitement. Débloque uniquement ce morceau, ou passe en abonnement si tu veux en jouer plusieurs.';
+  function songCard(){
+    const price=euros(state.songOffer?.song?.price||4.99);
+    return `<article class="upgrade-card upgrade-song" aria-labelledby="unlock-upgrade-song">
+      <span class="upgrade-card-badge upgrade-song-badge">Sans abonnement</span>
+      <div class="upgrade-plan-heading"><h2 id="unlock-upgrade-song">Ce morceau uniquement</h2></div>
+      <p class="upgrade-description">Pour jouer ce titre, sans t’engager.</p>
+      <div class="upgrade-price"><strong>${price}</strong><span>une fois</span></div>
+      <p class="upgrade-charge">Paiement unique · aucun abonnement</p>
+      <p class="upgrade-limit">Le morceau entier, pour la version choisie</p>
+      <ul class="upgrade-features">
+        <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Tout le morceau, de la première à la dernière note</span></li>
+        <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Exports PDF, MIDI et MusicXML</span></li>
+        <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Le mode Apprendre sur tout le morceau</span></li>
+        <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>${L(`${price} déduits si tu passes à Starter ou Pro sous 7 jours`,`${price} deducted if you switch to Starter or Pro within 7 days`)}</span></li>
+      </ul>
+      <a class="upgrade-plan-action" href="/upgrade" data-song-checkout>${L('Débloquer ce morceau','Unlock this song')} · ${price}</a>
+    </article>`;
+  }
+  function renderCredit(container){
+    const box=container?.querySelector('[data-song-credit]');
+    const credit=state.songOffer?.credit;
+    if(!box)return;
+    box.hidden=!credit;
+    if(!credit)return;
+    box.innerHTML=L(`🎁 Ton crédit de <b>${euros(credit.amount)}</b> est valable jusqu’au ${accountDate(credit.until)} : saisis le code <b class="upgrade-credit-code"></b> <button type="button" class="upgrade-credit-copy" data-copy-credit>Copier</button> dans le champ « code promo » au paiement de Starter ou Pro.`,
+      `🎁 Your <b>${euros(credit.amount)}</b> credit is valid until ${accountDate(credit.until)}: enter the code <b class="upgrade-credit-code"></b> <button type="button" class="upgrade-credit-copy" data-copy-credit>Copy</button> in the “promo code” field when paying for Starter or Pro.`);
+    box.querySelector('.upgrade-credit-code').textContent=credit.code;
+    box.querySelector('[data-copy-credit]').dataset.copyCredit=credit.code;
+  }
+  function renderSongOffer(container){
+    if(!container)return;
+    const grid=container.querySelector('.upgrade-grid');
+    const show=Boolean(state.songOffer?.song?.available&&state.songOffer.preview&&state.songOffer.preview===state.currentTrack?.id);
+    container.querySelector('.upgrade-song')?.remove();
+    if(grid&&show)grid.insertAdjacentHTML('afterbegin',songCard());
+    grid?.classList.toggle('has-song',show);
+    container.querySelectorAll('[data-song-hint]').forEach(hint=>hint.hidden=!show);
+    const copy=container.querySelector('.unlock-offers-copy');
+    if(copy)copy.textContent=show?SONG_COPY:'Choisis ton offre pour accéder au relevé complet.';
+    renderCredit(container);
+  }
+  async function loadSongCredit(){
+    if(!state.user)return;
+    try{
+      const stats=await api('/api/track?unlock=1');
+      state.songOffer={...(state.songOffer||{}),credit:stats.credit||null,pricing_group:stats.pricing_group};
+      renderCredit($('pricing-view'));
+    }catch{}
+  }
+  async function songCheckout(link){
+    const preview=state.songOffer?.preview||state.currentTrack?.id;
+    if(!preview)return;
+    link.setAttribute('aria-busy','true');
+    try{
+      window.tbTrack?.('checkout');
+      // La version de la carte où l'on a cliqué « Débloquer » : sa suite se lancera toute seule au retour.
+      const variant=unlockTrigger?.isConnected?fullVariantFor(unlockTrigger):null;
+      const {url}=await post('/api/billing',{action:'checkout',plan:'song',preview,...(variant?{variant}:{})});
+      location.href=url;
+    }catch(e){
+      toast(e.message||'Le paiement n’a pas pu démarrer.',true);
+      link.removeAttribute('aria-busy');
+    }
+  }
+  // Retour du paiement à l'unité : pas de bouton à recliquer. La page de l'aperçu affiche un chargement explicite,
+  // le paiement est confirmé (webhook Whop, quelques secondes), la suite de la version choisie se lance toute seule,
+  // puis la partition complète s'ouvre dès qu'elle est prête.
+  let songLoading=null;
+  function paintSongLoading(){
+    const info=songLoading;
+    if(!info)return;
+    const seconds=Math.round((Date.now()-info.started)/1000);
+    const elapsed=`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
+    const title=info.phase==='payment'?L('Paiement reçu : on confirme ton achat…','Payment received: confirming your purchase…')
+      :L('La suite de ton morceau est en cours de génération…','The rest of your song is being generated…');
+    const text=info.phase==='payment'?L('Encore quelques secondes, ne ferme pas la page.','Just a few seconds, keep this page open.')
+      :L('Ne ferme pas la page : la partition complète s’ouvrira toute seule dès qu’elle est prête (en général moins d’une minute).','Keep this page open: the full sheet music opens by itself as soon as it’s ready (usually under a minute).');
+    document.querySelectorAll('#result-page .sp-continuation').forEach(box=>{
+      box.hidden=false;
+      box.classList.add('is-included','is-song-loading');
+      const badge=box.querySelector('.sp-lock-badge');
+      if(badge)badge.textContent=L('✦ Morceau débloqué','✦ Song unlocked');
+      const strong=box.querySelector('.sp-continuation-label strong'),p=box.querySelector('.sp-continuation-label p');
+      if(strong)strong.textContent=title;
+      if(p)p.textContent=text;
+      box.querySelectorAll('.sp-lock-cta,.sp-continuation-later').forEach(el=>el.hidden=true);
+      let loader=box.querySelector('.sp-song-loader');
+      if(!loader){
+        loader=document.createElement('div');
+        loader.className='sp-song-loader';
+        loader.setAttribute('role','status');
+        loader.innerHTML='<span class="sp-song-spinner" aria-hidden="true"></span><span class="sp-song-bar" aria-hidden="true"><i></i></span><small></small>';
+        box.querySelector('.sp-continuation-label')?.append(loader);
+      }
+      loader.querySelector('small').textContent=`${info.phase==='payment'?L('Confirmation du paiement','Confirming payment'):L('Génération','Generating')} · ${elapsed}`;
+    });
+    document.querySelectorAll('#result-page .sp-lock-strip-text strong').forEach(el=>el.textContent=title);
+  }
+  function stopSongLoading(){
+    if(!songLoading)return;
+    clearInterval(songLoading.timer);
+    songLoading=null;
+    document.querySelectorAll('#result-page .sp-song-loader').forEach(el=>el.remove());
+    document.querySelectorAll('#result-page .sp-continuation').forEach(box=>box.classList.remove('is-song-loading'));
+    document.querySelectorAll('#result-page .sp-lock-cta,#result-page .sp-continuation-later').forEach(el=>el.hidden=false);
+  }
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function songBought(id,version){
+    history.replaceState(null,'',location.pathname);
+    stopSongLoading();
+    songLoading={id,phase:'payment',started:Date.now(),timer:setInterval(paintSongLoading,1000)};
+    paintSongLoading();
+    // 1. Le paiement confirmé par Whop (webhook).
+    let preview=null;
+    for(let attempt=0;attempt<20&&!preview;attempt++){
+      try{const job=await api('/api/jobs/'+encodeURIComponent(id));if(job.song_purchase)preview=job;}catch{}
+      if(!preview)await wait(3000);
+    }
+    if(state.resultId!==id){stopSongLoading();return;}
+    if(!preview){
+      stopSongLoading();
+      toast(L('Le paiement est en cours de confirmation. Recharge la page dans une minute : ton morceau sera débloqué.','Your payment is being confirmed. Reload the page in a minute: your song will be unlocked.'),true);
+      return;
+    }
+    // 2. La suite de la version choisie se lance toute seule.
+    state.currentTrack={...(state.currentTrack||{}),song_purchase:preview.song_purchase};
+    window.SongToSheetSongBought=true;
+    const variant=version||preview.song_purchase.variant||fullVariantFor(document.createElement('a'));
+    songLoading.phase='generating';songLoading.started=Date.now();
+    paintSongLoading();
+    let fullId;
+    try{
+      const result=await post('/api/track',{action:'full',id,variant});
+      fullId=result.id;
+      // Si l'on change de page, la génération continue : « Récents » montre le chargement.
+      if(!state.jobs.some(j=>j.id===fullId))state.jobs=[...state.jobs,{id:fullId,parent_id:id,status:'queued'}];
+      renderRecents();
+    }catch(e){
+      stopSongLoading();
+      toast(e.message||L('La génération n’a pas pu démarrer. Clique sur « Générer la suite » : c’est déjà payé.','The generation couldn’t start. Click “Generate the rest”: it’s already paid.'),true);
+      return;
+    }
+    // 3. La partition complète s'ouvre dès qu'elle est prête.
+    for(let attempt=0;attempt<200;attempt++){
+      await wait(3000);
+      if(state.resultId!==id){stopSongLoading();return;}
+      let job;
+      try{job=await api('/api/jobs/'+encodeURIComponent(fullId));}catch{continue;}
+      if(job.status==='completed'){
+        stopSongLoading();
+        toast(L('Ton morceau entier est prêt ✦','Your full song is ready ✦'));
+        openResult(fullId);
+        return;
+      }
+      if(job.status==='failed'){
+        stopSongLoading();
+        toast(L('La génération de la suite a échoué. Clique sur « Générer la suite » pour la relancer : c’est déjà payé.','Generating the rest failed. Click “Generate the rest” to try again: it’s already paid.'),true);
+        return;
+      }
+    }
+    stopSongLoading();
+    openResult(fullId);
+  }
+
   async function inspectLink(value){const info=await post('/api/links/inspect',{url:value});state.link=info.source_url;toast(info.message);return info;}
-  function switchHero(mode){state.heroMode=mode;window.SongToSheetFlow?.sourceError('');window.SongToSheetFlow?.showHeroMetadata(null);const link=mode==='link';show('link-panel',link);show('upload-panel',!link);show('hero-generate',!link);$('tab-link').classList.toggle('active',link);$('tab-upload').classList.toggle('active',!link);$('tab-link').setAttribute('aria-selected',link);$('tab-upload').setAttribute('aria-selected',!link);}
+  function switchHero(mode){state.heroMode=mode;window.SongToSheetFlow?.sourceError('');window.SongToSheetFlow?.showHeroMetadata(null);const link=mode==='link';show('link-panel',link);show('upload-panel',!link);show('hero-generate',true);$('tab-link').classList.toggle('active',link);$('tab-upload').classList.toggle('active',!link);$('tab-link').setAttribute('aria-selected',link);$('tab-upload').setAttribute('aria-selected',!link);}
   async function heroGenerate(){
     const instrument=$('hero-instrument').value;$('workspace-instrument').value=instrument;
     const button=$('hero-generate');if(button.disabled)return;button.disabled=true;
@@ -2561,7 +2780,8 @@
         const source=audioSource.parse(value);
         if(!source)throw new Error('Colle un lien HTTPS valide.');
         if(source.provider==='YouTube'&&!source.youtubeId)throw new Error('Colle le lien d’une vidéo YouTube.');
-        const draft={audioUrl:source.url.href,instrument};
+        // L'instrument se choisit dans l'étape dédiée : rien n'est présélectionné depuis l'accueil.
+        const draft={audioUrl:source.url.href};
         if(audioSource.needsVersion(source)){
           window.SongToSheetFlow.sourceError('');
           const version=await audioSource.resolveVersion(source);
@@ -2573,7 +2793,7 @@
         const file=$('hero-file').files[0]||state.file;
         if(!file)throw new Error('Ajoute un fichier audio pour commencer.');
         state.file=file;
-        openTrackDraft({file,instrument});
+        openTrackDraft({file});
       }
     }catch(e){window.SongToSheetFlow.sourceError(e.message||'Source non prise en charge.');}
     finally{button.disabled=false;}
@@ -3002,10 +3222,15 @@
   // The display counts down every second and eases toward each new estimate instead of jumping.
   let countdownTimer=null,etaEnd=null,etaJob=null;
   const clock=secs=>`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`;
-  function runCountdown(progress,eta,queued,id){
+  // While the job waits for a GPU: never "Presque prêt…"; past 45 s, say that demand is high.
+  const HIGH_DEMAND_SECONDS=45;
+  let queuedSince=null;
+  function runCountdown(progress,eta,queued,id,queuedSeconds){
     const box=progress.querySelector('.track-eta');
     if(!box)return;
-    if(!Number.isFinite(eta)){box.hidden=true;return;}
+    queuedSince=queued&&Number.isFinite(queuedSeconds)?Date.now()-queuedSeconds*1000:null;
+    if(!Number.isFinite(eta)&&queuedSince===null){box.hidden=true;return;}
+    if(!Number.isFinite(eta))eta=0;
     const target=Date.now()+eta*1000;
     if(etaJob!==id||etaEnd===null)etaEnd=target;
     else if(Math.abs(target-etaEnd)>2000)etaEnd+=(target-etaEnd)*.5;
@@ -3015,9 +3240,13 @@
       if(!box.isConnected||box.closest('.hidden')){clearInterval(countdownTimer);countdownTimer=null;etaEnd=null;return;}
       const left=Math.max(0,Math.round((etaEnd-Date.now())/1000));
       const text=box.querySelector('.track-eta-text');
-      const label=left<=3?'Presque prêt…':`Prêt dans <b>${clock(left)}</b>`;
+      const waited=queuedSince===null?null:(Date.now()-queuedSince)/1000;
+      const label=waited!==null&&waited>=HIGH_DEMAND_SECONDS
+        ?'Forte demande en ce moment : ta partition démarre dès qu’une machine se libère.'
+        :waited!==null&&left<=3?'Démarrage du moteur…'
+        :left<=3?'Presque prêt…':`Prêt dans <b>${clock(left)}</b>`;
       if(text.innerHTML!==label)text.innerHTML=label;
-      box.classList.toggle('is-almost',left<=3);
+      box.classList.toggle('is-almost',waited===null&&left<=3);
     };
     tick();countdownTimer=setInterval(tick,500);
   }
@@ -3038,6 +3267,8 @@
       if(guest&&j.status==='failed')rememberGuestTrack(null);
       if(j.track){
         state.currentTrack=j;
+        // Lu par le lecteur : un morceau acheté à l'unité affiche « Générer la suite ».
+        window.SongToSheetSongBought=Boolean(j.preview_limit&&j.song_purchase);
         const links={pdf:'Télécharger le PDF',musicxml:'Partition MusicXML',tab:'Tablature MusicXML',mid:'MIDI'};
         const completed=j.status==='completed';
         const waiting=['queued','processing'].includes(j.status);
@@ -3126,7 +3357,7 @@
         if(completed&&state.user?.role==='admin')addAudioReview(j);
         show('track-progress',waiting);
         if(!waiting)cancelAnimationFrame(trackProgressFrame);
-        if(waiting&&j.preview_limit)runCountdown($('track-progress'),j.eta,j.status==='queued',id);
+        if(waiting&&j.preview_limit)runCountdown($('track-progress'),j.eta,j.status==='queued',id,j.queued_seconds);
         else if(!waiting){clearInterval(countdownTimer);countdownTimer=null;etaEnd=null;}
         window.SongToSheetWaitSurvey?.mount($('track-wait-survey'),state.user?.id,waiting&&!ready,id);
         const stage=ready?(j.preview_limit?(j.instrument==='guitare'&&!['chords','original'].includes(j.guitar_goal)?'solo':'finalize'):'pdf'):
@@ -3330,6 +3561,7 @@
     $('unlock-continue').addEventListener('click',showUnlockOffers);
     $('unlock-back').addEventListener('click',()=>showUnlockStep(false));
     unlockDialog.querySelector('[data-unlock-close]').addEventListener('click',()=>unlockDialog.close());
+    unlockDialog.querySelector('[data-unlock-later]').addEventListener('click',()=>unlockDialog.close());
     unlockDialog.addEventListener('click',event=>{
       if(event.target===unlockDialog){
         const bounds=unlockDialog.getBoundingClientRect();
@@ -3342,6 +3574,10 @@
       if(!unlockDialog.open&&unlockTrigger?.isConnected)unlockTrigger.focus({preventScroll:true});
     });
     document.addEventListener('click',async(e)=>{
+      const song=e.target.closest('[data-song-checkout]');
+      if(song){e.preventDefault();if(song.getAttribute('aria-busy')!=='true')await songCheckout(song);return;}
+      const copyCredit=e.target.closest('[data-copy-credit]');
+      if(copyCredit){try{await navigator.clipboard.writeText(copyCredit.dataset.copyCredit);copyCredit.textContent=L('Copié ✓','Copied ✓');}catch{}return;}
       const checkout=e.target.closest('[data-plan-checkout]');
       if(checkout?.getAttribute('aria-disabled')==='true'){e.preventDefault();return;}
       if(checkout&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();await checkoutClick(checkout);return;}
@@ -3483,7 +3719,8 @@
     if(audioSource?.platformLogos)$('hero-link').insertAdjacentHTML('afterend',audioSource.platformLogos);
     audioSource?.advanceOnPaste?.($('hero-link'),heroGenerate);
     // Phones: a placeholder short enough to be read whole next to the platform logos.
-    {const field=$('hero-link'),full=field.getAttribute('placeholder'),phone=matchMedia('(max-width:650px)');
+    // Le bouton est maintenant dans le champ (comme remakeit) : placeholder court partout, sinon il est coupé.
+    {const field=$('hero-link'),full=field.getAttribute('placeholder'),phone=matchMedia('(min-width:0px)');
      const fit=()=>field.setAttribute('placeholder',phone.matches?'Colle ton lien ici…':full);
      fit();phone.addEventListener?.('change',fit);}
     $('hero-link').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();heroGenerate();}});
@@ -3508,7 +3745,7 @@
         if(dx<-60&&Math.abs(dx)>Math.abs(dy))setSidebar(false);
       },{passive:true});
       // Toucher une entrée du menu ferme le menu (la page s'ouvre derrière).
-      sidebar.addEventListener('click',e=>{if(e.target.closest('a,button:not([data-recents-toggle])'))setTimeout(()=>setSidebar(false));});
+      sidebar.addEventListener('click',e=>{if(e.target.closest('.lang-switch'))return;if(e.target.closest('a,button:not([data-recents-toggle])'))setTimeout(()=>setSidebar(false));});
     }
     $('plan-pill').onclick=()=>showAppPage('account');
     $('quota-dialog').addEventListener('click',event=>{
@@ -3651,7 +3888,7 @@ const blob=new Blob([bytes],{type});const url=URL.createObjectURL(blob);const li
   var btns=document.querySelectorAll(".lp2 .ib");
   function show(k){pv.replaceChildren();VIEWS[k].d();
     document.getElementById("lp2-pv-title").textContent=VIEWS[k].t;document.getElementById("lp2-pv-sub").textContent=VIEWS[k].s;
-    pv.setAttribute("aria-label","Aperçu : "+VIEWS[k].t);
+    var en=window.TablurioI18n&&window.TablurioI18n.lang==="en";pv.setAttribute("aria-label",en?"Preview: "+window.TablurioI18n.t(VIEWS[k].t):"Aperçu : "+VIEWS[k].t);
     btns.forEach(function(c){c.setAttribute("aria-pressed",c.dataset.ins===k)})}
   btns.forEach(function(c){c.addEventListener("click",function(){show(c.dataset.ins)})});
   show("guitare");

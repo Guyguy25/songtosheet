@@ -41,6 +41,9 @@
     [/^On a préparé (\d+) versions de ton morceau$/, 'We made $1 versions of your song'],
     [/^Continuer avec « (.+) »$/, 'Continue with “$1”'],
     [/^Écouter « (.+) »$/, 'Listen to “$1”'],
+    [/^(.+) facturés chaque année$/, '$1 billed annually'],
+    [/^(.+) facturés chaque mois$/, '$1 billed monthly'],
+    [/^(.+) économisés par an$/, '$1 saved per year'],
   ];
 
   // Clés avec nombres variables : "{n} notes estimées." → "{n} estimated notes."
@@ -81,6 +84,13 @@
       var hit = false;
       for (var i = 0; i < sentences.length; i++) { var s = one(sentences[i]); if (s === null) s = dots(sentences[i]); if (s !== null) { sentences[i] = s; hit = true; } }
       if (hit) return sentences.join(' ');
+    }
+    // Morceau collé à un séparateur par le code (« Gratuit · », « · Réglages ») : traduit sans le séparateur.
+    var edge = key.match(/^([·•:,]\s*)?([\s\S]*?)(\s*[·•:,])?$/);
+    if (edge && (edge[1] || edge[3]) && edge[2]) {
+      var inner = one(edge[2]);
+      if (inner === null) inner = dots(edge[2]);
+      if (inner !== null) return (edge[1] || '') + inner + (edge[3] || '');
     }
     return null;
   }
@@ -142,7 +152,7 @@
 
   // Sélecteur FR / EN (boutons .lang-switch [data-lang]).
   function setLang(next) {
-    if (next === lang) return;
+    if (next === lang && (root.getAttribute('data-i18n') === 'app' || next === pageLang)) return;
     write(next);
     var target = root.getAttribute('data-alt-' + next);
     if (target) { location.href = target; return; }
@@ -154,7 +164,26 @@
       var b = btns[i], on = b.getAttribute('data-lang') === lang;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.classList.toggle('active', on);
-      b.onclick = function (e) { e.preventDefault(); setLang(this.getAttribute('data-lang')); };
+      b.onclick = function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var next = this.getAttribute('data-lang');
+        // Retour visuel immédiat (la page se recharge juste après) : la langue choisie est cochée partout.
+        var all = document.querySelectorAll('.lang-switch [data-lang]');
+        for (var j = 0; j < all.length; j++) {
+          var mine = all[j].getAttribute('data-lang') === next;
+          all[j].setAttribute('aria-pressed', mine ? 'true' : 'false'); all[j].classList.toggle('active', mine);
+        }
+        // La page se recharge dans la nouvelle langue : écran de passage immédiat pour que le toucher
+        // soit visiblement pris en compte, même si le rechargement prend une seconde ou deux sur téléphone.
+        if (!(next === lang && (root.getAttribute('data-i18n') === 'app' || next === pageLang))) {
+          var veil = document.createElement('div');
+          veil.setAttribute('role', 'status');
+          veil.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:rgba(249,249,252,.92);font:700 15px/1.4 Inter,system-ui,sans-serif;color:#3c3550';
+          veil.innerHTML = '<div style="display:grid;justify-items:center;gap:12px"><span style="width:30px;height:30px;border:3px solid #e6dcff;border-top-color:#6d48d2;border-radius:50%;animation:tb-lang-spin .8s linear infinite"></span>' + (next === 'fr' ? 'Passage en français…' : 'Switching to English…') + '</div><style>@keyframes tb-lang-spin{to{transform:rotate(360deg)}}</style>';
+          document.body.appendChild(veil);
+        }
+        requestAnimationFrame(function () { setLang(next); });
+      };
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();

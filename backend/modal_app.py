@@ -2,7 +2,9 @@
 
 - `wake`: HTTPS endpoint called by the site when a job is queued; starts `process_queue`.
 - `process_queue`: GPU container that processes queued jobs with track_worker, then stops.
-- `watchdog`: every 2 minutes, restarts `process_queue` if a job is waiting (lost wake-up).
+- `dispatch`: starts `process_queue` (L4, A10G, T4, L40S) unless a call already waits or runs;
+  after 20 s without a GPU, moves the work to `process_queue_fallback` (T4, A10G, L40S).
+- `watchdog`: every 5 minutes, asks `dispatch` to start if a job is waiting (lost wake-up).
 - `benchmark`: `modal run backend/modal_app.py::benchmark --url <YouTube>` measures real timings.
 
 Secret `custom-secret` (created by the owner in Modal): TRACK_WORKER_TOKEN,
@@ -99,16 +101,71 @@ with light.imports():
     from fastapi import HTTPException, Request
 
 
-# L4 first; A10 when no L4 is free (Modal tries them in order), so a job never waits for capacity.
-# Cost per second ≈ L4 0.000222 $ + 8 cores × 0.0000131 $ + 16 GiB × 0.00000222 $ ≈ 0.00036 $.
-@app.function(image=engine, gpu=["L4", "A10"], cpu=8.0, memory=16384, timeout=600, scaledown_window=5,
-              max_containers=2, secrets=[secret, proxy_secret])
-def process_queue(idle_wait: int = 0):
-    from engine_cloud import run_drain
+# GPU types in order of preference (Modal tries them in that order); no region is imposed, so
+# any region with capacity can serve. L4 first: cheapest for an ~18 s job.
+GPUS = ["L4", "A10G", "T4", "L40S"]
+# When the first call has not started after 20 s (dispatch), the same work moves to a call
+# without the L4, the most requested type.
+FALLBACK_GPUS = ["T4", "A10G", "L40S"]
+# Shared state: is a GPU call waiting or running? Read by the dispatcher (no duplicate calls).
+state = modal.Dict.from_name("songtosheet-engine-state", create_if_missing=True)
+QUEUE_OPTIONS = dict(image=engine, cpu=8.0, memory=16384, timeout=600, scaledown_window=5,
+                     max_containers=2, secrets=[secret, proxy_secret])
 
-    taken = run_drain(idle_wait=idle_wait)
-    print(f"File traitée : {taken} demande(s).", flush=True)
-    return taken
+
+def serve_queue(idle_wait, spawned_at, request):
+    from engine_cloud import announce_start, update_engine
+    import time
+
+    announce_start(state, request, spawned_at)
+    try:
+        def on_job(job_id):
+            update_engine(state, request, job_since=time.time() if job_id else None, job=job_id)
+
+        from engine_cloud import run_drain
+
+        taken = run_drain(idle_wait=idle_wait, on_job=on_job)
+        print(f"File traitée : {taken} demande(s).", flush=True)
+        return taken
+    finally:
+        update_engine(state, request, state="idle", since=time.time(), job_since=None)
+        # A job queued while this container was finishing: hand it to a new call.
+        try:
+            from engine_cloud import queue_has_job, site_call
+
+            if queue_has_job(site_call(os.environ["SITE_URL"], os.environ["TRACK_WORKER_TOKEN"])):
+                print("process_queue: une demande est arrivée pendant l'arrêt, relance", flush=True)
+                dispatch.spawn()
+        except Exception as error:
+            print(f"process_queue: vérification finale impossible : {error}", flush=True)
+
+
+@app.function(gpu=GPUS, **QUEUE_OPTIONS)
+def process_queue(idle_wait: int = 0, spawned_at: float = 0.0, request: str = ""):
+    return serve_queue(idle_wait, spawned_at, request)
+
+
+@app.function(gpu=FALLBACK_GPUS, **QUEUE_OPTIONS)
+def process_queue_fallback(idle_wait: int = 0, spawned_at: float = 0.0, request: str = ""):
+    return serve_queue(idle_wait, spawned_at, request)
+
+
+# The watchdog of each GPU call: starts process_queue unless one already waits or runs, and
+# moves the work to other GPU types when it has not started after 20 s.
+@app.function(image=light, secrets=[secret], timeout=90, scaledown_window=2)
+def dispatch(idle_wait: int = 0):
+    import sys
+
+    sys.path.insert(0, CODE)
+    from engine_cloud import dispatch as run_dispatch
+
+    outcome = run_dispatch(
+        state,
+        lambda wait, at, request: process_queue.spawn(idle_wait=wait, spawned_at=at, request=request),
+        lambda wait, at, request: process_queue_fallback.spawn(idle_wait=wait, spawned_at=at, request=request),
+        idle_wait=idle_wait)
+    print(f"dispatch: {outcome}", flush=True)
+    return outcome
 
 
 @app.function(image=light, secrets=[secret], scaledown_window=2)
@@ -124,7 +181,7 @@ def wake(request: Request):
         raise HTTPException(status_code=403, detail="Accès refusé.")
     # ?warm=1: woken when a link is pasted; waits up to 90 s for the job to arrive.
     warm = request.query_params.get("warm") == "1"
-    process_queue.spawn(idle_wait=90 if warm else 0)
+    dispatch.spawn(idle_wait=90 if warm else 0)
     print("wake: moteur préchauffé" if warm else "wake: moteur lancé", flush=True)
     return {"started": True, "warm": warm}
 
@@ -142,7 +199,8 @@ def watchdog():
     waiting = queue_has_job(site_call(os.environ["SITE_URL"], os.environ["TRACK_WORKER_TOKEN"]))
     print(f"watchdog: demande en attente = {waiting}", flush=True)
     if waiting:
-        process_queue.spawn()
+        # dispatch() itself refuses to start a call while another waits for a GPU or runs.
+        dispatch.spawn()
 
 
 @app.function(image=engine, gpu=["L4", "A10"], cpu=8.0, memory=16384, timeout=900, secrets=[proxy_secret])

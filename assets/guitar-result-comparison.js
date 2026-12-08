@@ -110,9 +110,10 @@
     const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     chart.setAttribute('viewBox', '0 0 106 106');
     chart.setAttribute('role', 'img');
-    const strings = ['Mi grave','La','Ré','Sol','Si','Mi aigu'];
+    const en = window.TablurioI18n?.lang === 'en';
+    const strings = en ? ['Low E','A','D','G','B','High E'] : ['Mi grave','La','Ré','Sol','Si','Mi aigu'];
     chart.setAttribute('aria-label', name + ' · ' + frets.map((fret, i) =>
-      strings[i] + ' ' + (fret === null ? 'muette' : fret === 0 ? 'à vide' : 'case ' + fret)).join(', '));
+      strings[i] + ' ' + (fret === null ? (en ? 'muted' : 'muette') : fret === 0 ? (en ? 'open' : 'à vide') : (en ? 'fret ' : 'case ') + fret)).join(', '));
     item.append(chart);
     const mark = (tag, attributes, label) => {
       const node = document.createElementNS(chart.namespaceURI, tag);
@@ -183,17 +184,20 @@
           card.summary.hidden = !card.summary.textContent;
         }
         const chosen = data.selected === card.key;
-        card.vote.textContent = chosen ? 'Ton choix ✓' : piano || cards.length > 1 ? 'Choisir cette version' : 'Choisir cette tablature';
+        // La version déjà choisie reste cliquable : on y revient d'un clic après avoir comparé.
+        card.vote.textContent = chosen ? 'Reprendre ma version ✓' : piano || cards.length > 1 ? 'Choisir cette version' : 'Choisir cette tablature';
         card.vote.classList.toggle('is-chosen', chosen);
         card.vote.hidden = (!piano && !data.token && !chosen) || Boolean(owned[card.key]);
         if (Object.keys(owned).length && !owned[card.key]) {
           // Another version is already paid for: this one is unlocked from here, for its whole song.
-          card.vote.textContent = '🔒 Débloquer cette version en entier';
+          // Abonné : rien à payer, on génère ; compte gratuit : on débloque.
+          card.vote.textContent = (window.SongToSheetCurrentUser?.plan || 'free') === 'free'
+            ? '🔒 Débloquer cette version en entier' : 'Générer cette version en entier';
           card.vote.classList.remove('is-chosen');
           card.vote.hidden = false;
           card.vote.disabled = saving;
         }
-        card.vote.disabled = chosen || (!piano && !data.token) || saving || card.listen.disabled;
+        card.vote.disabled = chosen ? saving : (!piano && !data.token) || saving || card.listen.disabled;
       }
       const info = !data.selected && !data.votingUnavailable && !['close', 'uncertain'].includes(data.recommendationStatus);
       status.classList.toggle('is-info', info);
@@ -498,6 +502,9 @@
         focused = item;
         const picking = !item && cards.filter(card => card.available).length > 1;
         root.classList.toggle('is-picking', picking);
+        // Comptes gratuits seulement : pendant le choix, la suite floutée informe sans vendre.
+        // Un abonné garde ses boutons (« Générer la suite », « Voir le morceau entier »).
+        root.classList.toggle('is-free', (window.SongToSheetCurrentUser?.plan || 'free') === 'free');
         document.body.classList.toggle('cmp-picking', picking);
         document.body.classList.toggle('cmp-playing', !picking);
         document.body.classList.remove('cmp-settings-open');
@@ -689,7 +696,9 @@
         };
         vote.onclick = () => {
           const lock = Object.keys(owned).length && !owned[version.key] && card.querySelector('.sp-lock-cta');
-          if (lock) lock.click(); else choose();
+          if (lock) lock.click();
+          else if (data.selected === version.key) focusOption(item, true);
+          else choose();
         };
         // Unlocking a version from its own card is the clearest choice there is: it counts as
         // choosing that version (like downloading the take you prefer), then the unlock opens.

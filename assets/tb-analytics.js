@@ -19,6 +19,10 @@
   first.referrer=document.referrer||'';
   function send(step,extra){
     var body={visitor:visitor(),step:step,path:location.pathname};
+    // Langue de l'interface (FR / EN) : le tunnel du tableau de bord se lit aussi par langue et par pays.
+    var lang=null;try{lang=localStorage.getItem('tablurio_lang');}catch(err){}
+    lang=lang||(document.documentElement.lang||'fr').slice(0,2);
+    if(lang==='fr'||lang==='en')body.lang=lang;
     for(var k in first)body[k]=first[k];
     for(var e in extra||{})body[e]=extra[e];
     try{fetch('/api/collect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true,credentials:'same-origin'});}catch(err){}

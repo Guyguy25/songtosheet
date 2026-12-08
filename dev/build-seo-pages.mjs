@@ -402,7 +402,7 @@ const pairOf = (p, lang) => (lang === 'en' ? PAGES.find(f => f.slug === p.pair) 
 
 // ---------- Gabarit ----------
 const LOGO = '/assets/tablurio-wave-mark.svg';
-const CSS_V = '5';
+const CSS_V = '7';
 const header = (u) => `<header class="sp-header"><div class="wrap sp-nav">
   <a href="/" class="sp-brand" aria-label="${u.brandAria}"><img src="${LOGO}" alt="Logo Tablurio" width="37" height="37"><span>tablurio<span>.com</span></span></a>
   <nav class="sp-links" aria-label="Menu">${u.nav.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('')}</nav>
@@ -514,7 +514,7 @@ function page(p, lang) {
 ${LANDING_LINKS.map(h => `  <link rel="stylesheet" href="${h}">`).join('\n')}
   <link rel="stylesheet" href="/assets/landing.css?v=${CSS_V}">
   <link rel="stylesheet" href="/assets/seo-pages.css?v=${CSS_V}">
-  <script src="/assets/i18n.js?v=2"></script>
+  <script src="/assets/i18n.js?v=5"></script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/assets/tb-analytics.js?v=2"></script>
   <script type="application/ld+json">${JSON.stringify(jsonLd(p, lang))}</script>
@@ -644,7 +644,7 @@ function infoPage(p) {
 ${LANDING_LINKS.map(h => `  <link rel="stylesheet" href="${h}">`).join('\n')}
   <link rel="stylesheet" href="/assets/landing.css?v=${CSS_V}">
   <link rel="stylesheet" href="/assets/seo-pages.css?v=${CSS_V}">
-  <script src="/assets/i18n.js?v=2"></script>
+  <script src="/assets/i18n.js?v=5"></script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/assets/tb-analytics.js?v=2"></script>
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -712,7 +712,7 @@ function shell({ lang, path, alt, title, description, ld, crumbs, kicker, h1, le
 ${LANDING_LINKS.map(h => `  <link rel="stylesheet" href="${h}">`).join('\n')}
   <link rel="stylesheet" href="/assets/landing.css?v=${CSS_V}">
   <link rel="stylesheet" href="/assets/seo-pages.css?v=${CSS_V}">
-  <script src="/assets/i18n.js?v=2"></script>
+  <script src="/assets/i18n.js?v=5"></script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/assets/tb-analytics.js?v=2"></script>
   <script type="application/ld+json">${JSON.stringify(ld)}</script>

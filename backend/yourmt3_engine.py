@@ -74,6 +74,7 @@ class YourMT3:
 
 
 _LOCK = None
+_REQUESTED = __import__("threading").Event()  # set as soon as a real request reaches the server
 
 
 BATCH_SIZE = 16  # mt3_infer decodes 8 segments at a time: 30 s of audio (15 segments) took two passes
@@ -156,6 +157,11 @@ def preload(checkpoint, device):
                    device=device, auto_download=False)  # loads the model
         _bigger_batches()
     loaded = time.monotonic() - started
+    # A real request already waits (flag written by the worker): serve it first, no warm-up pass.
+    if Path(os.getenv("TRACK_JOB_FLAG", "/tmp/songtosheet-job-waiting")).exists() or _REQUESTED.is_set():
+        print(f"YourMT3+ : modèle chargé en {loaded:.1f}s, préchauffage sauté (une demande attend)",
+              file=sys.stderr, flush=True)
+        return
     # A request also reads and resamples an audio file with librosa, which compiles its code on
     # first use (this venv has its own librosa): warming up the model alone left ~13 s of that
     # to the first real request. So: a 30 s stereo 44.1 kHz file, through run().
@@ -199,6 +205,10 @@ if __name__ == "__main__":
         _LOCK = threading.Lock()
         # Load the model in the background: the worker downloads and prepares the audio meanwhile.
         threading.Thread(target=preload, args=(checkpoint, device), daemon=True).start()
-        serve(lambda request: run(request["audio"], request["destination"], checkpoint, device), channel)
+        def handle(request):
+            _REQUESTED.set()
+            return run(request["audio"], request["destination"], checkpoint, device)
+
+        serve(handle, channel)
     else:
         run(*sys.argv[1:])

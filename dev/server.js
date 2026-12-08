@@ -44,6 +44,7 @@ Object.assign(files,{pianosoloxml:path.join(piano,'original.musicxml'),pianosolo
 jobs.push({...base,id:'exemple-piano-versions',title:'Sonatine en do majeur (piano, 3 versions)',instrument:'piano',format:'partition',
   guitar_compare:false,guitar_goal:undefined,created_at:now-4000,duration:183,preview_limit:30,preview_duration:24.6,
   downloads:['mid','musicxml','pianosoloxml','pianosolomid','pianoarrxml','pianoarrmid','pianoeasyxml','pianoeasymid','vocals'],
+  ...(process.env.DEMO_OWNED?{full_jobs:{solo:'exemple-complet'}}:{}),
   piano_recommendation_status:'clear',piano_recommendation_summary:'le rythme colle aux attaques de l’original et elle reste confortable à jouer à deux mains.',
   piano_versions:[
     {key:'solo',label:'Piano original',hint:'Le piano de l’enregistrement, note à note',score:'pianosoloxml',midi:'pianosolomid',recommended:true,
@@ -79,12 +80,14 @@ const body=req=>new Promise(resolve=>{let text='';req.on('data',chunk=>text+=chu
 http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   const route=url.pathname;
-  if(route==='/api/auth/me')return json(res,200,{user:{id:'demo',email:'demo@songtosheet.local',role:'admin'}});
+  if(route==='/api/auth/me'&&process.env.DEMO_GUEST)return json(res,200,{user:null,oauth:{google:true,apple:false}});
+  if(route==='/api/auth/me')return json(res,200,{user:{id:'demo',email:'demo@songtosheet.local',role:'admin',...(process.env.DEMO_PLAN?{plan:process.env.DEMO_PLAN}:{})},oauth:{google:true,apple:false}});
   if(route==='/api/auth/rating'){
-    // Démo : la pop-up de note apparaît à chaque ouverture de /app.
+    // Démo : la demande de note s'affiche dans la page à chaque fin d'aperçu ou PDF téléchargé.
     if(req.method==='POST')return json(res,200,{ok:true});
     const {QUESTIONS}=require('../lib/ratings.js');
-    return json(res,200,{prompt:{job:'',title:'Balade d’exemple (accès complet)',instrument:'guitare',kind:'full',created_at:new Date((now-86400)*1000)},questions:QUESTIONS});
+    const job=jobs.find(item=>item.id===url.searchParams.get('job'))||jobs[0];
+    return json(res,200,{prompt:{job:job.id,title:job.title,instrument:job.instrument,kind:job.preview_limit?'preview':'full',created_at:new Date(job.created_at*1000)},questions:QUESTIONS});
   }
   if(route==='/api/billing')return json(res,200,{tier:'pro',status:'active',period_end:new Date((now+20*86400)*1000).toISOString(),
     cancel_at_period_end:false,manage_url:'https://whop.com/@me/settings/memberships/',quota:{}});
@@ -101,6 +104,10 @@ http.createServer(async(req,res)=>{
       return json(res,400,{detail:'Action indisponible dans la démo locale.'});
     }
     const id=url.searchParams.get('id');
+    // Paywall : test « morceau à l'unité 4,99 € » (variante affichée dans la démo), crédit de démonstration.
+    if(url.searchParams.get('unlock')==='1')return json(res,200,{songs_week:null,previews_left:1,free_previews:3,pricing_group:'oneshot',
+      song:{price:4.99,currency:'eur',available:Boolean(id),purchased:false},
+      credit:process.env.DEMO_CREDIT?{code:'TAB-DEMO-2026',amount:4.99,until:new Date((now+6*86400)*1000).toISOString()}:null});
     if(url.searchParams.get('comparison')==='1')return json(res,200,{token:'demo',versions,selected:choices[id]||null});
     const kind=url.searchParams.get('download');
     if(Object.hasOwn(files,kind)){

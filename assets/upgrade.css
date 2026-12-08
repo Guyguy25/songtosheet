@@ -79,7 +79,9 @@ body:has(#pricing-view:not(.hidden)) #public-footer nav a:hover { color: #fff; }
   outline-offset: 3px;
 }
 
-.upgrade-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.upgrade-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; margin-inline: auto; }
+/* Paywall du test « morceau à l'unité » : trois cartes (4,99 €, Starter, Pro). */
+.upgrade-grid.has-song { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
 .upgrade-card {
   position: relative;
   display: flex;
@@ -129,7 +131,19 @@ body:has(#pricing-view:not(.hidden)) #public-footer nav a:hover { color: #fff; }
 .upgrade-price span { font-size: 14px; font-weight: 650; }
 .upgrade-charge, .upgrade-saving { margin: 5px 0 0; font-size: 13px; color: var(--upgrade-muted); }
 .upgrade-saving { color: var(--upgrade-mark); font-weight: 750; }
-.upgrade-grid:has([data-plan-saved]:not([hidden])) .upgrade-card:last-child .upgrade-charge { margin-bottom: 38px; }
+.upgrade-grid:has([data-plan-saved]:not([hidden])) .upgrade-song .upgrade-charge { margin-bottom: 23px; }
+.upgrade-song {
+  --upgrade-mark: #9fe3c2;
+  background: linear-gradient(150deg, #1d2a27, #211a2d);
+  border-color: #3f7a63;
+}
+.upgrade-song .upgrade-card-badge { background: #b8f0d4; color: #0f3a2a; }
+.upgrade-song .upgrade-charge { color: #b8f0d4; font-weight: 750; }
+.upgrade-song .upgrade-plan-action { background: #2f8a65; border-color: #2f8a65; color: #fff; }
+.upgrade-song-hint { margin: -4px 0 12px; color: var(--upgrade-mark); font-size: 12.5px; font-weight: 750; }
+.upgrade-credit { max-width: 760px; margin: 0 auto 18px; padding: 12px 16px; border: 1px solid #3f7a63; border-radius: 14px; background: #1d2a27; color: #dff7ec; font-size: 13.5px; line-height: 1.55; text-align: center; }
+.upgrade-credit-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; color: #fff; }
+.upgrade-credit-copy { margin-left: 4px; padding: 3px 10px; border: 1px solid #6fbf9c; border-radius: 999px; background: transparent; color: #dff7ec; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
 .upgrade-limit {
   border-top: 1px solid var(--upgrade-rule);
   margin: 18px 0 12px;
@@ -156,7 +170,8 @@ body:has(#pricing-view:not(.hidden)) #public-footer nav a:hover { color: #fff; }
   .upgrade-pricing { padding-inline: 16px; padding-bottom: 36px; }
   .upgrade-grid { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
   .upgrade-description { min-height: 0; }
-  .upgrade-grid:has([data-plan-saved]:not([hidden])) .upgrade-card:last-child .upgrade-charge { margin-bottom: 0; }
+  .upgrade-grid.has-song { grid-template-columns: 1fr; max-width: 460px; }
+  .upgrade-grid:has([data-plan-saved]:not([hidden])) .upgrade-song .upgrade-charge { margin-bottom: 0; }
 }
 
 @media (max-width: 650px) {
@@ -239,6 +254,9 @@ body:has(.unlock-dialog[open]) { overflow: hidden; }
 .unlock-proof { margin: 14px 0 0; color: #d6c9e7; font-size: 13px; text-align: center; }
 .unlock-proof b { color: #fff; }
 .unlock-reassure { margin: 10px 0 0; color: #b9abcf; font-size: 12px; line-height: 1.45; text-align: center; }
+.unlock-later { display: block; margin: 12px auto 0; padding: 6px 12px; border: 0; background: none; color: #cfc3e6; font: inherit; font-size: 13.5px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.unlock-later:hover { color: #fff; }
+.unlock-dialog.has-offers .unlock-later { display: none; }
 .unlock-left { margin: 8px 0 0; color: #f6c77a; font-size: 12.5px; font-weight: 700; text-align: center; }
 .unlock-dialog.has-offers :is(.unlock-reassure, .unlock-left, .unlock-proof) { display: none; }
 .unlock-primary {
@@ -276,3 +294,4 @@ body:has(.unlock-dialog[open]) { overflow: hidden; }
 .flow-score-continuation .flow-paywall-progress { background: #ffffff35; }
 .upgrade-notice{max-width:760px;margin:0 auto 18px;padding:12px 16px;border-radius:12px;background:#fff4e5;color:#7a4b12;font-size:14px;font-weight:650;text-align:center}
 .upgrade-notice[hidden]{display:none}
+.upgrade-currency { margin: 16px auto 0; max-width: 760px; color: #c9bfd8; font-size: 12.5px; line-height: 1.5; text-align: center; }

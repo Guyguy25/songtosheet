@@ -117,11 +117,18 @@ def engines():
     return loaded
 
 
-def run_drain(cache=Path("/tmp/songtosheet-cache"), time_budget=570, idle_wait=0):
+def run_drain(cache=Path("/tmp/songtosheet-cache"), time_budget=570, idle_wait=0, on_job=None):
     """Process the queue until it is empty. Returns the number of jobs taken.
 
     time_budget stays under process_queue's 600 s timeout."""
     import time
+
+    if idle_wait == 0:
+        # Woken for a job that already waits: YourMT3+ serves it before any warm-up pass.
+        try:
+            JOB_FLAG.touch()
+        except OSError:
+            pass
 
     from track_worker import drain, make_call
 
@@ -137,9 +144,133 @@ def run_drain(cache=Path("/tmp/songtosheet-cache"), time_budget=570, idle_wait=0
     call, session = make_call(os.environ["SITE_URL"], os.environ["TRACK_WORKER_TOKEN"])
     with session:
         taken = drain(call, loaded, cache, time_budget=time_budget - (time.monotonic() - started),
-                      warm=warming.join, idle_wait=idle_wait)
+                      warm=warming.join, idle_wait=idle_wait, **({"on_job": on_job} if on_job else {}))
     seconds = time.monotonic() - started + 5  # + the 5 s idle window before shutdown
     # L4 + 8 cores + 16 GiB ≈ 0.000362 $/s (A10: ~25 % more); container boot not included.
     print(f"process_queue: {seconds:.0f}s de machine pour {taken} demande(s), coût estimé "
           f"{100 * seconds * 0.000362:.2f} centime(s) de dollar (hors démarrage du conteneur)", flush=True)
     return taken
+
+
+# --- GPU dispatch -------------------------------------------------------------------------
+#
+# A GPU call can wait minutes for capacity ("waiting to be scheduled on [GPU_L4, ...]") while a
+# job then takes ~18 s. One dispatcher (a small CPU function) launches the GPU call, watches it
+# start, and moves the work to other GPU types after START_TIMEOUT seconds. A shared state
+# (a Modal Dict) makes sure no second GPU call is launched while one waits or runs.
+
+START_TIMEOUT = 20
+PENDING_TTL = 180     # a call announced as waiting for longer is considered lost
+RUNNING_TTL = 620     # process_queue's 600 s timeout, plus a margin
+SECOND_CONTAINER_AFTER = 45  # a container busy this long is probably on a long job
+JOB_FLAG = Path(os.getenv("TRACK_JOB_FLAG", "/tmp/songtosheet-job-waiting"))
+
+
+def engine_busy(entry, now):
+    """Why no new GPU call should start (a short reason), or None."""
+    if not entry:
+        return None
+    since = now - entry.get("since", 0)
+    if entry.get("state") == "pending" and since < PENDING_TTL:
+        return f"un appel attend déjà un GPU depuis {since:.0f}s"
+    if entry.get("state") == "running" and since < RUNNING_TTL:
+        # The running container claims the next job itself, unless it is stuck on a long one.
+        job_since = entry.get("job_since")
+        if job_since is None or now - job_since < SECOND_CONTAINER_AFTER:
+            return f"un conteneur tourne déjà ({entry.get('container', '?')})"
+    return None
+
+
+def update_engine(store, request, **fields):
+    """Update the shared entry only while it still describes this container's call."""
+    entry = store.get("engine") or {}
+    if entry.get("request") == request:
+        store["engine"] = {**entry, **fields}
+
+
+def take_lock(state, now, owner, ttl=START_TIMEOUT + 15):
+    """One dispatcher at a time; a lock older than ttl is stale and taken over."""
+    try:
+        if state.put("dispatch-lock", {"owner": owner, "at": now}, skip_if_exists=True):
+            return True
+    except TypeError:  # older Modal client without skip_if_exists
+        pass
+    lock = state.get("dispatch-lock")
+    if lock and lock.get("owner") != owner and now - lock.get("at", 0) < ttl:
+        return False
+    state["dispatch-lock"] = {"owner": owner, "at": now}
+    return True
+
+
+def dispatch(state, spawn_main, spawn_fallback, *, idle_wait=0, clock=None, sleep=None, owner=None):
+    """Launch process_queue unless one already waits or runs; fall back to other GPUs after
+    START_TIMEOUT s without a start. spawn_*(idle_wait, spawned_at, request) -> call with
+    .cancel(). Returns what happened, for the logs and the tests."""
+    import time
+    import uuid
+
+    clock, sleep = clock or time.time, sleep or time.sleep
+    owner = owner or uuid.uuid4().hex[:12]
+    now = clock()
+    if not take_lock(state, now, owner):
+        return "skipped: un autre répartiteur est en cours"
+    try:
+        reason = engine_busy(state.get("engine"), now)
+        if reason:
+            return f"skipped: {reason}"
+        spawned_at = now
+        for attempt, spawn in (("main", spawn_main), ("fallback", spawn_fallback)):
+            request = f"{owner}-{attempt}"
+            state["engine"] = {"state": "pending", "since": clock(), "request": request, "gpus": attempt}
+            call = spawn(idle_wait, spawned_at, request)
+            deadline = clock() + START_TIMEOUT
+            while clock() < deadline:
+                if state.get(f"started:{request}"):
+                    return f"started: {attempt} après {clock() - spawned_at:.0f}s"
+                sleep(1)
+            if attempt == "fallback":
+                # Leave it queued at Modal: it starts as soon as one of these GPUs frees up.
+                return f"waiting: aucun GPU après {clock() - spawned_at:.0f}s, appel de secours maintenu"
+            try:
+                call.cancel()
+            except Exception as error:
+                print(f"dispatch: annulation impossible : {error}", flush=True)
+            if state.get(f"started:{request}"):  # it started while being cancelled: the job is retried
+                print("dispatch: l'appel principal a démarré pendant son annulation", flush=True)
+            print(f"dispatch: pas de GPU L4/A10G en {START_TIMEOUT}s, relance sur T4/A10G/L40S", flush=True)
+    finally:
+        try:
+            if (state.get("dispatch-lock") or {}).get("owner") == owner:
+                state.pop("dispatch-lock")
+        except Exception:
+            pass
+
+
+def gpu_name():
+    import subprocess
+
+    try:
+        result = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+                                capture_output=True, text=True, timeout=10)
+        return result.stdout.strip().splitlines()[0] if result.stdout.strip() else "inconnu"
+    except (OSError, subprocess.SubprocessError):
+        return "inconnu"
+
+
+def announce_start(state, request, spawned_at, clock=None):
+    """Called first thing in the GPU container: mark the call started, log GPU, wait and container."""
+    import time
+
+    clock = clock or time.time
+    now = clock()
+    container = os.environ.get("MODAL_TASK_ID", "local")
+    gpu = gpu_name()
+    wait = now - spawned_at if spawned_at else None
+    if request:
+        state[f"started:{request}"] = now
+    state["engine"] = {"state": "running", "since": now, "container": container, "gpu": gpu, "request": request}
+    os.environ["TRACK_ENGINE_TAG"] = f"conteneur {container} · GPU {gpu}"
+    print(f"process_queue: GPU attribué {gpu} · attente GPU "
+          f"{'inconnue' if wait is None else f'{wait:.1f}s'} · conteneur {container} · appel {request or '-'}",
+          flush=True)
+    return container, gpu, wait

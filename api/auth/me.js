@@ -35,7 +35,9 @@ module.exports=async(req,res)=>{
       if(Object.keys(update).length)(await database()).collection('users').updateOne({_id:user._id},{$set:update}).catch(()=>{});
       // Starter: when the next whole song is available (open 24-hour window), shown on the CTAs.
       const until=publicUser(user).plan==='starter'?await starterUntil(await database(),user._id).catch(()=>null):null;
-      return json(res,200,{user:{...publicUser(user),...(until?{starter_until:until}:{})}});
+      // Fournisseurs de connexion aussi pour un compte connecté : après une déconnexion sans rechargement,
+      // la page de connexion doit toujours proposer « Continuer avec Google ».
+      return json(res,200,{user:{...publicUser(user),...(until?{starter_until:until}:{})},oauth:available()});
     }
     if(!user)return json(res,401,{detail:'Connexion requise.'});
     // Account made with Google / Apple: the phone number (and SMS consent) asked at sign-up, given once.

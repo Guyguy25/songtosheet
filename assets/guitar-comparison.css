@@ -186,3 +186,7 @@
   .cmp-dock-keys .sp-keyboard svg { width:560px; min-width:560px; }
   .has-dock-keys .cmp-dock-learn-btn { min-height:38px; margin-bottom:8px; font-size:14px; }
 }
+
+/* Version déjà choisie : marquée comme telle, mais toujours cliquable pour y revenir. */
+.guitar-comparison .guitar-option-vote.is-chosen{border:1.5px solid #7549eb;background:#fff;color:#5a36c4;box-shadow:none}
+.guitar-comparison .guitar-option-vote.is-chosen:hover{background:#f6f1ff}

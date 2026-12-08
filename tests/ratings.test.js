@@ -88,3 +88,13 @@ test('un compte sans jour de passage enregistré ne fait pas planter les retours
   const r=retention([{_id:'x',created_at:new Date('2026-11-20T09:00:00Z')}],since,now);
   assert.equal(r.d7_cohort,1);assert.equal(r.d7_back,0);assert.equal(r.returning,0);
 });
+
+test('note dans la page : une seule fois par morceau, versions comprises',()=>{
+  const {canRate}=require('../lib/ratings');
+  const done={_id:'j',status:'completed'};
+  assert.equal(canRate(done,[]),true);
+  assert.equal(canRate({...done,status:'processing'},[]),false,'pas encore prête');
+  assert.equal(canRate({...done,guest_expires_at:new Date()},[]),false,'sans compte');
+  assert.equal(canRate(done,[{rating:{score:4}}]),false,'une version déjà notée');
+  assert.equal(canRate(done,[{rating_dismissed_at:new Date()}]),false,'refusée');
+});

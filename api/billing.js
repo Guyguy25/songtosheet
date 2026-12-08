@@ -4,6 +4,7 @@ const {effectiveTier}=require('../lib/billing');
  * SongToSheet billing endpoint (one function: Vercel's free plan counts functions).
  *   GET  /api/billing                    → the signed-in account's plan, status and quota
  *   POST /api/billing {action:'checkout', plan, period} → a Whop checkout linked to the account
+ *   POST /api/billing {action:'checkout', plan:'song', preview} → one song, 4,99 € once (lib/song-purchase.js)
  *   POST /api/billing?webhook=whop        → Whop webhook (signed), updates the account's plan
  */
 const {database}=require('../lib/mongodb');
@@ -11,6 +12,7 @@ const {authenticated,json,allowed}=require('../lib/session');
 const {fail}=require('../lib/authorization');
 const {verifyWebhook,entitlement}=require('../lib/billing');
 const store=require('../lib/billing-store');
+const songs=require('../lib/song-purchase');
 
 const CHECKOUT_PLANS={
   starter:{monthly:'plan_IDC4CtmdcNpi7',annual:'plan_tSyrCMbVC4Tc5'},
@@ -60,7 +62,15 @@ async function webhook(req,res){
     catch(error){if(!object)throw error;console.error('billing webhook: using the signed event',error.message);}
   }
   // Metadata set at checkout (the account id) is kept even if the API copy lacks it.
-  const granted=entitlement({...membership,metadata:{...(object?.metadata||{}),...(membership?.metadata||{})}});
+  const merged={...membership,metadata:{...(object?.metadata||{}),...(membership?.metadata||{})}};
+  // One song bought once (4,99 €): recorded apart from the subscriptions.
+  if(await songs.applySongMembership(db,merged,{whop:process.env.WHOP_API_KEY?store.whop:null})){
+    await db.collection('billing_events').updateOne({_id:eventId},{$set:{processed:true,
+      type:String(event.type||''),received_at:new Date()}},{upsert:true});
+    console.log('billing webhook',event.type,'song',merged.status);
+    return json(res,200,{ok:true,song:true});
+  }
+  const granted=entitlement(merged);
   if(!granted)return json(res,200,{ok:true,ignored:true});
   const userId=await store.applyEntitlement(db,granted);
   await db.collection('billing_events').updateOne({_id:eventId},{$set:{processed:true,
@@ -71,6 +81,13 @@ async function webhook(req,res){
 
 async function checkout(req,res,user){
   const {plan,period}=req.body||{};
+  if(plan==='song'){
+    const result=await songs.songCheckout(await database(),user,req.body?.preview,{whop:store.whop,variant:req.body?.variant});
+    return json(res,result.status,result.body);
+  }
+  // Lifetime is no longer sold to new customers (its cost per song is not yet known);
+  // the lifetime accesses already sold stay valid.
+  if(plan==='lifetime')return json(res,410,{detail:'L’offre à vie n’est plus proposée. Choisis Starter ou Pro.',reason:'retired'});
   const planId=CHECKOUT_PLANS[plan]?.[plan==='lifetime'?'once':period==='annual'?'annual':'monthly'];
   if(!planId)return json(res,400,{detail:'Offre inconnue.'});
   // Only upgrades: the same or a lower plan would be billed twice.
@@ -100,7 +117,10 @@ module.exports=async(req,res)=>{
     const user=await authenticated(req);
     if(!user)return json(res,401,{detail:'Connecte-toi pour gérer ton abonnement.',login:true});
     const db=await database();
-    if(req.method==='GET')return json(res,200,await store.summary(db,user));
+    if(req.method==='GET'){
+      const [summary,songs_bought]=await Promise.all([store.summary(db,user),songs.purchasesOf(db,user._id)]);
+      return json(res,200,{...summary,songs_bought});
+    }
     if(req.body?.action==='checkout')return await checkout(req,res,user);
     return json(res,400,{detail:'Action inconnue.'});
   }catch(error){

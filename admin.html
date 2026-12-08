@@ -60,7 +60,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{display:block;height:5px;margin-top:5px;border-radius:3px;background:#f1edf8;max-width:160px}
 .bar span{display:block;height:100%;border-radius:3px;background:var(--purple)}
 .pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
-.pill.free{background:#f1edf8;color:var(--muted)}.pill.starter{background:var(--amber-soft);color:var(--amber)}.pill.pro,.pill.lifetime{background:var(--green-soft);color:var(--green)}
+.pill.free{background:#f1edf8;color:var(--muted)}.pill.song{background:#e3f6ec;color:#1f7a52}.pill.starter{background:var(--amber-soft);color:var(--amber)}.pill.pro,.pill.lifetime{background:var(--green-soft);color:var(--green)}
 .email{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .muted{color:var(--muted)}
 .links{display:grid;gap:8px}
@@ -160,7 +160,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     </div>
   </div>
   <nav class="nav" id="nav" aria-label="Sections">
-    <a href="#apercu">Vue d’ensemble</a><a href="#tunnel">Tunnel</a><a href="#utilisateurs">Utilisateurs<small id="nav-users">–</small></a><a href="#sons">Sons<small id="nav-songs">–</small></a>
+    <a href="#apercu">Vue d’ensemble</a><a href="#tunnel">Tunnel</a><a href="#utilisateurs">Utilisateurs<small id="nav-users">–</small></a><a href="#sons">Sons<small id="nav-songs">–</small></a><a href="#prix">Test prix</a><a href="#avis">Avis</a>
     <a href="#retours">Retours & notes</a><a href="#acquisition">Acquisition</a><a href="#jeu">Mode jeu</a><a href="#liens">Liens</a>
   </nav>
   <div id="content"></div>
@@ -318,7 +318,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         ${kpi('Comptes revenus',num(r.returning),`Revenus sur la période un autre jour que leur inscription · ${num(r.returning_days)} jours de retour`)}
         ${kpi('Revenus le lendemain',pct(r.d1),`${num(r.d1_back)} sur ${num(r.d1_cohort)} inscrits de la période (J+1)`)}
         ${kpi('Revenus sous 7 jours',pct(r.d7),`${num(r.d7_back)} sur ${num(r.d7_cohort)} inscrits d’au moins 7 jours`)}
-        ${kpi('Pop-ups affichées',num(rated.shown||0),`${pct(rated.answer_rate)} ont noté · ${num(rated.dismissed)} fermées sans note`)}
+        ${kpi('Demandes de note affichées',num(rated.shown||0),`${pct(rated.answer_rate)} ont noté · ${num(rated.dismissed)} fermées sans note`)}
         ${kpi('Note moyenne',rated.count?`${String(rated.average).replace('.',',')} / 5`:'—',rated.count?`Sur ${num(rated.count)} générations notées`:'Pas encore de note sur la période',true)}
       </div>
       ${r.tracked_since?'<p class="note">Les jours de passage sont enregistrés depuis la mise en ligne de ce suivi : les chiffres de retour se remplissent à partir de maintenant.</p>':''}
@@ -379,6 +379,16 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         <td class="n">${num(x.paid)}<span class="rate-cell">${pct(x.paid_rate)} du paywall</span></td>
         <td class="n">${pct(x.overall_rate)}</td></tr>`).join('')
         :'<tr><td colspan="7" class="muted">Pas encore de visiteur sur cette période.</td></tr>'}
+      </tbody></table></div></div>
+      <div class="panel" style="margin-top:14px"><h2>Tunnel par langue et pays</h2><p>Mêmes étapes, par langue d’interface (FR / EN) et zone du visiteur. Les prix sont affichés en euros partout : si le paywall est vu mais que le paiement s’effondre dans une zone, regarde d’abord le paiement Whop (devise, moyens de paiement). La langue n’est connue que pour les visites depuis le 8 décembre 2026.</p>
+      <div class="table-wrap"><table><thead><tr><th>Langue · zone</th><th class="n">Landing</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Paywall vu</th><th class="n">Paiements</th><th class="n">Landing → paiement</th></tr></thead><tbody>
+      ${(t.segments||[]).length?t.segments.map(x=>`<tr><td>${esc(x.key)}</td><td class="n">${num(x.landing)}</td>
+        <td class="n">${num(x.generated)}<span class="rate-cell">${pct(x.generated_rate)} de la landing</span></td>
+        <td class="n">${num(x.account)}<span class="rate-cell">${pct(x.account_rate)} de la landing</span></td>
+        <td class="n">${num(x.paywall)}<span class="rate-cell">${pct(x.paywall_rate)} des comptes</span></td>
+        <td class="n">${num(x.paid)}<span class="rate-cell">${pct(x.paid_rate)} du paywall</span></td>
+        <td class="n">${pct(x.overall_rate)}</td></tr>`).join('')
+        :'<tr><td colspan="7" class="muted">Pas encore de visiteur sur cette période.</td></tr>'}
       </tbody></table></div></div>`;
   }
   function paintTunnel(){
@@ -430,7 +440,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
   const USER_FILTERS=[
     ['all','Tous',()=>true],
     ['period','Inscrits sur la période',u=>new Date(u.created_at)>=new Date(data.since)],
-    ['paying','Payants',u=>u.plan!=='free'],
+    ['paying','Payants',u=>u.plan!=='free'||Boolean(u.song)],
     ['back','Revenus',u=>u.return_days>0],
     ['generated','Ont généré',u=>u.previews+u.full>0],
     ['never','Jamais généré',u=>u.previews+u.full===0],
@@ -459,7 +469,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
           ${u.phone?`<div class="contact line2"><a href="tel:${esc(u.phone)}">${esc(u.phone)}</a> · <a href="https://wa.me/${esc(u.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp</a>${u.consent?' · <span class="pill pro">Accord</span>':''}</div>`:''}</td>
         <td class="muted">${date(u.created_at)}</td>
         <td>${u.source==='direct'?'Direct':label('source',u.source)}${u.content?`<div class="line2">${esc(u.content)}</div>`:''}<div class="line2">${[u.device,u.country?country(u.country):''].filter(Boolean).join(' · ')}</div></td>
-        <td><span class="pill ${esc(u.plan)}">${esc(PLAN_LABEL[u.plan]||u.plan)}</span></td>
+        <td>${u.song&&u.plan==='free'?'<span class="pill song">À l’unité</span>':`<span class="pill ${esc(u.plan)}">${esc(PLAN_LABEL[u.plan]||u.plan)}</span>`}${u.song?`<div class="line2">${num(u.song.count)} × 4,99 € · ${date(u.song.last_at)}</div>`:''}</td>
         <td class="n">${num(u.previews)}</td><td class="n">${num(u.full)}</td><td class="n">${num(u.plays)}</td>
         <td>${u.last_job_at?`<div class="email" style="max-width:220px" title="${esc(u.last_job)}">${esc(u.last_job||'Sans titre')}</div><div class="line2">${ago(u.last_job_at)}</div>`:'<span class="muted">—</span>'}</td>
         <td>${u.last_seen_at?`${ago(u.last_seen_at)}`:'<span class="muted">—</span>'}</td>
@@ -514,6 +524,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         ${kpi('Utilisateurs actifs',num(k.active_users),'Comptes ayant généré sur la période')}
         ${kpi('Activation',pct(k.activation),'Des nouveaux inscrits ont lancé une génération')}
         ${kpi('Abonnés payants',num(k.paying),`${num(k.starter)} Starter · ${num(k.pro)} Pro · ${num(k.lifetime)} Lifetime · ${num(k.new_paying)} nouveaux`)}
+        ${kpi('Achats à l’unité',num(k.songs_sold||0),`${num(k.song_buyers||0)} acheteur(s) · ${String(k.songs_revenue||0).replace('.',',')} € encaissés sur la période · ${num(k.all_paying||0)} payant(s) au total`)}
         ${kpi('Revenu mensuel estimé',`${num(k.mrr)} €`,`Prix mensuels pleins · inscrit → payant : ${pct(k.signup_to_paid)}`,true)}
       </div>
       <div class="grid">
@@ -524,8 +535,12 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
       <section class="section" id="utilisateurs"><div class="section-head"><h2>Utilisateurs</h2><p>Tous les comptes depuis le début, avec leur activité. Recherche, filtres et tri.</p></div>${usersSection()}
         <div class="panel" style="margin-top:14px"><h2>Comptes supprimés à la main</h2><p>Sons, visites et abonnements restés en base après la suppression d’un compte directement dans <code>users</code>. Le nettoyage arrête d’abord leurs renouvellements Whop, puis efface tout pour que les KPI ne comptent plus ces comptes.</p><div id="orphans"><button type="button" class="btn" id="orphans-scan">Analyser</button></div></div></section>
       <section class="section" id="sons"><div class="section-head"><h2>Sons</h2><p>Ce qui est écouté et généré sur la période.</p></div>${sounds()}</section>
-      <section class="section" id="retours"><div class="section-head"><h2>Retours & notes</h2><p>Qui revient un autre jour, et la note donnée via la pop-up de retour. <a href="/app?noter" target="_blank" rel="noopener">Voir la pop-up ↗</a></p></div>
+      <section class="section" id="retours"><div class="section-head"><h2>Retours & notes</h2><p>Qui revient un autre jour, et la note donnée dans la page (fin de l’aperçu écouté, PDF téléchargé). <a href="/app?noter" target="_blank" rel="noopener">Voir la demande de note ↗</a></p></div>
         ${data.returning?returning(data.returning,data.ratings):''}</section>
+      <section class="section" id="prix"><div class="section-head"><h2>Test prix : « Ce morceau uniquement » à 4,99 €</h2><p>Test A/B tiré au hasard au premier paywall vu. Témoin : Starter / Pro. Variante : + un morceau à 4,99 € (paiement unique), déductible d’un abonnement pendant 7 jours. Critère : la contribution nette par visiteur du paywall, pas le taux de clic.</p></div>
+        <div class="panel" id="prix-box"><div class="state">Chargement…</div></div></section>
+      <section class="section" id="avis"><div class="section-head"><h2>Campagne « ton avis contre un mois de Starter »</h2><p>Mail envoyé une seule fois aux comptes gratuits (email vérifié, pas désabonnés). Chaque réponse active 30 jours de Starter, sans Whop.</p></div>
+        <div class="panel" id="avis-box"><div class="state">Chargement…</div></div></section>
       <section class="section" id="acquisition"><div class="section-head"><h2>Acquisition</h2><p>D’où viennent les visiteurs, et ce qu’ils font.</p></div>
         <div class="panel" id="breakdown">${breakdown()}</div></section>
       <section class="section" id="jeu"><div class="section-head"><h2>Mode jeu</h2><p>Joueurs et niveaux terminés sur la période.</p></div>
@@ -546,9 +561,72 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
       $('tunnel-videos').addEventListener('input',event=>{try{localStorage.setItem(videosKey(),event.target.value);}catch{}paintTunnel();});
     }
     paintUsers();
+    loadFeedback();
+    loadPricing();
     $('user-search').addEventListener('input',event=>{userView.query=event.target.value;userView.shown=50;paintUsers();});
     $('user-sort').addEventListener('change',event=>{userView.sort=event.target.value;paintUsers();});
     if(location.hash&&!render.scrolled){render.scrolled=true;document.querySelector(location.hash)?.scrollIntoView();}
+  }
+
+  // Test A/B « morceau à l'unité 4,99 € » (lib/song-purchase.js).
+  async function loadPricing(){
+    const box=$('prix-box');if(!box)return;
+    try{
+      const response=await fetch('/api/admin/prix?jours='+days,{credentials:'same-origin'});
+      if(!response.ok)throw new Error();
+      const t=await response.json();
+      const euro=v=>`${String((Math.round((v||0)*100)/100).toFixed(2)).replace('.',',')} €`;
+      const g=t.groups,c=g.control,o=g.oneshot;
+      const row=(label,a,b)=>`<tr><td>${label}</td><td>${a}</td><td>${b}</td></tr>`;
+      const total=c.viewers+o.viewers;
+      const verdict=total<200?`<b>Pas encore de conclusion possible</b> : ${num(total)} visiteur(s) du paywall dans le test. Il en faut quelques centaines par groupe pour trancher.`
+        :o.per_viewer>c.per_viewer?`La variante rapporte plus par visiteur du paywall (${euro(o.per_viewer)} contre ${euro(c.per_viewer)}). Vérifie que le taux d’abonnés ne s’effondre pas avant de la garder.`
+        :`Le témoin rapporte autant ou plus par visiteur du paywall (${euro(c.per_viewer)} contre ${euro(o.per_viewer)}).`;
+      box.innerHTML=`<div class="kpis">
+          ${kpi('Visiteurs du paywall',num(total),`${num(c.viewers)} témoin · ${num(o.viewers)} variante · ${Math.round(t.share*100)} % en variante`)}
+          ${kpi('Morceaux vendus',num(o.songs),`${num(o.song_buyers)} acheteur(s) · ${num(o.refunded)} remboursé(s)`)}
+          ${kpi('Passés à l’abonnement sous 7 j',num(o.upgraded_7d),'Après un achat à l’unité (crédit de 4,99 €)')}
+          ${kpi('Contribution par visiteur',`${euro(o.per_viewer)} / ${euro(c.per_viewer)}`,'Variante / témoin, après TVA 20 % et frais Whop (6 % + 0,30)',true)}
+        </div>
+        <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th></th><th>Témoin (Starter / Pro)</th><th>Variante (+ 4,99 €)</th></tr></thead><tbody>
+          ${row('Visiteurs du paywall',num(c.viewers),num(o.viewers))}
+          ${row('Achats à l’unité','—',`${num(o.songs)} (${num(o.song_buyers)} compte·s)`)}
+          ${row('Nouveaux abonnés',`${num(c.subscribers)} (${pct(c.subscriber_rate)})`,`${num(o.subscribers)} (${pct(o.subscriber_rate)})`)}
+          ${row('Payeurs (tous)',pct(c.payer_rate),pct(o.payer_rate))}
+          ${row('Revenu TTC (1er paiement)',euro(c.revenue),euro(o.revenue))}
+          ${row('Contribution nette',euro(c.contribution),euro(o.contribution))}
+          ${row('<b>Contribution par visiteur du paywall</b>',`<b>${euro(c.per_viewer)}</b>`,`<b>${euro(o.per_viewer)}</b>`)}
+        </tbody></table></div>
+        <p class="muted" style="margin-top:10px">${verdict} Contribution par paiement : morceau ${euro(t.contribution_unit.song)}, Starter ${euro(t.contribution_unit.starter)}, Pro ${euro(t.contribution_unit.pro)}. Les abonnements sont comptés sur leur premier paiement : surveille aussi les renouvellements M1-M3 avant de décider.</p>`;
+    }catch{box.innerHTML='<div class="state">Le test prix n’a pas pu se charger.</div>';}
+  }
+
+  // Campagne « ton avis contre un mois de Starter » (lib/feedback-offer.js).
+  async function loadFeedback(note=''){
+    const box=$('avis-box');if(!box)return;
+    try{
+      const response=await fetch('/api/admin/avis',{credentials:'same-origin'});
+      if(!response.ok)throw new Error();
+      const f=await response.json();
+      const p=f.preview||{};
+      const bars=id=>{const c=f.count[id]||{},total=Math.max(1,...Object.values(c));const names=f.labels[id]?.options||{};
+        return `<div><h3 style="margin:0 0 8px;font-size:13.5px">${esc(f.labels[id]?.label||id)}</h3><ul class="facts">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<li>${esc(names[k]||k)} : <b>${num(n)}</b></li>`).join('')}</ul></div>`;};
+      const text=(a,id)=>a?.[id]?`<div class="muted" style="margin-top:4px"><b>${esc(f.labels[id].label)}</b> ${esc(a[id])}</div>`:'';
+      box.innerHTML=`<div class="kpis">
+          ${kpi('Mails envoyés',num(f.sent),p.enabled===false?'Resend non configuré (RESEND_API_KEY / EMAIL_FROM)':`${num(p.audience||0)} compte(s) gratuit(s) pas encore contacté(s) · ${num(p.excluded_paid||0)} payant(s) exclu(s)`)}
+          ${kpi('Réponses',num(f.answered),`${pct(Math.round(f.answer_rate*1000)/10)} des mails envoyés`)}
+          ${kpi('« Très déçu » si Tablurio disparaissait',f.answered?pct(Math.round(f.very_disappointed*1000)/10):'—','Repère : au-dessus de 40 %, le produit a trouvé son marché')}
+          ${kpi('Mois Starter en cours',num(f.gifts_active),`${num(f.converted)} ont payé après avoir répondu`,true)}
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn" id="avis-send" ${p.enabled===false||!p.audience?'disabled':''}>Envoyer à ${num(p.audience||0)} compte(s)</button>
+          ${note?`<span>${note}</span>`:''}
+        </div>
+        ${f.answered?`<div class="split" style="margin-top:16px">${['disappointed','hesitation','source','before','instrument','level'].map(bars).join('')}</div>
+        <h3 style="margin:18px 0 8px;font-size:14px">Dernières réponses</h3>
+        <ul class="facts">${f.recent.map(r=>`<li><b>${esc(r.pseudo||r.email)}</b> <span class="muted">${esc(r.email)} · ${date(r.at)}${r.phone?` · 📞 ok pour un appel : ${esc(r.phone)}`:''}</span>
+          ${text(r.answers,'worst_song')}${text(r.answers,'one_change')}</li>`).join('')}</ul>`:''}`;
+    }catch{box.innerHTML='<div class="state">La campagne n’a pas pu se charger.</div>';}
   }
 
   document.addEventListener('click',async event=>{
@@ -584,6 +662,24 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         $('orphans').innerHTML=`<p>${num(r.accounts)} compte(s) nettoyé(s) : ${num(r.songs)} son(s) et ${num(r.visits)} visite(s) effacés, ${num(r.renewals_stopped)} renouvellement(s) Whop arrêté(s).${r.renewals_failed.length?` <b>${num(r.renewals_failed.length)} compte(s) gardé(s)</b> : Whop n’a pas pu arrêter leur abonnement, fais-le depuis Whop puis relance.`:''}</p><button type="button" class="btn" id="orphans-scan">Analyser à nouveau</button>`;
         load();
       }catch{$('orphans').innerHTML='<p>Le nettoyage n’a pas pu se faire. Réessaie.</p><button type="button" class="btn" id="orphans-scan">Analyser</button>';}
+      return;
+    }
+    if(event.target.closest('#avis-send')){
+      const button=event.target.closest('#avis-send');
+      if(!confirm('Envoyer le mail « ton avis contre un mois de Starter » à tous les comptes gratuits pas encore contactés ? Ça ne peut pas être annulé.'))return;
+      button.disabled=true;
+      let sent=0,failed=0,remaining=0;
+      try{
+        do{
+          button.textContent=`Envoi… ${num(sent)} envoyé(s)`;
+          const response=await fetch('/api/admin/avis',{method:'POST',credentials:'same-origin'});
+          if(!response.ok)throw new Error();
+          const r=await response.json();
+          sent+=r.sent;failed+=r.failed;remaining=r.remaining;
+          if(r.failed||!r.sent)break;
+        }while(remaining>0);
+        loadFeedback(`${num(sent)} mail(s) envoyé(s)${failed?` · <b>${num(failed)} refusé(s) par Resend, relance l’envoi</b>`:''}${remaining&&!failed?` · ${num(remaining)} restant(s)`:''}`);
+      }catch{loadFeedback(`<b>L’envoi s’est arrêté après ${num(sent)} mail(s).</b> Relance-le : personne ne reçoit le mail deux fois.`);}
       return;
     }
     const copy=event.target.closest('[data-copy]');

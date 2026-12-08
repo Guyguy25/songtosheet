@@ -521,7 +521,9 @@
       if(!importing)media.pause();
       get('.track-link-pane')?.classList.toggle('hidden',mode!=='link');
       get('.track-file-pane').classList.toggle('hidden',mode!=='file');
-      get('.track-import-next').classList.toggle('hidden',mode==='link');
+      // Bouton toujours visible : coller un lien passe à la suite tout seul, mais si le champ est déjà
+      // rempli (retour en arrière, lien tapé à la main) on doit pouvoir continuer d'un clic.
+      get('.track-import-next').classList.remove('hidden');
       for(const tab of sourceTabs){
         const active=tab.dataset.sourceMode===mode;
         tab.setAttribute('aria-selected',String(active));

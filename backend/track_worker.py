@@ -39,10 +39,33 @@ def read_exports(folder, mapping):
             for key, name in mapping.items() if (folder / name).is_file()}
 
 
-# Whole songs (up to 10 minutes): a lighter voice track so it fits next to the score files.
+# Whole songs (up to 10 minutes): the voice track must fit next to the score files
+# (FULL_VOICE_LIMIT in base64, and 4 MB with the exports). It used to be always 24 kbit/s at 16 kHz,
+# which cuts everything above 8 kHz: a muffled voice, far below the preview's 64 kbit/s at 24 kHz.
+# Now the best step that fits the song's real length: a 3-4 min song keeps the preview's quality,
+# only very long songs go lower.
 FULL_SONG_SECONDS = 600
-FULL_VOICE_QUALITY = ("24k", "16000")
 FULL_VOICE_LIMIT = 2_600_000
+FULL_VOICE_STEPS = (("64k", "24000"), ("56k", "24000"), ("48k", "24000"), ("40k", "22050"),
+                    ("32k", "22050"), ("24k", "16000"))
+FULL_VOICE_BUDGET = 1_800_000  # raw bytes: below FULL_VOICE_LIMIT once in base64, room left for the exports
+
+
+def full_voice_steps(duration):
+    """Voice qualities to try for a whole song, best first, starting at the one that fits `duration`."""
+    if not duration or duration <= 0:
+        return FULL_VOICE_STEPS[-1:]
+    kbps = FULL_VOICE_BUDGET * 8 / min(duration, FULL_SONG_SECONDS) / 1000
+    fitting = [i for i, (bitrate, _) in enumerate(FULL_VOICE_STEPS) if int(bitrate[:-1]) <= kbps]
+    return FULL_VOICE_STEPS[fitting[0] if fitting else len(FULL_VOICE_STEPS) - 1:]
+
+
+def audio_seconds(path):
+    try:
+        import soundfile
+        return soundfile.info(str(path)).duration
+    except Exception:
+        return 0
 
 
 def encode_vocals(original, source, output, limit, bitrate="64k", rate="24000"):
@@ -359,11 +382,14 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                 # The isolated voice to play along, when the preview of this song had one.
                 vocals = directory / "full-vocals.mp3"
                 voice_checked = []
+                voice_steps = []
 
                 def keep_voice(original, stems):
-                    voice_checked.append(True)
+                    voice_checked.append((original, stems))
+                    voice_steps[:] = full_voice_steps(audio_seconds(stems / "vocals.wav"))
                     try:
-                        encode_vocals(original, stems / "vocals.wav", vocals, FULL_SONG_SECONDS, *FULL_VOICE_QUALITY)
+                        encode_vocals(original, stems / "vocals.wav", vocals, FULL_SONG_SECONDS, *voice_steps[0])
+                        print(f"{job['id']}: voix du morceau entier en {voice_steps[0][0]} / {voice_steps[0][1]} Hz", flush=True)
                     except Exception as error:
                         vocals.unlink(missing_ok=True)
                         print(f"{job['id']}: piste voix indisponible : {type(error).__name__}", flush=True)
@@ -382,10 +408,18 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                     except Exception as error:
                         print(f"{job['id']}: piste voix indisponible : {type(error).__name__}", flush=True)
                 exports = read_exports(folder, EXPORTS)
-                if vocals.is_file():
-                    voice = base64.b64encode(vocals.read_bytes()).decode("ascii")
-                    if len(voice) <= FULL_VOICE_LIMIT and sum(map(len, exports.values())) + len(voice) <= 4_000_000:
+                # Too big next to the exports: one quality step lower, until it fits (or no voice).
+                for step in ([None] + list(voice_steps[1:])) if vocals.is_file() else []:
+                    if step:
+                        try:
+                            original, stems = voice_checked[-1]
+                            encode_vocals(original, stems / "vocals.wav", vocals, FULL_SONG_SECONDS, *step)
+                        except Exception:
+                            break
+                    voice = base64.b64encode(vocals.read_bytes()).decode("ascii") if vocals.is_file() else ""
+                    if voice and len(voice) <= FULL_VOICE_LIMIT and sum(map(len, exports.values())) + len(voice) <= 4_000_000:
                         exports["vocals"] = voice
+                        break
                 count = meta["notes"] if isinstance(meta["notes"], int) else len(meta["notes"])
                 call("preview", **identity, duration=meta["duration"], preview_duration=meta["duration"],
                      note_count=count, exports=exports, engine=meta.get("engine"))

@@ -117,7 +117,10 @@ module.exports=async(req,res)=>{
     const user=await authenticated(req);
     if(!user)return json(res,401,{detail:'Connecte-toi pour gérer ton abonnement.',login:true});
     const db=await database();
-    if(req.method==='GET')return json(res,200,await store.summary(db,user));
+    if(req.method==='GET'){
+      const [summary,songs_bought]=await Promise.all([store.summary(db,user),songs.purchasesOf(db,user._id)]);
+      return json(res,200,{...summary,songs_bought});
+    }
     if(req.body?.action==='checkout')return await checkout(req,res,user);
     return json(res,400,{detail:'Action inconnue.'});
   }catch(error){

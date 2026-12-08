@@ -60,7 +60,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{display:block;height:5px;margin-top:5px;border-radius:3px;background:#f1edf8;max-width:160px}
 .bar span{display:block;height:100%;border-radius:3px;background:var(--purple)}
 .pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
-.pill.free{background:#f1edf8;color:var(--muted)}.pill.starter{background:var(--amber-soft);color:var(--amber)}.pill.pro,.pill.lifetime{background:var(--green-soft);color:var(--green)}
+.pill.free{background:#f1edf8;color:var(--muted)}.pill.song{background:#e3f6ec;color:#1f7a52}.pill.starter{background:var(--amber-soft);color:var(--amber)}.pill.pro,.pill.lifetime{background:var(--green-soft);color:var(--green)}
 .email{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .muted{color:var(--muted)}
 .links{display:grid;gap:8px}
@@ -440,7 +440,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
   const USER_FILTERS=[
     ['all','Tous',()=>true],
     ['period','Inscrits sur la période',u=>new Date(u.created_at)>=new Date(data.since)],
-    ['paying','Payants',u=>u.plan!=='free'],
+    ['paying','Payants',u=>u.plan!=='free'||Boolean(u.song)],
     ['back','Revenus',u=>u.return_days>0],
     ['generated','Ont généré',u=>u.previews+u.full>0],
     ['never','Jamais généré',u=>u.previews+u.full===0],
@@ -469,7 +469,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
           ${u.phone?`<div class="contact line2"><a href="tel:${esc(u.phone)}">${esc(u.phone)}</a> · <a href="https://wa.me/${esc(u.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp</a>${u.consent?' · <span class="pill pro">Accord</span>':''}</div>`:''}</td>
         <td class="muted">${date(u.created_at)}</td>
         <td>${u.source==='direct'?'Direct':label('source',u.source)}${u.content?`<div class="line2">${esc(u.content)}</div>`:''}<div class="line2">${[u.device,u.country?country(u.country):''].filter(Boolean).join(' · ')}</div></td>
-        <td><span class="pill ${esc(u.plan)}">${esc(PLAN_LABEL[u.plan]||u.plan)}</span></td>
+        <td>${u.song&&u.plan==='free'?'<span class="pill song">À l’unité</span>':`<span class="pill ${esc(u.plan)}">${esc(PLAN_LABEL[u.plan]||u.plan)}</span>`}${u.song?`<div class="line2">${num(u.song.count)} × 4,99 € · ${date(u.song.last_at)}</div>`:''}</td>
         <td class="n">${num(u.previews)}</td><td class="n">${num(u.full)}</td><td class="n">${num(u.plays)}</td>
         <td>${u.last_job_at?`<div class="email" style="max-width:220px" title="${esc(u.last_job)}">${esc(u.last_job||'Sans titre')}</div><div class="line2">${ago(u.last_job_at)}</div>`:'<span class="muted">—</span>'}</td>
         <td>${u.last_seen_at?`${ago(u.last_seen_at)}`:'<span class="muted">—</span>'}</td>
@@ -524,6 +524,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         ${kpi('Utilisateurs actifs',num(k.active_users),'Comptes ayant généré sur la période')}
         ${kpi('Activation',pct(k.activation),'Des nouveaux inscrits ont lancé une génération')}
         ${kpi('Abonnés payants',num(k.paying),`${num(k.starter)} Starter · ${num(k.pro)} Pro · ${num(k.lifetime)} Lifetime · ${num(k.new_paying)} nouveaux`)}
+        ${kpi('Achats à l’unité',num(k.songs_sold||0),`${num(k.song_buyers||0)} acheteur(s) · ${String(k.songs_revenue||0).replace('.',',')} € encaissés sur la période · ${num(k.all_paying||0)} payant(s) au total`)}
         ${kpi('Revenu mensuel estimé',`${num(k.mrr)} €`,`Prix mensuels pleins · inscrit → payant : ${pct(k.signup_to_paid)}`,true)}
       </div>
       <div class="grid">

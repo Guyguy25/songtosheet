@@ -92,9 +92,15 @@ def test_original_passes_the_voice_hook_to_the_stem_separation(tmp_path, monkeyp
     assert seen["review_audio"] is hook
 
 
-def test_whole_song_voice_is_lighter_and_fits_ten_minutes():
-    bitrate, rate = track_worker.FULL_VOICE_QUALITY
-    # 10 minutes of 24 kbit/s mono, base64-encoded, stays under the voice limit and the 4 MB exports cap.
-    size = int(bitrate.rstrip("k")) * 1000 / 8 * track_worker.FULL_SONG_SECONDS * 4 / 3
-    assert size <= track_worker.FULL_VOICE_LIMIT < 4_000_000
-    assert rate == "16000"
+def test_whole_song_voice_keeps_preview_quality_when_it_fits():
+    # A usual 3-4 min song keeps the preview's voice (64 kbit/s, 24 kHz): no more muffled 16 kHz.
+    assert track_worker.full_voice_steps(210)[0] == ("64k", "24000")
+    assert track_worker.full_voice_steps(240)[0][1] == "24000"
+    # A very long song goes lower, and every step tried still fits its limits once in base64.
+    assert track_worker.full_voice_steps(600)[0] == ("24k", "16000")
+    for duration in (120, 210, 300, 420, 600):
+        bitrate, _ = track_worker.full_voice_steps(duration)[0]
+        size = int(bitrate.rstrip("k")) * 1000 / 8 * duration * 4 / 3
+        assert size <= track_worker.FULL_VOICE_LIMIT < 4_000_000, duration
+    # Unknown length: the safe lowest step.
+    assert track_worker.full_voice_steps(0) == (("24k", "16000"),)

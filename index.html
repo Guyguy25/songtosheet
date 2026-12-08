@@ -2237,15 +2237,16 @@
     try{data=await api('/api/billing');}
     catch(e){box.innerHTML=`<p class="account-error">${safe(e.message||'Impossible de charger ton abonnement.')}</p>`;return null;}
     const {tier,status,period_end:end,cancel_at_period_end:ending,manage_url:manage,quota}=data;
+    const bought=data.songs_bought||[];
     const paid=tier!=='free';
     if(state.user){
       state.user.starter_until=tier==='starter'&&quota.resets_at?quota.resets_at:null;
       if(state.user.plan!==tier){state.user.plan=tier;showPlan(tier);}
       renderIdentity();
     }
-    const statusText=!paid?'Aucun abonnement actif':status==='past_due'?'Paiement en attente — Whop va réessayer':
+    const statusText=!paid?(bought.length?L(`Pas d’abonnement · ${bought.length} morceau${bought.length>1?'x':''} acheté${bought.length>1?'s':''} à l’unité`,`No subscription · ${bought.length} song${bought.length>1?'s':''} bought one-off`):'Aucun abonnement actif'):status==='past_due'?'Paiement en attente — Whop va réessayer':
       ending?L(`Actif jusqu’au ${accountDate(end)}, puis arrêté`,`Active until ${accountDate(end)}, then stopped`):tier==='lifetime'?'Actif à vie':end?L(`Renouvellement le ${accountDate(end)}`,`Renews on ${accountDate(end)}`):'Actif';
-    const chip=!paid?'<span class="account-chip is-free">Gratuit</span>':status==='past_due'?'<span class="account-chip is-warn">Paiement en attente</span>'
+    const chip=!paid?(bought.length?`<span class="account-chip">${L('À l’unité','One-off')}</span>`:'<span class="account-chip is-free">Gratuit</span>'):status==='past_due'?'<span class="account-chip is-warn">Paiement en attente</span>'
       :ending?'<span class="account-chip is-warn">Se termine</span>':'<span class="account-chip">Actif</span>';
     const fullSongs=state.jobs.filter(j=>j.variant);
     const month=new Date();month.setDate(1);month.setHours(0,0,0,0);
@@ -2277,7 +2278,7 @@
       <div class="account-grid">
         <section class="account-card account-plan-card">
           <div class="account-plan-top"><span class="account-label">Ton offre</span>${chip}</div>
-          <strong class="account-plan">${safe(PLAN_NAMES[tier]||tier)}</strong>
+          <strong class="account-plan">${!paid&&bought.length?L('Achat à l’unité','One-off purchase'):safe(PLAN_NAMES[tier]||tier)}</strong>
           <p class="account-status">${safe(statusText)}</p>
           <div class="account-actions">
             ${tier==='starter'?'<a class="btn btn-primary" href="/upgrade" data-nav="upgrade">Passer au Pro ↗</a>':''}
@@ -2290,6 +2291,12 @@
           <ul class="account-features">${(PLAN_FEATURES[tier]||PLAN_FEATURES.free).map(item=>`<li>${safe(item)}</li>`).join('')}</ul></section>
         <section class="account-card"><span class="account-label">Derniers morceaux entiers</span>
           ${recent?`<div class="account-songs">${recent}</div>`:`<p class="account-empty">Aucun morceau entier pour l’instant. ${paid?'Lance-en un depuis un aperçu avec « Générer la suite ».':''}</p>`}</section>
+        ${bought.length?`<section class="account-card account-purchases"><span class="account-label">${L('Tes achats à l’unité','Your one-off purchases')}</span>
+          <div class="account-songs">${bought.map(b=>`<a class="account-song" href="${appPath('result',b.full||b.preview)}" data-job="${safe(b.full||b.preview)}">
+            <span aria-hidden="true">${instrumentIcon[b.instrument]||'♫'}</span><span><b>${safe(b.title||L('Morceau','Song'))}</b>
+            <small>${euros(b.amount)} · ${L('payé le','paid on')} ${accountDate(b.paid_at)} · ${b.full?L('morceau entier','full song'):L('suite à générer','rest to generate')}</small></span></a>`).join('')}</div>
+          ${bought.find(b=>b.credit)?`<p class="account-note">${L(`🎁 Crédit de 4,99 € jusqu’au ${accountDate(bought.find(b=>b.credit).credit.until)} : code <b>${safe(bought.find(b=>b.credit).credit.code)}</b> à saisir au paiement de Starter ou Pro.`,`🎁 €4.99 credit until ${accountDate(bought.find(b=>b.credit).credit.until)}: code <b>${safe(bought.find(b=>b.credit).credit.code)}</b> to enter when paying for Starter or Pro.`)}</p>`:''}
+          <p class="account-note">${L('Reçus et remboursements : sur Whop, avec l’email utilisé au paiement.','Receipts and refunds: on Whop, with the email used to pay.')}</p></section>`:''}
         ${tier==='starter'?`<section class="account-card account-upsell"><div><span class="account-label">Besoin de plus ?</span>
           <strong>Le Pro, sans attendre 24 h</strong><p>Morceaux entiers sans limite quotidienne. Ton Starter s’arrête tout seul à la fin de la période déjà payée : jamais deux abonnements.</p></div>
           <a class="btn btn-primary" href="/upgrade" data-nav="upgrade">Voir le Pro ↗</a></section>`:''}

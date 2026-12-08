@@ -16,6 +16,8 @@ const base={youtube_id:'abcdefghijk',instrument:'piano',format:'partition',sourc
 
 test('the cache key separates previews, versions and settings',()=>{
   assert.strictEqual(cacheKey({...base,preview_limit:30}),'v1|abcdefghijk|piano|partition|mixed||0|preview30');
+  // Guitar results from before the meter detection are not reused.
+  assert.ok(cacheKey({...base,instrument:'guitare',preview_limit:30}).startsWith('v2|abcdefghijk|guitare|'));
   assert.notStrictEqual(cacheKey({...base,variant:'solo'}),cacheKey({...base,variant:'arrangement'}));
   assert.strictEqual(cacheKey({...base,variant:'solo-v2',guitar_goal:'solo'}),cacheKey({...base,variant:'solo-v2',guitar_goal:'original'}));
   assert.notStrictEqual(cacheKey({...base,preview_limit:30,guitar_goal:'chords'}),cacheKey({...base,preview_limit:30,guitar_goal:'solo'}));

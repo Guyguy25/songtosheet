@@ -103,6 +103,10 @@ http.createServer(async(req,res)=>{
       return json(res,400,{detail:'Action indisponible dans la démo locale.'});
     }
     const id=url.searchParams.get('id');
+    // Paywall : test « morceau à l'unité 4,99 € » (variante affichée dans la démo), crédit de démonstration.
+    if(url.searchParams.get('unlock')==='1')return json(res,200,{songs_week:null,previews_left:1,free_previews:3,pricing_group:'oneshot',
+      song:{price:4.99,currency:'eur',available:Boolean(id),purchased:false},
+      credit:process.env.DEMO_CREDIT?{code:'TAB-DEMO-2026',amount:4.99,until:new Date((now+6*86400)*1000).toISOString()}:null});
     if(url.searchParams.get('comparison')==='1')return json(res,200,{token:'demo',versions,selected:choices[id]||null});
     const kind=url.searchParams.get('download');
     if(Object.hasOwn(files,kind)){

@@ -5,6 +5,7 @@ const {coveredRecommendation}=require('../lib/score-coverage');
 const {previewEta}=require('../lib/track-eta');
 const {freePreviewsLeft,FREE_LIMIT_MESSAGE}=require('../lib/free-previews');
 const {unlockStats}=require('../lib/unlock-stats');
+const {offer:songOffer}=require('../lib/song-purchase');
 const {youtubeTooLong,TOO_LONG_MESSAGE}=require('../lib/audio-limit');
 const {compareGuitar,sourceKey,candidates,GUITAR_CRITERIA}=require('../lib/guitar-comparison');
 const {ObjectId}=require('mongodb');
@@ -574,7 +575,10 @@ module.exports=async(req,res)=>{
     if(!owner)return json(res,401,{detail:'Connexion requise.'});
     if(req.method==='GET'&&req.query.unlock==='1'&&user){
       // Fenêtre « Tu veux jouer la suite ? » : chiffres réels (morceaux de la semaine, aperçus gratuits restants).
-      return json(res,200,await unlockStats(await database(),user));
+      // + le test « morceau à l'unité » : groupe du compte, offre pour cet aperçu, crédit de 4,99 € en cours.
+      const db=await database();
+      const [stats,song]=await Promise.all([unlockStats(db,user),songOffer(db,user,req.query.id)]);
+      return json(res,200,{...stats,...song});
     }
     if(req.method==='POST'&&body.action==='played'){
       // Appui sur « lecture » (liste « Sons écoutés » du tableau de bord) : sans effet pour un invité.

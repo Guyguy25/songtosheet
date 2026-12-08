@@ -30,3 +30,18 @@
 ## Risque économique
 
 À 99 € à vie, l'offre se substitue à ~5,2 mois d'abonnement Illimité à 19 €/mois. Mesurer les coûts moyens par transcription et le comportement des utilisateurs avant d'activer ce prix ; une offre à vie illimitée peut devenir déficitaire.
+
+## Mise à jour du 8 décembre 2026 : achat à l'unité (test A/B) et Lifetime retiré
+
+| Offre | Prix | Rôle |
+|---|---:|---|
+| Aperçu | gratuit | 30 s pour vérifier la qualité |
+| Ce morceau uniquement | 4,99 € TTC, paiement unique | besoin ponctuel, aucune reconduction |
+| Starter | 10 €/mois (78 €/an) | utilisateur occasionnel mais régulier |
+| Pro | 19 €/mois (148,20 €/an) | utilisateur fréquent, mis en avant |
+| Lifetime | retiré pour les nouveaux clients | les accès déjà vendus restent valables |
+
+- **Test A/B** (`lib/song-purchase.js`, test `song-499`) : chaque compte est tiré au hasard (50/50, réglable avec la variable `SONG_TEST_SHARE`) la première fois qu'il voit le paywall. Témoin : Starter / Pro. Variante : + « Ce morceau uniquement » à 4,99 €.
+- **Achat** : variant Whop `one_time` créé à la volée au paiement (4,99 €, EUR, caché), avec `metadata.kind = song`. Le webhook signé enregistre l'achat (`song_purchases`) ; il débloque le morceau entier de cet aperçu pour UNE version (relance gratuite si la génération échoue).
+- **Crédit** : au paiement, un code Whop personnel à usage unique (`TAB-XXXX-XXXX`, 4,99 € sur le premier paiement de Starter ou Pro, valable 7 jours) est créé et affiché dans le paywall et la page Tarifs.
+- **Critère de décision** : la contribution nette par visiteur du paywall (TVA 20 %, frais Whop 6 % + 0,30), visible dans l'admin, section « Test prix ». Pas le taux de clic. Ensuite, si le trafic le permet : 3,99 € contre 4,99 €.

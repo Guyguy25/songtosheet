@@ -5,6 +5,7 @@
 //   /api/admin/cleanup → ?route=cleanup (GET: orphaned data of deleted accounts, POST: clean it)
 //   /api/avis          → ?route=feedback (GET: déjà répondu ?, POST: réponses + mois de Starter offert)
 //   /api/admin/avis    → ?route=feedback-admin (GET: stats de la campagne, POST: envoi, ?dry=1 simulation)
+//   /api/admin/prix    → ?route=pricing-admin (GET: test « morceau à l'unité 4,99 € », ?jours=N)
 const {database}=require('../lib/mongodb');
 const {ensureIndexes}=require('../lib/generations');
 const {authenticated,json}=require('../lib/session');
@@ -138,6 +139,16 @@ module.exports=async(req,res)=>{
   }
   if(route==='feedback'){
     try{return await feedbackRoute(req,res);}catch(error){console.error('avis :',error.message);return json(res,503,{detail:'Service indisponible, réessaie dans un instant.'});}
+  }
+  if(route==='pricing-admin'){
+    try{
+      const user=await authenticated(req);
+      if(user?.role!=='admin')return json(res,403,{detail:'Réservé à l’administrateur.'});
+      const db=await database();
+      const days=Math.min(400,Math.max(1,Number(req.query?.jours)||90));
+      const admins=new Set((await db.collection('users').find({role:'admin'},{projection:{_id:1}}).toArray()).map(u=>String(u._id)));
+      return json(res,200,await require('../lib/song-purchase').testStats(db,new Date(Date.now()-days*86400000),admins));
+    }catch(error){console.error('prix admin :',error.message);return json(res,500,{detail:error.message});}
   }
   if(route==='feedback-admin'){
     try{return await feedbackAdminRoute(req,res);}catch(error){console.error('avis admin :',error.message);return json(res,500,{detail:error.message});}

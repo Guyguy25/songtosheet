@@ -703,10 +703,12 @@
           :'La suite du morceau est masquée, juste en dessous.')+' Débloque-la pour jouer le morceau jusqu’au bout.';
         // A paying account is not locked out: the whole song is one click away, launched by them.
         const user=window.SongToSheetCurrentUser;
-        const paid=(user?.plan||'free')!=='free';
+        // A song bought once for this preview (4,99 €) counts as paid for it.
+        const bought=window.SongToSheetSongBought===true&&(user?.plan||'free')==='free';
+        const paid=(user?.plan||'free')!=='free'||bought;
         // Starter whose whole song of the 24 h is used: say when the next one comes, not "Générer la suite".
         const waitMs=user?.plan==='starter'&&user.starter_until?new Date(user.starter_until).getTime()-Date.now():0;
-        const waiting=paid&&waitMs>0;
+        const waiting=paid&&!bought&&waitMs>0;
         continuation.classList.toggle('is-included',paid&&!waiting);
         continuation.classList.toggle('is-waiting',waiting);
         const badge=get('.sp-lock-badge');
@@ -715,11 +717,14 @@
         icon.setAttribute('aria-hidden','true');
         icon.textContent=paid?'✦':'🔒';
         if(waiting)icon.textContent='⏳';
-        badge.append(icon,waiting?' Morceau du jour utilisé':paid?' Inclus dans ton abonnement':' Suite masquée');
+        badge.append(icon,waiting?' Morceau du jour utilisé':bought?' Morceau débloqué':paid?' Inclus dans ton abonnement':' Suite masquée');
         if(waiting){
           const minutes=Math.ceil(waitMs/60000),hours=Math.floor(minutes/60);
           get('.sp-continuation-label strong').textContent=`Prochain morceau complet dans ${hours?hours+' h '+String(minutes%60).padStart(2,'0'):minutes+' min'}`;
           get('.sp-continuation-label p').textContent='Starter inclut 1 morceau entier toutes les 24 h. Passe au Pro pour ne pas attendre.';
+        }else if(bought){
+          get('.sp-continuation-label strong').textContent='Tu as débloqué ce morceau';
+          get('.sp-continuation-label p').textContent='Choisis ta version puis génère la suite : elle est prête en général en moins d’une minute.';
         }else if(paid){
           get('.sp-continuation-label strong').textContent='Le morceau entier est inclus dans ton abonnement';
           get('.sp-continuation-label p').textContent='Génère la suite quand tu veux : elle est prête en général en moins d’une minute.';

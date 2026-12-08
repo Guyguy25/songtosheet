@@ -29,6 +29,8 @@ function fakeDb(){
       updateOne:async(f,u,o={})=>{let d=docs.find(x=>matches(x,f));if(!d&&o.upsert){d={...f};docs.push(d);}
         if(d)for(const [k,v] of Object.entries(u.$set||{})){
           if(k.includes('.')){const [a,b]=k.split('.');(d[a]??={})[b]=v;}else d[k]=v;}},
+      // Achat à l'unité (lib/song-purchase.js) : aucun dans ces tests.
+      findOneAndUpdate:async()=>null,
       deleteOne:async f=>{const i=docs.findIndex(d=>matches(d,f));if(i>=0)docs.splice(i,1);}};
   }};
 }

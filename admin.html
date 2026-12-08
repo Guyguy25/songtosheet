@@ -160,7 +160,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     </div>
   </div>
   <nav class="nav" id="nav" aria-label="Sections">
-    <a href="#apercu">Vue d’ensemble</a><a href="#tunnel">Tunnel</a><a href="#utilisateurs">Utilisateurs<small id="nav-users">–</small></a><a href="#sons">Sons<small id="nav-songs">–</small></a><a href="#avis">Avis</a>
+    <a href="#apercu">Vue d’ensemble</a><a href="#tunnel">Tunnel</a><a href="#utilisateurs">Utilisateurs<small id="nav-users">–</small></a><a href="#sons">Sons<small id="nav-songs">–</small></a><a href="#prix">Test prix</a><a href="#avis">Avis</a>
     <a href="#retours">Retours & notes</a><a href="#acquisition">Acquisition</a><a href="#jeu">Mode jeu</a><a href="#liens">Liens</a>
   </nav>
   <div id="content"></div>
@@ -526,6 +526,8 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
       <section class="section" id="sons"><div class="section-head"><h2>Sons</h2><p>Ce qui est écouté et généré sur la période.</p></div>${sounds()}</section>
       <section class="section" id="retours"><div class="section-head"><h2>Retours & notes</h2><p>Qui revient un autre jour, et la note donnée via la pop-up de retour. <a href="/app?noter" target="_blank" rel="noopener">Voir la pop-up ↗</a></p></div>
         ${data.returning?returning(data.returning,data.ratings):''}</section>
+      <section class="section" id="prix"><div class="section-head"><h2>Test prix : « Ce morceau uniquement » à 4,99 €</h2><p>Test A/B tiré au hasard au premier paywall vu. Témoin : Starter / Pro. Variante : + un morceau à 4,99 € (paiement unique), déductible d’un abonnement pendant 7 jours. Critère : la contribution nette par visiteur du paywall, pas le taux de clic.</p></div>
+        <div class="panel" id="prix-box"><div class="state">Chargement…</div></div></section>
       <section class="section" id="avis"><div class="section-head"><h2>Campagne « ton avis contre un mois de Starter »</h2><p>Mail envoyé une seule fois aux comptes gratuits (email vérifié, pas désabonnés). Chaque réponse active 30 jours de Starter, sans Whop.</p></div>
         <div class="panel" id="avis-box"><div class="state">Chargement…</div></div></section>
       <section class="section" id="acquisition"><div class="section-head"><h2>Acquisition</h2><p>D’où viennent les visiteurs, et ce qu’ils font.</p></div>
@@ -549,9 +551,43 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     }
     paintUsers();
     loadFeedback();
+    loadPricing();
     $('user-search').addEventListener('input',event=>{userView.query=event.target.value;userView.shown=50;paintUsers();});
     $('user-sort').addEventListener('change',event=>{userView.sort=event.target.value;paintUsers();});
     if(location.hash&&!render.scrolled){render.scrolled=true;document.querySelector(location.hash)?.scrollIntoView();}
+  }
+
+  // Test A/B « morceau à l'unité 4,99 € » (lib/song-purchase.js).
+  async function loadPricing(){
+    const box=$('prix-box');if(!box)return;
+    try{
+      const response=await fetch('/api/admin/prix?jours='+days,{credentials:'same-origin'});
+      if(!response.ok)throw new Error();
+      const t=await response.json();
+      const euro=v=>`${String((Math.round((v||0)*100)/100).toFixed(2)).replace('.',',')} €`;
+      const g=t.groups,c=g.control,o=g.oneshot;
+      const row=(label,a,b)=>`<tr><td>${label}</td><td>${a}</td><td>${b}</td></tr>`;
+      const total=c.viewers+o.viewers;
+      const verdict=total<200?`<b>Pas encore de conclusion possible</b> : ${num(total)} visiteur(s) du paywall dans le test. Il en faut quelques centaines par groupe pour trancher.`
+        :o.per_viewer>c.per_viewer?`La variante rapporte plus par visiteur du paywall (${euro(o.per_viewer)} contre ${euro(c.per_viewer)}). Vérifie que le taux d’abonnés ne s’effondre pas avant de la garder.`
+        :`Le témoin rapporte autant ou plus par visiteur du paywall (${euro(c.per_viewer)} contre ${euro(o.per_viewer)}).`;
+      box.innerHTML=`<div class="kpis">
+          ${kpi('Visiteurs du paywall',num(total),`${num(c.viewers)} témoin · ${num(o.viewers)} variante · ${Math.round(t.share*100)} % en variante`)}
+          ${kpi('Morceaux vendus',num(o.songs),`${num(o.song_buyers)} acheteur(s) · ${num(o.refunded)} remboursé(s)`)}
+          ${kpi('Passés à l’abonnement sous 7 j',num(o.upgraded_7d),'Après un achat à l’unité (crédit de 4,99 €)')}
+          ${kpi('Contribution par visiteur',`${euro(o.per_viewer)} / ${euro(c.per_viewer)}`,'Variante / témoin, après TVA 20 % et frais Whop (6 % + 0,30)',true)}
+        </div>
+        <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th></th><th>Témoin (Starter / Pro)</th><th>Variante (+ 4,99 €)</th></tr></thead><tbody>
+          ${row('Visiteurs du paywall',num(c.viewers),num(o.viewers))}
+          ${row('Achats à l’unité','—',`${num(o.songs)} (${num(o.song_buyers)} compte·s)`)}
+          ${row('Nouveaux abonnés',`${num(c.subscribers)} (${pct(c.subscriber_rate)})`,`${num(o.subscribers)} (${pct(o.subscriber_rate)})`)}
+          ${row('Payeurs (tous)',pct(c.payer_rate),pct(o.payer_rate))}
+          ${row('Revenu TTC (1er paiement)',euro(c.revenue),euro(o.revenue))}
+          ${row('Contribution nette',euro(c.contribution),euro(o.contribution))}
+          ${row('<b>Contribution par visiteur du paywall</b>',`<b>${euro(c.per_viewer)}</b>`,`<b>${euro(o.per_viewer)}</b>`)}
+        </tbody></table></div>
+        <p class="muted" style="margin-top:10px">${verdict} Contribution par paiement : morceau ${euro(t.contribution_unit.song)}, Starter ${euro(t.contribution_unit.starter)}, Pro ${euro(t.contribution_unit.pro)}. Les abonnements sont comptés sur leur premier paiement : surveille aussi les renouvellements M1-M3 avant de décider.</p>`;
+    }catch{box.innerHTML='<div class="state">Le test prix n’a pas pu se charger.</div>';}
   }
 
   // Campagne « ton avis contre un mois de Starter » (lib/feedback-offer.js).

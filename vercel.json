@@ -11,6 +11,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/admin/prix",
+      "destination": "/api/health?route=pricing-admin"
+    },
+    {
       "source": "/api/cron/nudges",
       "destination": "/api/health?route=nudges"
     },

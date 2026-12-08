@@ -144,6 +144,12 @@
             <button type="button" class="sp-voice-toggle" aria-pressed="true" title="Retirer la voix isolée pendant l’écoute">Voix</button>
             <input class="sp-voice-volume" type="range" min="0" max="100" step="1" value="65" aria-label="Volume de la voix · 65 %">
           </div>`:''}
+          <label class="sp-meter" hidden><span class="sp-sr">Mesure de la notation</span><select title="Mesure de la notation (sans changer le son)"></select></label>
+          <div class="sp-tempo" role="group" aria-label="Valeurs de notes écrites" hidden>
+            <button type="button" data-tempo-scale="0.5" aria-label="Écrire le tempo divisé par deux" title="Tempo ÷2 : valeurs de notes deux fois plus courtes">÷2</button>
+            <span class="sp-tempo-value"></span>
+            <button type="button" data-tempo-scale="2" aria-label="Écrire le tempo multiplié par deux" title="Tempo ×2 : valeurs de notes deux fois plus longues">×2</button>
+          </div>
           <div class="sp-zoom" role="group" aria-label="Zoom de la partition">
             <button type="button" data-zoom="-1" aria-label="Réduire la partition">−</button>
             <button type="button" data-zoom="1" aria-label="Agrandir la partition">+</button>
@@ -191,6 +197,10 @@
     const keyboard=get('.sp-keyboard');
     const speed=get('.sp-speed select'),restart=get('.sp-restart'),kind=get('.sp-kind select');
     const zoomButtons=[...root.querySelectorAll('[data-zoom]')];
+    const meterLabel=get('.sp-meter'),meterSelect=get('.sp-meter select'),tempoGroup=get('.sp-tempo');
+    const tempoValue=get('.sp-tempo-value'),tempoButtons=[...root.querySelectorAll('[data-tempo-scale]')];
+    // Notation only (the sound and the cursor timing stay the same): meter and written note values.
+    let notationMeter=null,notationScale=1,shownScale=1;
     const full=get('.sp-full');
     const instrumentBadge=get('.sp-instrument'),audioCredit=get('.sp-audio-credit');
     const profile=accompaniment?accompanimentProfile:soundProfiles[instrument];
@@ -286,7 +296,10 @@
       const systems=new Map(), pages=new Map();
       const bounds=engraving.getBoundingClientRect();
       const scale=10*display.Zoom;
-      const seconds=value=>midi?midi.header.ticksToSeconds(value*4*midi.header.ppq):value*2;
+      const seconds=value=>{
+        value/=shownScale;
+        return midi?midi.header.ticksToSeconds(value*4*midi.header.ppq):value*2;
+      };
       for(const row of display.GraphicSheet.MeasureList){
         const measure=row.find(item=>item?.ParentMusicSystem);
         if(!measure)continue;
@@ -568,6 +581,27 @@
 
     const xml=new Map();
     let tabMidi;
+    function writtenNotation(source){
+      const tool=window.SongToSheetMeter,info=tool?.inspect(source);
+      meterLabel.hidden=tempoGroup.hidden=!info;
+      shownScale=1;
+      if(!info)return source;
+      const auto=info.meter.join('/');
+      meterSelect.replaceChildren(...[['auto',`Mesure auto · ${auto}`],...tool.METERS.map(meter=>[meter.join('/'),meter.join('/')])]
+        .map(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;return option;}));
+      meterSelect.value=notationMeter?notationMeter.join('/'):'auto';
+      tempoValue.textContent=info.bpm?`♩ = ${Math.round(info.bpm*notationScale)}`:'';
+      for(const button of tempoButtons){
+        const factor=Number(button.dataset.tempoScale);
+        button.disabled=!(notationScale*factor>=.5&&notationScale*factor<=2);
+      }
+      if(!notationMeter&&notationScale===1)return source;
+      const meter=notationMeter||info.meter;
+      const written=tool.transform(source,{meter,scale:notationScale});
+      if(!written)return source;
+      shownScale=notationScale;
+      return written;
+    }
     function loadXml(url){
       if(!xml.has(url))xml.set(url,read(url,signal).catch(error=>{xml.delete(url);throw error;}));
       return xml.get(url);
@@ -760,11 +794,14 @@
         onNotation?.(source);
         scoreLine=null;
         engraving.replaceChildren();
+        const shown=writtenNotation(source);
         const display=new window.opensheetmusicdisplay.OpenSheetMusicDisplay(engraving,{
           backend:'svg',autoResize:false,drawTitle:false,drawSubtitle:false,drawComposer:false,drawCredits:false,
+          // A re-barred notation has lost its beams: let the engraver group the notes by beat.
+          autoBeam:shown!==source,
           cursorsOptions:[{type:0,color:'#7549eb',alpha:.48,follow:false}]
         });
-        await display.load(guitar&&url===scoreUrl?guitarNotation(source):source);
+        await display.load(guitar&&url===scoreUrl?guitarNotation(shown):shown);
         if(current!==loadId||signal.aborted||sheet.hidden)return;
         score=display;score.Zoom=zoom;score.render();
         scoreSystems=mapScore(display);activeSystem=null;
@@ -792,6 +829,16 @@
       drawSheet();
     };
     if(kind)kind.onchange=()=>{drawSheet();selectSound();};
+    meterSelect.onchange=()=>{
+      notationMeter=meterSelect.value==='auto'?null:meterSelect.value.split('/').map(Number);
+      drawSheet();
+    };
+    for(const button of tempoButtons)button.onclick=()=>{
+      const next=notationScale*Number(button.dataset.tempoScale);
+      if(next<.5||next>2)return;
+      notationScale=next;
+      drawSheet();
+    };
     full.onclick=()=>{const action=document.fullscreenElement===root?document.exitFullscreen():root.requestFullscreen();action.catch(()=>{});};
     let width=0,rollWidth=0;
     const observer=new ResizeObserver(()=>{
@@ -845,6 +892,12 @@
     dispose.pause=pause;
     dispose.playing=()=>playing;
     dispose.setVocals=setVocals;
+    dispose.setNotation=({meter,scale}={})=>{
+      if(meter!==undefined)notationMeter=meter;
+      if(scale!==undefined&&scale>=.5&&scale<=2)notationScale=scale;
+      drawSheet();
+    };
+    dispose.notation=()=>({meter:notationMeter,scale:notationScale});
     dispose.setZoom=value=>{
       const next=Math.min(1.7,Math.max(.65,value));
       if(next===zoom)return;

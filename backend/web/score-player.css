@@ -148,3 +148,10 @@
 @keyframes sp-song-spin{to{transform:rotate(360deg)}}
 @keyframes sp-song-bar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){.sp-song-spinner,.sp-song-bar i{animation-duration:3s}}
+
+/* Notation: meter and written note values (the sound does not change) */
+.sp-meter select{max-width:150px}
+.sp-tempo{display:flex;align-items:center;gap:3px}
+.sp-tempo-value{font-size:12px;font-weight:750;white-space:nowrap;min-width:52px;text-align:center}
+.score-player .sp-tempo button{padding-inline:7px}
+.score-player .sp-tempo button:disabled{opacity:.4;cursor:default}

@@ -269,8 +269,8 @@ def write_header(measure, tuning, bpm, capo, signature):
     direction = ET.SubElement(measure, "direction", placement="above")
     metronome = ET.SubElement(ET.SubElement(direction, "direction-type"), "metronome")
     add(metronome, "beat-unit", "quarter")
-    add(metronome, "per-minute", bpm)
-    ET.SubElement(direction, "sound", tempo=str(bpm))
+    add(metronome, "per-minute", round(bpm))
+    ET.SubElement(direction, "sound", tempo=str(round(bpm, 2)))
 
 
 def write_duration(note, length):

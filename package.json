@@ -13,6 +13,7 @@
     "opensheetmusicdisplay": "2.3.0"
   },
   "devDependencies": {
+    "@xmldom/xmldom": "^0.8.10",
     "purgecss": "^6.0.0"
   }
 }

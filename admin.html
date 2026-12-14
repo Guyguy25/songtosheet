@@ -160,7 +160,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     </div>
   </div>
   <nav class="nav" id="nav" aria-label="Sections">
-    <a href="#apercu">Vue d’ensemble</a><a href="#tunnel">Tunnel</a><a href="#utilisateurs">Utilisateurs<small id="nav-users">–</small></a><a href="#sons">Sons<small id="nav-songs">–</small></a><a href="#prix">Test prix</a><a href="#avis">Avis</a>
+    <a href="#ventes">Ventes</a><a href="#apercu">Vue d’ensemble</a><a href="#tunnel">Tunnel</a><a href="#utilisateurs">Utilisateurs<small id="nav-users">–</small></a><a href="#sons">Sons<small id="nav-songs">–</small></a><a href="#prix">Test prix</a><a href="#avis">Avis</a>
     <a href="#retours">Retours & notes</a><a href="#acquisition">Acquisition</a><a href="#jeu">Mode jeu</a><a href="#liens">Liens</a>
   </nav>
   <div id="content"></div>
@@ -465,7 +465,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     const shown=rows.slice(0,userView.shown);
     $('users-table').innerHTML=`<div class="table-wrap"><table><thead><tr><th>Compte</th><th>Inscrit</th><th>Source</th><th>Offre</th><th class="n">Aperçus</th><th class="n">Entiers</th><th class="n">Écoutes</th><th>Dernière génération</th><th>Dernier passage</th><th class="n">Retours</th><th>Note</th></tr></thead><tbody>
       ${shown.length?shown.map(u=>`<tr>
-        <td><div class="email" title="${esc(u.email)}">${esc(u.pseudo||u.email)}</div>${u.pseudo?`<div class="email line2">${esc(u.email)}</div>`:''}
+        <td><div class="email" title="${esc(u.email)}">${esc(u.pseudo||u.email)}</div>${u.pseudo?`<div class="email line2">${esc(u.email)}</div>`:''}${customerHistory(u)}
           ${u.phone?`<div class="contact line2"><a href="tel:${esc(u.phone)}">${esc(u.phone)}</a> · <a href="https://wa.me/${esc(u.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp</a>${u.consent?' · <span class="pill pro">Accord</span>':''}</div>`:''}</td>
         <td class="muted">${date(u.created_at)}</td>
         <td>${u.source==='direct'?'Direct':label('source',u.source)}${u.content?`<div class="line2">${esc(u.content)}</div>`:''}<div class="line2">${[u.device,u.country?country(u.country):''].filter(Boolean).join(' · ')}</div></td>
@@ -480,6 +480,27 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
       <div class="more"><span class="count">${num(shown.length)} affichés sur ${num(rows.length)}</span>${rows.length>shown.length?'<button type="button" class="btn" id="users-more" style="margin-left:12px">Afficher 100 de plus</button>':''}</div>`;
   }
 
+  function customerHistory(u){
+    const events=u.events||[];
+    return `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Parcours client · ${num(u.event_count||0)} événements</summary>
+      <div style="max-height:420px;overflow:auto;margin-top:8px">
+      ${events.length?events.map(e=>`<div style="padding:7px 0;border-bottom:1px solid #e8e5ee"><b>${esc(e.label)}</b><div class="line2">${esc(date(e.at))} · ${esc(e.detail)}</div></div>`).join(''):'Aucun événement enregistré.'}
+      </div>${u.event_count>events.length?'<p>100 événements les plus récents affichés.</p>':''}</details>`;
+  }
+  function salesSection(){
+    const sales=data.sales||[], users=new Map((data.users||[]).map(u=>[u.id,u]));
+    const euros=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n);
+    return `<div class="panel"><h2>Ventes à l’unité</h2><p>Achats actifs enregistrés sur la période, hors comptes admin. Attribution : première visite connue avant achat, pas une preuve de causalité.</p>
+    <div class="kpis sub-kpis">${kpi('Achats',num(sales.length),'Achats actifs')}${kpi('Acheteurs',num(new Set(sales.map(s=>s.user_id)).size),'Comptes distincts')}${kpi('Montant brut',euros(sales.reduce((n,s)=>n+(s.amount||0),0)),'Avant frais et taxes')}</div>
+    ${sales.length?sales.map(s=>{const u=users.get(s.user_id);return `<div style="border-top:1px solid #e8e5ee;padding:16px 0">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>${esc(s.title)}</b><div class="line2">${esc(s.email)} · ${esc(s.instrument||'Instrument inconnu')} · ${esc(date(s.paid_at))}</div></div><b>${s.amount==null?'Montant inconnu':esc(euros(s.amount))}</b></div>
+      <p>Source : <b>${esc(s.source||'Inconnue')}</b> · Vidéo / lien : ${esc(s.content||'Non identifié')}</p>
+      <p>Déblocage : ${s.used_at?esc(date(s.used_at)):'Non enregistré'} · Génération entière : <b>${esc(s.full_status||'Non retrouvée')}</b></p>
+      <p>Lectures aperçu : ${s.preview_plays==null?'Non renseigné':num(s.preview_plays)} · Lectures morceau entier : ${s.full_plays==null?'Non renseigné':num(s.full_plays)}</p>
+      <p>Satisfaction : ${s.rating?esc(s.rating.score+'/5 · '+s.rating_scope+' · '+(s.rating.comment||'')):'Aucun avis enregistré sur ces générations'}</p>
+      ${u?customerHistory(u):''}</div>`}).join(''):'<p>Aucun achat à l’unité retrouvé sur la période.</p>'}
+    </div>`;
+  }
   function sounds(){
     const p=data.plays||{plays:0,listeners:0,songs:0,recent:[]};
     const k=data.kpis;
@@ -505,7 +526,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     const bio=`${base}/tt`,ig=`${base}/ig`;
     return `<div class="links"><div class="link-row"><label>Bio TikTok</label><code>${esc(bio)}</code><button type="button" class="btn" data-copy="${esc(bio)}">Copier</button></div>
       <div class="link-row"><label>Bio Instagram</label><code>${esc(ig)}</code><button type="button" class="btn" data-copy="${esc(ig)}">Copier</button></div></div>
-      <div class="builder"><select id="video-network" class="btn"><option value="tiktok">TikTok</option><option value="instagram">Instagram</option></select><input id="video-name" placeholder="Nom de la vidéo, ex. rehab-piano" maxlength="50"><button type="button" class="btn" id="make-link">Créer un lien pour cette vidéo</button></div>
+      <div class="builder"><select id="video-network" class="btn"><option value="tiktok">TikTok</option><option value="instagram">Instagram</option><option value="youtube">YouTube</option></select><input id="video-name" placeholder="Nom de la vidéo, ex. rehab-piano" maxlength="50"><button type="button" class="btn" id="make-link">Créer un lien pour cette vidéo</button></div>
       <div class="links" id="made-link" style="margin-top:8px"></div>
       <p class="note">Chaque lien apparaît ensuite dans l’onglet « Vidéo / lien ». Depuis l’appli TikTok, même l’adresse simple tablurio.com est reconnue. Pour Instagram, mets plutôt /ig : son navigateur ressemble parfois à celui de Facebook.</p>`;
   }
@@ -514,7 +535,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
     const k=data.kpis;
     $('sub').textContent=`${days===1?'Dernières 24 h':`${days} derniers jours`} · mis à jour à ${new Date(data.generated_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ton compte admin est exclu`;
     $('content').innerHTML=`
-      <section class="section" id="apercu" style="margin-top:6px">
+      <section class="section" id="ventes" style="margin-top:6px">${salesSection()}</section><section class="section" id="apercu" style="margin-top:6px">
       <div class="kpis">
         ${kpi('Visiteurs réels',num(k.visitors),`${num(k.bots)} robots filtrés (aucune interaction)`)}
         ${kpi('Inscriptions',num(k.signups),`${pct(k.visit_to_signup)} des visiteurs · ${num(k.total_users)} comptes au total`)}

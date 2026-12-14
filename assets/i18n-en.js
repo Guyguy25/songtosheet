@@ -1147,6 +1147,8 @@ window.TABLURIO_EN={
 "Pour": "For",
 "Pour garder ton accès avec un seul paiement.": "To keep your access with a single payment.",
 "Pour générer le morceau entier, importe à nouveau ton fichier audio (il n’est pas conservé après l’aperçu).": "To generate the whole song, upload your audio file again (it is not kept after the preview).",
+"Le fichier audio de cet aperçu n’est plus disponible. Importe-le à nouveau : si tu as déjà payé ce morceau, la suite du nouvel aperçu sera débloquée sans repayer.": "The audio file of this preview is no longer available. Upload it again: if you already paid for this song, the rest of the new preview will be unlocked at no extra cost.",
+"Tu as déjà payé un morceau : lance « Générer la suite », il est débloqué sans repayer.": "You already paid for a song: click “Generate the rest”, it is unlocked at no extra cost.",
 "Pour jouer de nouveaux morceaux plus souvent.": "To play new songs more often.",
 "Pour Spotify et Deezer, une version YouTube est proposée si elle est disponible.": "For Spotify and Deezer, a YouTube version is suggested when one is available.",
 "Pour Spotify et Deezer, vérifie la version YouTube proposée avant de choisir ton extrait.": "For Spotify and Deezer, check the suggested YouTube version before choosing your excerpt.",

@@ -26,6 +26,9 @@ const {PIANO_CRITERIA,CHUNK_BYTES,MAX_BYTES,PREVIEW_SECONDS,QUEUE_TIMEOUT_MESSAG
 
 const UPLOAD_MS=10*60*1000;
 const AUDIO_RETENTION_MS=2*60*60*1000;
+// A file imported for a 30 s preview is kept this long, so a purchase or a plan can still
+// generate the whole song from it (the J+1 reminder included) without importing it again.
+const PREVIEW_AUDIO_MS=3*24*60*60*1000;
 const REVIEW_MS=24*60*60*1000;
 const WORKER_ACTIONS=new Set(['claim','peek','read','progress','preview','solo','review_audio','finish']);
 const PROGRESS_STAGES=new Set(['decode','isolate','detect','arrange','cached','judge']);
@@ -491,9 +494,12 @@ async function worker(db,res,body){
     outcome={status:'failed',error_message:typeof body.error==='string'?body.error.slice(0,300):'La transcription a échoué.',
       ...(typeof body.error_detail==='string'?{error_detail:body.error_detail.slice(0,500)}:{})};
   }
-  const updated=await jobs.updateOne(filter,{$set:{...outcome,active:false,finished_at:now},$unset:{lease:'',lease_until:'',audio_url:''}});
+  const keepAudio=outcome.status==='completed'&&Boolean(job.preview_limit)&&!job.youtube_id;
+  const updated=await jobs.updateOne(filter,{$set:{...outcome,active:false,finished_at:now,
+    ...(keepAudio&&job.audio_url?{source_url:job.audio_url}:{})},$unset:{lease:'',lease_until:'',audio_url:''}});
   if(!updated.modifiedCount)return json(res,409,{detail:'Traitement expiré ou déjà terminé.'});
-  await chunks.deleteMany({job_id:job._id});
+  if(keepAudio&&!job.audio_url)await chunks.updateMany({job_id:job._id},{$set:{expires_at:new Date(now.getTime()+PREVIEW_AUDIO_MS)}});
+  else await chunks.deleteMany({job_id:job._id});
   if(outcome.status==='failed')await alertAdmins(db,job,outcome.error_detail||outcome.error_message);
   if(outcome.status==='completed')await notifyReady(db,job,now);
   return json(res,200,{ok:true});

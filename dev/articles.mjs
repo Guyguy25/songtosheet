@@ -11,7 +11,7 @@ export const HUBS = {
     kicker: '📚 Apprendre', h1: 'Apprends à lire <em>et à jouer</em> tes morceaux.',
     lead: 'Des guides clairs pour lire une tablature ou une partition, et passer plus vite du morceau que tu écoutes au morceau que tu joues.',
     listTitle: 'Les guides', readLabel: 'Lire le guide →', minutes: 'min de lecture',
-    soonTitle: 'Bientôt', soon: ['Relever un morceau à l’oreille (et comment l’IA le fait)'],
+    soonTitle: 'Bientôt', soon: ['Partition piano à partir d’une vidéo YouTube'],
   },
   en: {
     path: 'en/learn', alt: 'apprendre', nav: 'Learn',
@@ -20,7 +20,7 @@ export const HUBS = {
     kicker: '📚 Learn', h1: 'Learn to read <em>and play</em> your songs.',
     lead: 'Clear guides to read tabs and sheet music, and get from the song you listen to, to the song you play, faster.',
     listTitle: 'Guides', readLabel: 'Read the guide →', minutes: 'min read',
-    soonTitle: 'Coming soon', soon: ['Learning a song by ear (and how AI does it)'],
+    soonTitle: 'Coming soon', soon: ['Piano sheet music from a YouTube video'],
   },
 };
 
@@ -669,6 +669,136 @@ ${tab(['e|--0---0---0---3---2---0---0--', 'B|--0---1---1---0---3---2---0--', 'G|
         ['How can I tell if a song is easy to play?', 'Look at four things: the chords (open or barre), how fast they change, the strumming rhythm and the tempo. If you don’t have the tab, you can generate it from a YouTube, Spotify or Deezer link with Tablurio.'],
       ],
       ctaTitle: 'The tab of your song, not a list’s', ctaText: 'Paste your link on tablurio.com and get your tab in 30 seconds. 3 free 30-second previews.', ctaBtn: 'Generate my tab ↗', ctaHref: '/en/guitar-tab-generator',
+    },
+  },
+  {
+    id: 'relever-oreille',
+    tools: ['tablature-guitare', 'partition-piano'],
+    date: '2026-12-14',
+    minutes: 9,
+    fr: {
+      slug: 'relever-un-morceau-a-l-oreille',
+      title: 'Relever un morceau à l’oreille (et avec l’IA) | Tablurio',
+      description: 'Relever un morceau à l’oreille en 5 étapes : structure, tonalité, basse, accords, mélodie. Les blocages fréquents, et ce que l’IA sait (ou pas) faire.',
+      nav: 'Relever un morceau à l’oreille',
+      h1: 'Relever un morceau à l’oreille <em>(et comment l’IA le fait)</em>',
+      lead: 'Une méthode en cinq étapes pour passer de ce que tu entends à ce que tu joues, les blocages que rencontrent tous les musiciens, et la façon d’utiliser une transcription automatique sans perdre ton oreille.',
+      teaser: 'La méthode en 5 étapes, les blocages fréquents, et comment combiner ton oreille et l’IA.',
+      toc: 'Au sommaire',
+      body: [
+        ['Relever un morceau, ça veut dire quoi ?', `<p><strong>Relever un morceau à l’oreille</strong>, c’est retrouver sur ton instrument ce que tu entends dans l’enregistrement, puis le noter : une grille d’accords, une <a href="/apprendre/lire-une-tablature-guitare">tablature</a> ou une partition. Pas besoin d’oreille absolue pour ça. Ce qui compte, c’est l’oreille relative : reconnaître l’écart entre deux notes, et savoir si un accord « colle » ou non.</p>
+<p>La règle qui change tout : on ne relève pas tout en même temps. On part du plus large (la structure) et on descend vers le plus fin (la mélodie, puis les détails). Chaque étape réduit le nombre de possibilités pour la suivante.</p>`],
+        ['Avant de commencer : le bon morceau, le bon matériel', `<ul><li><strong>Un morceau simple pour débuter.</strong> Peu d’accords, un instrument bien en avant, un tempo modéré. Évite le solo de dix minutes pour ton premier relevé. Si tu cherches des idées, notre liste de <a href="/apprendre/morceaux-faciles-guitare-debutant">morceaux faciles à la guitare</a> est un bon point de départ.</li>
+<li><strong>Un casque.</strong> Tu entends beaucoup mieux la basse et les parties discrètes qu’avec un haut-parleur de téléphone.</li>
+<li><strong>De quoi ralentir sans changer la hauteur.</strong> Sur YouTube : ⚙️ puis <strong>Vitesse de lecture</strong>, à 0,75 ou 0,5. Les musiciens citent aussi des logiciels comme Transcribe! ou Reaper, qui permettent en plus de boucler un passage.</li>
+<li><strong>Ton instrument accordé</strong>, et de quoi écrire. Une note pas notée est une note à rechercher demain.</li></ul>`],
+        ['Étape 1 : écouter sans l’instrument', `<p>Pose la guitare, éloigne-toi du piano. Écoute le morceau en entier et repère sa <strong>structure</strong> : intro, couplet, refrain, pont. Compte combien de mesures dure chaque partie. Souvent, un couplet de 16 mesures n’est qu’une boucle de 4 mesures répétée : tu n’as pas 16 mesures à relever, tu en as 4.</p>
+<p>Ensuite, <strong>chante ou fredonne</strong> la mélodie, ou le riff. C’est l’un des conseils qui reviennent le plus chez les musiciens qui relèvent régulièrement, sur les forums comme sur Reddit : tant que tu ne peux pas fredonner un passage, tu ne pourras pas le retrouver sur le manche ou le clavier. Et peu importe si tu chantes faux : l’idée est de mémoriser la forme de la mélodie (ça monte, ça descend, ça saute), pas de faire un concert.</p>`],
+        ['Étape 2 : trouver la tonalité', `<p>La <strong>tonalité</strong>, c’est la « maison » du morceau : la note sur laquelle tout semble se poser, souvent à la fin d’un refrain ou du morceau. Fredonne cette note de repos, puis cherche-la sur ton instrument, une corde ou une octave à la fois, jusqu’à ce que ta note et celle de l’enregistrement se fondent.</p>
+<p>Il reste à savoir si c’est <strong>majeur ou mineur</strong>. Joue l’accord majeur sur cette note, puis l’accord mineur, par-dessus l’enregistrement. Celui qui sonne « juste » donne la réponse. La différence tient à une seule note, la tierce : do-mi-sol pour do majeur, do-mi♭-sol pour do mineur.</p>`],
+        ['Étape 3 : suivre la basse pour trouver les accords', `<p>La basse est ta meilleure alliée. Dans la plupart des morceaux pop, rock et folk, elle joue la <strong>note fondamentale</strong> de l’accord sur le premier temps. Au piano, c’est ce que joue souvent la main gauche. Relève d’abord ces notes graves, une par changement d’accord : tu obtiens le squelette de la grille.</p>
+<p>Puis, pour chaque note de basse, teste l’accord majeur et l’accord mineur. Et pour gagner du temps, sers-toi de la tonalité : dans une tonalité majeure, six accords reviennent la plupart du temps.</p>
+<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th>Tonalité</th><th>I</th><th>ii</th><th>iii</th><th>IV</th><th>V</th><th>vi</th></tr></thead><tbody>
+<tr><td><strong>Do (C)</strong></td><td>C</td><td>Dm</td><td>Em</td><td>F</td><td>G</td><td>Am</td></tr>
+<tr><td><strong>Sol (G)</strong></td><td>G</td><td>Am</td><td>Bm</td><td>C</td><td>D</td><td>Em</td></tr>
+<tr><td><strong>Ré (D)</strong></td><td>D</td><td>Em</td><td>F#m</td><td>G</td><td>A</td><td>Bm</td></tr>
+<tr><td><strong>La (A)</strong></td><td>A</td><td>Bm</td><td>C#m</td><td>D</td><td>E</td><td>F#m</td></tr>
+<tr><td><strong>Mi (E)</strong></td><td>E</td><td>F#m</td><td>G#m</td><td>A</td><td>B</td><td>C#m</td></tr>
+</tbody></table></div>
+<p>Exemple : si ton morceau est en sol majeur et que la basse descend sur un mi, l’accord a de grandes chances d’être mi mineur (Em). C’est une piste, pas une loi : vérifie toujours en jouant par-dessus l’enregistrement. Si un accord ne colle à rien dans le tableau, c’est peut-être un emprunt ou une modulation, et c’est normal.</p>`],
+        ['Étape 4 : la mélodie ou le riff, note par note', `<p>Une fois la grille trouvée, la mélodie devient plus facile : la plupart de ses notes appartiennent aux accords ou à la gamme de la tonalité. Travaille <strong>phrase par phrase</strong>, en boucle, au ralenti si besoin. Trouve la première note, puis demande-toi pour chaque note suivante : ça monte ou ça descend ? Un peu ou beaucoup ?</p>
+<p>Un bon premier exercice, proposé aux débutants dans un fil de r/Guitar : le riff de <strong>Seven Nation Army</strong> (The White Stripes). Sept notes, jouables sur une seule corde comme dans beaucoup de tabs : mi, mi, sol, mi, ré, do, si.</p>
+${tab(['e|------------------------------', 'B|------------------------------', 'G|------------------------------', 'D|------------------------------', 'A|--7---7--10---7---5---3---2---', 'E|------------------------------'])}
+<p>Essaie de le retrouver seul avant de regarder la tab. Commencer une mélodie sur une seule corde est un vrai conseil de méthode : tu n’as qu’une question à te poser (quelle case ?) au lieu de deux (quelle corde, quelle case ?). Et ne cherche pas à tout relever d’un coup : trois ou quatre notes justes par séance, c’est déjà un progrès.</p>`],
+        ['Étape 5 : vérifier, puis ajouter les détails', `<p>Joue ton relevé <strong>en même temps que l’enregistrement</strong>, à vitesse réduite puis normale. Une fausse note s’entend tout de suite quand tu joues ensemble, beaucoup mieux qu’en jouant seul.</p>
+<p>Quand c’est juste, ajoute les détails : le rythme exact de la main droite, les glissés, les tirés, les notes fantômes. C’est aussi le moment de comparer avec une tab existante si tu en trouves une : pas pour recopier, mais pour voir où vous divergez, et qui a raison.</p>`],
+        ['Ce qui bloque le plus souvent (et quoi faire)', `<p>En lisant les discussions de musiciens sur OnlyBass, Reddit ou la communauté JustinGuitar, ce sont toujours les mêmes blocages qui reviennent.</p>
+<ul><li><strong>« Je reconnais un la alors que c’est un mi. »</strong> Confondre deux notes qui sonnent bien ensemble, c’est très courant : elles sont consonantes, donc l’erreur « ne sonne pas faux ». Mets l’enregistrement en pause juste après la note, fredonne-la, puis joue la tienne seule : une note isolée se compare bien plus facilement qu’au milieu du mélange. Teste aussi la note de basse en dessous : elle t’aide à situer la mélodie.</li>
+<li><strong>« La guitare est noyée sous la voix et la batterie. »</strong> Cherche une version live, acoustique ou une reprise où l’instrument est plus en avant. Certains musiciens utilisent aussi un séparateur de pistes, comme Moises, pour isoler l’instrument.</li>
+<li><strong>« Il se passe trop de choses en même temps. »</strong> Reviens à l’ordre des étapes : structure, basse, accords, puis mélodie. Une couche à la fois.</li>
+<li><strong>« Je chante faux, je n’y arriverai pas. »</strong> Fredonner intérieurement fonctionne aussi. Et l’oreille se travaille : quelques minutes d’exercices par jour font plus qu’une longue séance de temps en temps.</li>
+<li><strong>« Au bout d’un moment, je n’entends plus rien. »</strong> L’oreille fatigue. Fais des pauses, et reprends le lendemain : ce qui semblait impossible devient souvent évident.</li></ul>`],
+        ['Comment l’IA relève un morceau', `<p>Ce que tu fais à l’oreille porte un nom en recherche : la <strong>transcription musicale automatique</strong>, définie comme le fait de convertir un signal sonore en notation musicale (partition, fichier MIDI…). Un outil de transcription fait, en gros, les mêmes étapes que toi : il analyse l’audio, estime quelles notes sonnent à chaque instant, quand elles commencent et finissent, puis il écrit le résultat en tablature ou en partition.</p>
+<p>Et il bute sur les mêmes difficultés. Dans un enregistrement, plusieurs instruments jouent en même temps, et leurs harmoniques se chevauchent : une note peut être prise pour une autre, souvent à l’octave près, exactement comme ton « la pris pour un mi ». Un tutoriel de référence présenté à la conférence ISMIR en 2015 la décrivait d’ailleurs comme un problème fondamental et encore ouvert de la recherche musicale.</p>
+<p>Conséquence pratique : une transcription automatique est un <strong>premier jet très rapide</strong>, pas une vérité. Elle te fait gagner les heures de défrichage, mais ton oreille reste l’arbitre final.</p>`],
+        ['Ton oreille + l’IA : la méthode combinée', `<p>Tu n’as pas à choisir entre les deux. Voici comment les combiner pour apprendre plus vite sans perdre l’exercice d’oreille :</p>
+<ol><li><strong>Fais l’étape 1 toi-même</strong> : écoute, repère la structure, fredonne. C’est là que ton oreille travaille le plus.</li>
+<li><strong>Génère un premier jet</strong> : colle le lien YouTube, Spotify ou Deezer du morceau dans le <a href="/tablature-guitare">générateur de tablature guitare</a> ou l’outil <a href="/partition-piano">partition piano</a> de Tablurio. Tu récupères la tab ou la partition en une trentaine de secondes, et plusieurs versions générées que tu peux comparer.</li>
+<li><strong>Vérifie passage par passage</strong>, comme à l’étape 5 : joue en même temps que le morceau, ralentis si besoin. Là où ça ne colle pas, corrige à l’oreille. Chaque correction est un vrai exercice de relevé, ciblé sur le passage difficile.</li>
+<li><strong>Apprends-le</strong> dans le mode Apprendre, étape par étape, avec le micro qui t’écoute jouer.</li></ol>
+<p>Le détail pas à pas pour une vidéo est dans notre guide pour <a href="/apprendre/transformer-video-youtube-en-tablature">transformer une chanson YouTube en tablature</a>. Et pour un usage personnel, tiens-t’en aux morceaux dont tu as le droit de te servir, pour apprendre et jouer chez toi.</p>`],
+        ['Sources', `<p>Définition et difficultés de la transcription automatique : Emmanouil Benetos et Zhiyao Duan, <a href="https://c4dm.eecs.qmul.ac.uk/static/AMT_tutorial_ISMIR_2015-7dc35d8c1c4423e89fd51523d4331739.pdf" rel="nofollow noopener" target="_blank">tutoriel « Automatic Music Transcription », conférence ISMIR 2015</a>. Questions et conseils de musiciens : fil <a href="https://onlybass.com/topic/111162-morceau-%C3%A0-relever-pour-oreille-d%C3%A9butante/" rel="nofollow noopener" target="_blank">« Morceau à relever pour oreille débutante » sur OnlyBass</a>, fil « step-by-step guide to learning songs by ear » sur r/Guitar (2016) et fil <a href="https://community.justinguitar.com/t/4-easy-steps-to-transcribing-songs-for-beginners/4161" rel="nofollow noopener" target="_blank">« 4 Easy Steps to Transcribing Songs » de la communauté JustinGuitar</a>.</p>`],
+      ],
+      faq: [
+        ['Faut-il l’oreille absolue pour relever un morceau ?', 'Non. L’oreille relative suffit : reconnaître l’écart entre deux notes et entendre si un accord colle avec l’enregistrement. Elle se travaille avec de la pratique régulière.'],
+        ['Par quoi commencer pour relever un morceau à l’oreille ?', 'Par la structure et la mélodie fredonnée, sans instrument. Puis la tonalité, la basse, les accords, et seulement à la fin la mélodie note par note et les détails.'],
+        ['Comment ralentir un morceau sans changer la hauteur ?', 'Sur YouTube, ouvre ⚙️ puis Vitesse de lecture et choisis 0,75 ou 0,5. Des logiciels comme Transcribe! ou Reaper permettent aussi de ralentir et de boucler un passage.'],
+        ['Quel morceau relever en premier ?', 'Un riff court sur une seule corde, comme Seven Nation Army des White Stripes, ou une chanson à trois ou quatre accords avec un instrument bien en avant, comme Knockin’ on Heaven’s Door.'],
+        ['L’IA peut-elle relever un morceau à ma place ?', 'Elle donne un premier jet en quelques secondes, utile pour gagner du temps. Mais la transcription automatique reste imparfaite sur la musique à plusieurs instruments : vérifie toujours le résultat à l’oreille.'],
+      ],
+      ctaTitle: 'Un premier jet en 30 secondes, ton oreille pour le reste', ctaText: 'Colle ton lien sur tablurio.com et récupère ta tablature en 30 secondes. 3 aperçus gratuits de 30 secondes.', ctaBtn: 'Générer ma tablature ↗', ctaHref: '/tablature-guitare',
+    },
+    en: {
+      slug: 'learn-songs-by-ear',
+      title: 'How to learn songs by ear (and how AI does it) | Tablurio',
+      description: 'Learn songs by ear in 5 steps: structure, key, bass, chords, melody. The usual sticking points, and what AI transcription can and can’t do.',
+      nav: 'Learn songs by ear',
+      h1: 'How to learn songs by ear <em>(and how AI does it)</em>',
+      lead: 'A five-step method to get from what you hear to what you play, the sticking points every musician hits, and how to use automatic transcription without losing your ear.',
+      teaser: 'The 5-step method, the usual sticking points, and how to combine your ear with AI.',
+      toc: 'Contents',
+      body: [
+        ['What learning a song by ear actually means', `<p>To <strong>learn a song by ear</strong> is to find on your instrument what you hear on the recording, then write it down: a chord chart, a <a href="/en/learn/how-to-read-guitar-tabs">tab</a> or sheet music. You don’t need perfect pitch. What matters is relative pitch: hearing the distance between two notes, and whether a chord fits or not.</p>
+<p>The rule that changes everything: don’t try to work out everything at once. Start wide (the structure) and zoom in (the melody, then the details). Each step narrows down the options for the next one.</p>`],
+        ['Before you start: the right song, the right setup', `<ul><li><strong>A simple song to begin with.</strong> Few chords, a clearly audible instrument, a moderate tempo. Skip the ten-minute solo for your first one. For ideas, our list of <a href="/en/learn/easy-guitar-songs-for-beginners">easy guitar songs for beginners</a> is a good place to start.</li>
+<li><strong>Headphones.</strong> You’ll hear the bass and quieter parts far better than through a phone speaker.</li>
+<li><strong>A way to slow down without changing the pitch.</strong> On YouTube: ⚙️ then <strong>Playback speed</strong>, at 0.75 or 0.5. Musicians also mention software like Transcribe! or Reaper, which also let you loop a passage.</li>
+<li><strong>A tuned instrument</strong>, and something to write with. A note you didn’t write down is a note you’ll be hunting for again tomorrow.</li></ul>`],
+        ['Step 1: listen without your instrument', `<p>Put the guitar down, step away from the piano. Listen to the whole song and map out its <strong>structure</strong>: intro, verse, chorus, bridge. Count how many bars each part lasts. A 16-bar verse is often just a 4-bar loop played four times: you don’t have 16 bars to work out, you have 4.</p>
+<p>Then <strong>sing or hum</strong> the melody or the riff. It’s one of the tips experienced players give most, on forums and on Reddit alike: if you can’t hum a passage, you won’t find it on the fretboard or the keyboard. Don’t worry if you sing out of tune: the point is to memorise the shape of the melody (up, down, a jump), not to perform it.</p>`],
+        ['Step 2: find the key', `<p>The <strong>key</strong> is the song’s “home”: the note everything seems to settle on, often at the end of a chorus or of the song. Hum that resting note, then look for it on your instrument, one string or one octave at a time, until your note blends with the recording.</p>
+<p>Next, <strong>major or minor</strong>? Play the major chord on that note, then the minor chord, along with the recording. The one that sounds right is your answer. The difference comes down to one note, the third: C-E-G for C major, C-E♭-G for C minor.</p>`],
+        ['Step 3: follow the bass to find the chords', `<p>The bass is your best friend. In most pop, rock and folk songs, it plays the chord’s <strong>root note</strong> on the first beat. On piano, that’s often what the left hand plays. Work out those low notes first, one per chord change: that gives you the skeleton of the progression.</p>
+<p>Then, for each bass note, try the major chord and the minor chord. To save time, use the key: in a major key, six chords show up most of the time.</p>
+<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th>Key</th><th>I</th><th>ii</th><th>iii</th><th>IV</th><th>V</th><th>vi</th></tr></thead><tbody>
+<tr><td><strong>C</strong></td><td>C</td><td>Dm</td><td>Em</td><td>F</td><td>G</td><td>Am</td></tr>
+<tr><td><strong>G</strong></td><td>G</td><td>Am</td><td>Bm</td><td>C</td><td>D</td><td>Em</td></tr>
+<tr><td><strong>D</strong></td><td>D</td><td>Em</td><td>F#m</td><td>G</td><td>A</td><td>Bm</td></tr>
+<tr><td><strong>A</strong></td><td>A</td><td>Bm</td><td>C#m</td><td>D</td><td>E</td><td>F#m</td></tr>
+<tr><td><strong>E</strong></td><td>E</td><td>F#m</td><td>G#m</td><td>A</td><td>B</td><td>C#m</td></tr>
+</tbody></table></div>
+<p>Example: if your song is in G major and the bass drops to an E, the chord is very likely E minor (Em). It’s a lead, not a law: always check by playing along. If a chord fits nothing in the table, it may be borrowed or the song may change key, and that’s normal.</p>`],
+        ['Step 4: the melody or riff, note by note', `<p>Once you have the chords, the melody gets easier: most of its notes belong to the chords or to the key’s scale. Work <strong>phrase by phrase</strong>, on a loop, slowed down if needed. Find the first note, then for every next note ask: up or down? A little or a lot?</p>
+<p>A good first exercise, suggested to beginners in an r/Guitar thread: the <strong>Seven Nation Army</strong> riff (The White Stripes). Seven notes, playable on one string as in many tabs: E, E, G, E, D, C, B.</p>
+${tab(['e|------------------------------', 'B|------------------------------', 'G|------------------------------', 'D|------------------------------', 'A|--7---7--10---7---5---3---2---', 'E|------------------------------'])}
+<p>Try to find it on your own before looking at the tab. Starting a melody on a single string is a real method tip: you only have one question to answer (which fret?) instead of two (which string, which fret?). And don’t try to get it all at once: three or four correct notes per session is already progress.</p>`],
+        ['Step 5: check it, then add the details', `<p>Play what you’ve worked out <strong>along with the recording</strong>, slowed down and then at full speed. A wrong note jumps out when you play together, much more than when you play alone.</p>
+<p>Once it’s right, add the details: the exact strumming rhythm, slides, bends, ghost notes. It’s also the moment to compare with an existing tab if you find one: not to copy it, but to see where you differ, and who’s right.</p>`],
+        ['The usual sticking points (and what to do)', `<p>Read musicians’ threads on Reddit, the JustinGuitar community or bass forums, and the same problems keep coming up.</p>
+<ul><li><strong>“I hear an A when it’s actually an E.”</strong> Mixing up two notes that sound good together is very common: they’re consonant, so the mistake doesn’t sound wrong. Pause the recording right after the note, hum it, then play yours on its own: a single note is far easier to compare than one buried in the mix. Check the bass note underneath too: it helps you place the melody.</li>
+<li><strong>“The guitar is buried under the vocals and drums.”</strong> Look for a live, acoustic or cover version where the instrument is clearer. Some musicians also use a stem separator, such as Moises, to isolate the instrument.</li>
+<li><strong>“There’s just so much going on.”</strong> Go back to the order of the steps: structure, bass, chords, then melody. One layer at a time.</li>
+<li><strong>“I can’t sing in tune, I’ll never manage.”</strong> Humming in your head works too. And ears can be trained: a few minutes of practice a day does more than an occasional long session.</li>
+<li><strong>“After a while, I can’t hear anything any more.”</strong> Ears get tired. Take breaks and come back the next day: what felt impossible often becomes obvious.</li></ul>`],
+        ['How AI learns a song', `<p>What you do by ear has a name in research: <strong>automatic music transcription</strong>, defined as converting a sound recording into some form of music notation (sheet music, a MIDI file…). A transcription tool goes through roughly the same steps as you: it analyses the audio, estimates which notes sound at each moment, when they start and stop, then writes the result as tab or sheet music.</p>
+<p>And it struggles with the same things. In a recording, several instruments play at once and their harmonics overlap: one note can be mistaken for another, often by an octave, just like your “A heard as an E”. A reference tutorial given at the ISMIR conference in 2015 described it as a fundamental and still open problem in music research.</p>
+<p>In practice, automatic transcription is a <strong>very fast first draft</strong>, not the final word. It saves you hours of groundwork, but your ear stays the judge.</p>`],
+        ['Your ear + AI: the combined method', `<p>You don’t have to choose. Here’s how to combine them to learn faster without skipping the ear training:</p>
+<ol><li><strong>Do step 1 yourself</strong>: listen, map the structure, hum. That’s where your ear works hardest.</li>
+<li><strong>Generate a first draft</strong>: paste the song’s YouTube, Spotify or Deezer link into Tablurio’s <a href="/en/guitar-tab-generator">guitar tab generator</a> or <a href="/en/piano-sheet-music">piano sheet music</a> tool. You get the tab or sheet music in about thirty seconds, with several generated versions to compare.</li>
+<li><strong>Check it passage by passage</strong>, as in step 5: play along, slow down if needed. Where it doesn’t match, fix it by ear. Every fix is a real, targeted ear-training exercise on the tricky part.</li>
+<li><strong>Learn it</strong> in Learn mode, step by step, with the mic listening to you play.</li></ol>
+<p>The step-by-step version for a video is in our guide on <a href="/en/learn/youtube-to-guitar-tabs">turning a YouTube song into guitar tabs</a>. And stick to songs you have the right to use, to learn and play at home.</p>`],
+        ['Sources', `<p>Definition and challenges of automatic transcription: Emmanouil Benetos and Zhiyao Duan, <a href="https://c4dm.eecs.qmul.ac.uk/static/AMT_tutorial_ISMIR_2015-7dc35d8c1c4423e89fd51523d4331739.pdf" rel="nofollow noopener" target="_blank">“Automatic Music Transcription” tutorial, ISMIR 2015</a>. Musicians’ questions and tips: the “step-by-step guide to learning songs by ear” thread on r/Guitar (2016), the <a href="https://community.justinguitar.com/t/4-easy-steps-to-transcribing-songs-for-beginners/4161" rel="nofollow noopener" target="_blank">“4 Easy Steps to Transcribing Songs” thread in the JustinGuitar community</a> and a <a href="https://onlybass.com/topic/111162-morceau-%C3%A0-relever-pour-oreille-d%C3%A9butante/" rel="nofollow noopener" target="_blank">thread on the French bass forum OnlyBass</a>.</p>`],
+      ],
+      faq: [
+        ['Do I need perfect pitch to learn songs by ear?', 'No. Relative pitch is enough: hearing the distance between two notes and whether a chord fits the recording. It improves with regular practice.'],
+        ['Where do I start when learning a song by ear?', 'With the structure and humming the melody, no instrument. Then the key, the bass, the chords, and only at the end the melody note by note and the details.'],
+        ['How do I slow a song down without changing the pitch?', 'On YouTube, open ⚙️ then Playback speed and pick 0.75 or 0.5. Software like Transcribe! or Reaper can also slow down and loop a passage.'],
+        ['What song should I learn by ear first?', 'A short single-string riff, like Seven Nation Army by The White Stripes, or a three- or four-chord song with a clear instrument, like Knockin’ on Heaven’s Door.'],
+        ['Can AI learn a song by ear for me?', 'It gives you a first draft in seconds, which saves time. But automatic transcription is still imperfect on music with several instruments: always check the result by ear.'],
+      ],
+      ctaTitle: 'A first draft in 30 seconds, your ear for the rest', ctaText: 'Paste your link on tablurio.com and get your tab in 30 seconds. 3 free 30-second previews.', ctaBtn: 'Generate my tab ↗', ctaHref: '/en/guitar-tab-generator',
     },
   },
 ];

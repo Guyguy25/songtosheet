@@ -277,6 +277,14 @@
     {
       "source": "/en/learn/easy-guitar-songs-for-beginners",
       "destination": "/outils/blog/en/learn/easy-guitar-songs-for-beginners.html"
+    },
+    {
+      "source": "/apprendre/relever-un-morceau-a-l-oreille",
+      "destination": "/outils/blog/apprendre/relever-un-morceau-a-l-oreille.html"
+    },
+    {
+      "source": "/en/learn/learn-songs-by-ear",
+      "destination": "/outils/blog/en/learn/learn-songs-by-ear.html"
     }
   ],
   "headers": [

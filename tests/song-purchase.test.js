@@ -51,7 +51,9 @@ function fakeDb(){
         return {matchedCount:doc?1:0,modifiedCount:doc?1:0};
       },
       findOneAndUpdate:async(filter,update)=>{const doc=docs.find(item=>matches(item,filter));if(!doc)return null;const before=structuredClone(doc);apply(doc,update,false);return before;},
-      deleteOne:async filter=>{const i=docs.findIndex(doc=>matches(doc,filter));if(i>=0)docs.splice(i,1);}
+      deleteOne:async filter=>{const i=docs.findIndex(doc=>matches(doc,filter));if(i>=0)docs.splice(i,1);},
+      deleteMany:async filter=>{for(let i=docs.length-1;i>=0;i--)if(matches(docs[i],filter))docs.splice(i,1);},
+      countDocuments:async(filter={})=>docs.filter(doc=>matches(doc,filter)).length
     };
     return api;
   };
@@ -185,6 +187,81 @@ test('morceau entier : sans abonnement, l’achat de cet aperçu suffit',async()
     const refused=await fullSong.createFullSong(other,user,{id:String(preview._id),variant:'default'},NOW);
     assert.strictEqual(refused.status,402);
   }finally{}
+});
+
+// Aperçu d'un fichier importé (pas de YouTube) : l'audio reste stocké en morceaux dans track_audio.
+function filePreview(db,user,{audio=true}={}){
+  const preview={_id:new ObjectId(),user_id:user._id,status:'completed',preview_limit:30,title:'Mon fichier',extension:'mp3',size:3*1024*1024};
+  db.data.track_jobs.push(preview);
+  db.collection('track_audio');
+  if(audio)for(const index of [0,1])db.data.track_audio.push({_id:`${preview._id}:${index}`,job_id:preview._id,data:'AAAA'+index,expires_at:new Date(Date.now()+86400000)});
+  return preview;
+}
+
+test('fichier importé payé : la suite part du fichier de l’aperçu, sans le réimporter',async()=>{
+  const {db,user}=setup();
+  const preview=filePreview(db,user);
+  db.collection('song_purchases');
+  db.data.song_purchases.push({_id:'mem_song',user_id:user._id,preview_id:preview._id,active:true,variant:null,paid_at:NOW});
+  const result=await require('../lib/full-song.js').createFullSong(db,user,{id:String(preview._id),variant:'default'},NOW);
+  assert.strictEqual(result.status,201,JSON.stringify(result.body));
+  const job=db.data.track_jobs.find(j=>String(j._id)===result.body.id);
+  assert.strictEqual(job.source_kind,'file');
+  assert.strictEqual(job.extension,'mp3');
+  assert.strictEqual(job.size,3*1024*1024);
+  assert.strictEqual(job.youtube_id,undefined);
+  assert.strictEqual(job.preview_limit,undefined,'morceau entier');
+  const copied=db.data.track_audio.filter(c=>String(c.job_id)===result.body.id).map(c=>[c._id,c.data]);
+  assert.deepStrictEqual(copied,[[`${job._id}:0`,'AAAA0'],[`${job._id}:1`,'AAAA1']]);
+});
+
+test('lien audio direct payé : la suite repart du même lien',async()=>{
+  const {db,user}=setup();
+  const preview={_id:new ObjectId(),user_id:user._id,status:'completed',preview_limit:30,title:'Lien',source_url:'https://exemple.fr/son.mp3'};
+  db.data.track_jobs.push(preview);
+  db.collection('song_purchases');
+  db.data.song_purchases.push({_id:'mem_song',user_id:user._id,preview_id:preview._id,active:true,variant:null,paid_at:NOW});
+  const result=await require('../lib/full-song.js').createFullSong(db,user,{id:String(preview._id),variant:'default'},NOW);
+  assert.strictEqual(result.status,201,JSON.stringify(result.body));
+  assert.strictEqual(db.data.track_jobs.find(j=>String(j._id)===result.body.id).audio_url,'https://exemple.fr/son.mp3');
+});
+
+test('fichier perdu après paiement : réimporté, le nouvel aperçu est débloqué sans repayer',async()=>{
+  const {db,user}=setup();
+  user.pricing_test={name:songs.TEST,group:'oneshot',assigned_at:NOW};
+  const lost=filePreview(db,user,{audio:false});
+  db.collection('song_purchases');
+  db.data.song_purchases.push({_id:'mem_song',user_id:user._id,preview_id:lost._id,active:true,variant:null,paid_at:NOW});
+  const fullSong=require('../lib/full-song.js');
+  const refused=await fullSong.createFullSong(db,user,{id:String(lost._id),variant:'default'},NOW);
+  assert.strictEqual(refused.body.reason,'audio_gone');
+  // Plus d'offre à 4,99 € sur un aperçu dont la suite ne peut plus être générée.
+  assert.strictEqual((await songs.offer(db,user,String(lost._id),NOW)).song.available,false);
+  const again=filePreview(db,user);
+  const offer=await songs.offer(db,user,String(again._id),NOW);
+  assert.strictEqual(offer.song.purchased,true,'déjà payé');
+  assert.strictEqual(offer.song.available,false,'pas de second paiement');
+  const checkout=await songs.songCheckout(db,user,String(again._id),{whop:async()=>{throw new Error('pas d’appel');}});
+  assert.strictEqual(checkout.status,409);
+  const result=await fullSong.createFullSong(db,user,{id:String(again._id),variant:'default'},NOW);
+  assert.strictEqual(result.status,201,JSON.stringify(result.body));
+  const row=db.data.song_purchases[0];
+  assert.strictEqual(String(row.preview_id),String(again._id));
+  assert.strictEqual(String(row.moved_from),String(lost._id));
+  assert.strictEqual(row.variant,'default');
+  // Un seul achat : un troisième aperçu n'est pas débloqué.
+  const third=filePreview(db,user);
+  assert.strictEqual((await fullSong.createFullSong(db,user,{id:String(third._id),variant:'default'},NOW)).status,402);
+});
+
+test('un achat dont l’aperçu a encore son audio ne passe pas sur un autre morceau',async()=>{
+  const {db,user,preview}=setup();
+  db.collection('song_purchases');
+  db.data.song_purchases.push({_id:'mem_song',user_id:user._id,preview_id:preview._id,active:true,variant:null,paid_at:NOW});
+  const other=filePreview(db,user);
+  const result=await require('../lib/full-song.js').createFullSong(db,user,{id:String(other._id),variant:'default'},NOW);
+  assert.strictEqual(result.status,402);
+  assert.strictEqual(String(db.data.song_purchases[0].preview_id),String(preview._id));
 });
 
 test('contribution par paiement (TVA 20 %, frais 6 % + 0,30)',()=>{

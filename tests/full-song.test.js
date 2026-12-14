@@ -95,12 +95,15 @@ test('a busy account gets its song back (no song used for nothing)',async()=>{
   assert.strictEqual((db.data.billing_unlocks||[]).length,0);
 });
 
-test('an imported file must be imported again for the whole song',async()=>{
+test('an imported file whose audio is gone must be imported again for the whole song',async()=>{
   const {db,user,preview}=setup('pro');
   delete preview.youtube_id;
+  preview.extension='mp3';preview.size=1000;
   const result=await createFullSong(db,user,{id:String(preview._id),variant:'arrangement'},NOW);
   assert.strictEqual(result.status,409);
-  assert.match(result.body.detail,/importe à nouveau/);
+  assert.strictEqual(result.body.reason,'audio_gone');
+  assert.match(result.body.detail,/Importe-le à nouveau/);
+  assert.strictEqual((db.data.billing_unlocks||[]).length,0,'nothing used');
 });
 
 test('a single-version result (bass, voice) generates through the usual pipeline',async()=>{

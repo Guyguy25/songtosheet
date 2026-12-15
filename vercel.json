@@ -2,6 +2,7 @@
   "version": 2,
   "framework": null,
   "buildCommand": "node dev/build-spa-pages.js",
+  "outputDirectory": ".",
   "regions": [
     "cdg1"
   ],

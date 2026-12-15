@@ -18,7 +18,7 @@ Objectif : des clients payants venus du SEO. Pas de pages, d'impressions ou de t
 ## Problèmes confirmés et corrigés (branche `seo/audit-dec-2026`)
 | Problème | Constat | Correction |
 |---|---|---|
-| HTML initial identique pour `/`, `/tarifs`, `/fonctionnalites`, `/resultats`, `/faq` | Vérifié en production : ces routes servent `index.html` (rewrites Vercel). Titre, description, canonical « / » et hreflang de l'accueil dans le HTML brut. Le JavaScript corrigeait titre et canonical au rendu (d'où les canonicals correctes dans Search Console), **pas** la meta description ni og:url. | `middleware.js` (Vercel Routing Middleware, uniquement ces 5 routes) + `lib/spa-head.js` : titre, description, canonical, og:*, twitter:* propres à chaque route dans le HTML initial ; hreflang de l'accueil retirés. En cas d'erreur, la page est servie comme avant. Tests : `tests/spa-head.test.js`. |
+| HTML initial identique pour `/`, `/tarifs`, `/fonctionnalites`, `/resultats`, `/faq` | Vérifié en production : ces routes servent `index.html` (rewrites Vercel). Titre, description, canonical « / » et hreflang de l'accueil dans le HTML brut. Le JavaScript corrigeait titre et canonical au rendu (d'où les canonicals correctes dans Search Console), **pas** la meta description ni og:url. | `dev/build-spa-pages.js` + `lib/spa-head.js` : une copie de `index.html` par route (`outils/app/*.html`) avec titre, description, canonical, og:*, twitter:* propres, hreflang de l'accueil retirés. Régénérée à chaque déploiement (`vercel.json` → `buildCommand`, `outputDirectory: "."`) et commitée en secours. Un middleware a d'abord été essayé : refusé par Vercel (13ᵉ fonction, limite Hobby de 12). Tests : `tests/spa-head.test.js` (dont copies à jour avec index.html). |
 | `lastmod` du sitemap figé au 21/11 pour toutes les URL | `TODAY` constant dans le générateur. | Date réelle des articles (`date` ou `updated`) ; `dateModified` du JSON-LD idem. |
 | Générateur désynchronisé des pages en ligne | Une régénération réintroduisait le Lifetime 99 € (retiré le 8/12), d'anciennes cartes d'offres, un H2 piano, `tb-analytics?v=2` et des aria-label français sur les pages anglaises. Risque à chaque article hebdo. | Sources `dev/*.mjs` alignées sur les pages en ligne ; aria-label anglais sur les pages EN ; versions d'assets alignées. Une régénération ne change plus que `site-ui.css?v=` (cache uniquement). |
 | Comparatif Songsterr obsolète | Songsterr propose une transcription IA (lien YouTube ou fichier audio ; Plus 9,99 $/mois, 50 transcriptions complètes/mois, export MIDI et Guitar Pro), vérifié sur songsterr.com le 15/12. | Article FR/EN réécrit, points forts de Songsterr reconnus, date de vérification. |
@@ -46,7 +46,8 @@ Objectif : des clients payants venus du SEO. Pas de pages, d'impressions ou de t
 - `node dev/build-seo-pages.mjs` : génération sans erreur ; diff limité aux changements voulus.
 - HTML de production de `/tarifs` récupéré le 15/12 : identique à `index.html` (problème confirmé avant correction).
 - Script Search Console testé hors ligne sur des données synthétiques (fenêtres, cache, résumé).
-- **À faire avant merge** : sur l'aperçu Vercel de la PR, afficher le code source de `/tarifs` (titre « Tarifs et abonnements — Tablurio.com », canonical `/tarifs`, en-tête de réponse `x-tablurio-head: route`) et vérifier que la page s'affiche et que le paiement s'ouvre comme avant. Le middleware est le seul changement d'infrastructure.
+- Aperçu Vercel de la PR (déploiement READY, 15/12) : `/tarifs` sert le bon titre, la bonne description et la canonical `/tarifs` ; `/api/health` répond `ok` (fonctions intactes) ; assets et pages de guides servis ; `node_modules` non exposé ; le build lance bien `build-spa-pages` (5 pages).
+- **À faire par Tanguy avant merge** : ouvrir `/tarifs` sur l'aperçu, vérifier visuellement la page et l'ouverture du paiement. Seul changement d'infrastructure : la commande de build ajoutée dans `vercel.json`.
 
 ## Mesurer les ventes issues du SEO
 - Admin → Tunnel → « Pages SEO : ce qui génère et ce qui vend ». Lecture : une page qui amène des générations réussies mais aucun paywall vu = problème de parcours ; beaucoup de visiteurs sans génération = intention mal servie.
@@ -70,7 +71,7 @@ Principe : un lien se mérite par une démonstration utile. Pas d'achat, pas de 
 Suivi : noter chaque lien obtenu (date, domaine, page) dans l'historique.
 
 ## Ce qui nécessite Tanguy
-1. Vérifier l'aperçu Vercel de la PR puis merger (le middleware n'a pas pu être testé ailleurs que sur Vercel).
+1. Ouvrir `/tarifs` sur l'aperçu Vercel de la PR (affichage + paiement), puis merger.
 2. Créer le dépôt privé et la clé Google pour la Search Console (`README-gsc.md`, étapes 1 à 9).
 3. Après le merge : Search Console → Inspection d'URL sur `https://tablurio.com/tarifs` → « Tester l'URL en direct » ; vérifier la canonical.
 4. Fournir 2–3 captures réelles (riff → tab, morceau YouTube → partition piano) pour les pages O2 et O3.

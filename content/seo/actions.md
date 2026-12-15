@@ -6,7 +6,7 @@ Format : voir l'étape G du skill `tablurio-article-hebdo`.
 ## 2026-12-15 — Correction technique — /tarifs, /fonctionnalites, /resultats, /faq, /legal
 - Intention : pages publiques de l'app (navigation, pas de mot-clé visé).
 - Pourquoi : le HTML initial de ces routes était celui de l'accueil (titre, description, canonical « / », hreflang de l'accueil). Google rendait la bonne version, mais HTML brut et rendu se contredisaient.
-- Modifications : `middleware.js` + `lib/spa-head.js` réécrivent le `<head>` de ces routes (titre, description, canonical, og, hreflang retirés). Aucun changement visible.
+- Modifications : `dev/build-spa-pages.js` + `lib/spa-head.js` écrivent une copie de index.html par route avec son propre `<head>` (titre, description, canonical, og, hreflang retirés). Aucun changement visible.
 - Avant : canonical du HTML brut = « / » sur les 4 pages (constaté en production le 15/12).
 - J14 (29/12) : vérifier dans Search Console (inspection d'URL) que la canonical déclarée et la canonical choisie par Google sont l'URL elle-même.
 

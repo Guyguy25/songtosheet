@@ -51,6 +51,9 @@ def client():
             break
         print(f'{candidate} : HTTP {r.status_code}')
     if not url:
+        seen = session.get('https://searchconsole.googleapis.com/webmasters/v3/sites', timeout=60)
+        sites = [x.get('siteUrl') for x in (seen.json().get('siteEntry') or [])] if seen.status_code == 200 else []
+        print(f"Compte de service : {info.get('client_email')} ; propriétés visibles : {sites or 'aucune'}")
         sys.exit('Le compte de service n\'a accès à aucune propriété tablurio.com. Dans Search Console → Paramètres → '
                  'Utilisateurs et autorisations, ajoute son adresse e-mail (…iam.gserviceaccount.com) avec l\'accès « limité ». '
                  'Google peut mettre quelques minutes à prendre l\'invitation en compte.')

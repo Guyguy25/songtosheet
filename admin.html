@@ -571,9 +571,9 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       <section class="section" id="ventes" style="margin-top:6px">${salesSection()}</section><section class="section" id="apercu" style="margin-top:6px">
       <div class="kpis">
         ${kpi('Revenu à l’unité',new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(k.songs_revenue||0),'Montant brut des achats sur la période',true)}
-        ${kpi('Clients payants',num(k.all_paying||0),'Comptes uniques · total actuel',true)}
+        ${kpi('Clients payants sur la période',k.period_paying==null?'—':num(k.period_paying),`${num(k.all_paying||0)} clients payants au total · achats et premiers abonnements`,true)}
         ${kpi('Conversion inscription → achat',pct(k.signup_to_paid),'Nouveaux inscrits devenus payants')}
-        ${kpi('MRR estimé',num(k.mrr)+' €','Abonnements mensuels actifs, prix pleins')}
+        ${kpi('MRR estimé',num(k.mrr)+' €','Total actuel · abonnements mensuels actifs, prix pleins')}
       </div>
       <div class="overview-actions"><a href="#ventes"><b>Voir les ventes →</b><span>Morceaux achetés et livraison</span></a><a href="#utilisateurs"><b>Explorer les clients →</b><span>Profils, activité et satisfaction</span></a><a href="#tunnel"><b>Analyser la conversion →</b><span>Paywall, clics et paiements</span></a></div>
       <h2 class="overview-label">Acquisition & utilisation</h2><div class="kpis">
@@ -584,7 +584,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
         ${kpi('Morceaux entiers',num(k.full_songs),`${num(k.cached)} servis depuis le cache`)}
         ${kpi('Utilisateurs actifs',num(k.active_users),'Comptes ayant généré sur la période')}
         ${kpi('Activation',pct(k.activation),'Des nouveaux inscrits ont lancé une génération')}
-        ${kpi('Abonnés payants',num(k.paying),`${num(k.starter)} Starter · ${num(k.pro)} Pro · ${num(k.lifetime)} Lifetime · ${num(k.new_paying)} nouveaux`)}
+        ${kpi('Abonnés actifs (total)',num(k.paying),`${num(k.starter)} Starter · ${num(k.pro)} Pro · ${num(k.lifetime)} Lifetime · ${num(k.new_paying)} nouveaux`)}
         ${kpi('Achats à l’unité',num(k.songs_sold||0),`${num(k.song_buyers||0)} acheteur(s) · ${String(k.songs_revenue||0).replace('.',',')} € encaissés sur la période · ${num(k.all_paying||0)} payant(s) au total`)}
         
       </div>

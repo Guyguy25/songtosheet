@@ -39,8 +39,18 @@ test('route non gérée ou HTML inattendu : rien n’est réécrit',()=>{
   assert.ok(rewriteHead(INDEX,'/tarifs/'),'barre finale tolérée');
 });
 
-test('le middleware ne vise que ces routes',()=>{
-  const src=readFileSync(join(__dirname,'..','middleware.js'),'utf8');
-  const matcher=JSON.parse(src.match(/matcher:\s*(\[[^\]]*\])/)[1].replace(/'/g,'"'));
-  assert.deepEqual(matcher.sort(),Object.keys(ROUTES).sort());
+test('vercel.json sert chaque route depuis sa copie, régénérée au déploiement',()=>{
+  const cfg=JSON.parse(readFileSync(join(__dirname,'..','vercel.json'),'utf8'));
+  assert.equal(cfg.buildCommand,'node dev/build-spa-pages.js');
+  for(const route of Object.keys(ROUTES)){
+    const rule=cfg.rewrites.find(r=>r.source===route);
+    assert.equal(rule?.destination,`/outils/app${route}.html`,route);
+  }
+});
+
+test('les copies commitées sont à jour avec index.html (sinon : node dev/build-spa-pages.js)',()=>{
+  for(const route of Object.keys(ROUTES)){
+    const copy=readFileSync(join(__dirname,'..','outils','app',`${route.slice(1)}.html`),'utf8');
+    assert.equal(copy,rewriteHead(INDEX,route),`${route} : copie périmée, lance node dev/build-spa-pages.js`);
+  }
 });

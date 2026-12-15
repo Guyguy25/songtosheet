@@ -18,6 +18,15 @@ Fichiers ici : `gsc_snapshot.py` (le script) et `gsc-workflow.yml` (le workflow 
 8. **Test** : onglet Actions → « Search Console » → Run workflow. Le dépôt doit recevoir `gsc/latest.md` et `gsc/snapshots/<date>.json`.
 9. **Accès de l'agent** : vérifier que l'application GitHub de Claude a accès au nouveau dépôt (sinon l'agent le signalera dans sa PR).
 
+## État (15/12/2026) : en service, via le plan B
+
+Search Console refusait d'ajouter le compte de service (« adresse e-mail introuvable », bug Google connu sur les comptes de service récents). L'accès passe donc par le **compte Google de Tanguy en lecture seule** (OAuth, portée `webmasters.readonly`) :
+- client OAuth « gsc-lecture » (application Web) dans le projet Google Cloud SongToSheet, URI de redirection `https://developers.google.com/oauthplayground` ;
+- jeton obtenu une fois via OAuth Playground avec ces identifiants ;
+- secrets du dépôt privé : `GSC_CLIENT_ID`, `GSC_CLIENT_SECRET`, `GSC_REFRESH_TOKEN` (prioritaires sur `GSC_SERVICE_ACCOUNT_JSON`).
+Si le jeton est un jour révoqué (changement de mot de passe Google, révocation manuelle), refaire uniquement l'étape OAuth Playground et remplacer `GSC_REFRESH_TOKEN`.
+Premier instantané réussi le 15/12/2026 (propriété `sc-domain:tablurio.com`).
+
 ## Comportement
 
 - Données **définitives** seulement (`dataState=final`), fenêtre qui finit 3 jours avant l'exécution.

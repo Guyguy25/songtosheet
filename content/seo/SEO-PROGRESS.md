@@ -4,8 +4,8 @@ Fichier de reprise : permet de continuer sans refaire l'analyse. Dernière mise 
 Objectif : des clients payants venus du SEO. Pas de pages, d'impressions ou de trafic qui ne convertit pas.
 
 ## Prochaine action
-1. Tanguy : valider la PR `seo/audit-dec-2026` après vérification sur l'aperçu Vercel (voir « Tests » ci-dessous), puis merger.
-2. Tanguy : mettre en place l'instantané Search Console gratuit (`content/seo/README-gsc.md`, ~15 min).
+1. ✅ PR #140 mergée et vérifiée en production le 15/12.
+2. ✅ Instantané Search Console gratuit en service depuis le 15/12 (dépôt privé `Guyguy25/tablurio-seo-data`, chaque lundi 5 h 40, accès OAuth lecture seule : voir `README-gsc.md`).
 3. Agent du lundi 21/12 : exécuter le nouveau skill ; candidats à scorer en premier : O2 (générateur de tabs EN), O1 (accueil EN vs générateur), O4 (audio to sheet music).
 
 ## Diagnostic de la baisse du 8 décembre
@@ -72,7 +72,7 @@ Suivi : noter chaque lien obtenu (date, domaine, page) dans l'historique.
 
 ## Ce qui nécessite Tanguy
 1. Ouvrir `/tarifs` sur l'aperçu Vercel de la PR (affichage + paiement), puis merger.
-2. Créer le dépôt privé et la clé Google pour la Search Console (`README-gsc.md`, étapes 1 à 9).
+2. ✅ Fait (Search Console branchée le 15/12).
 3. Après le merge : Search Console → Inspection d'URL sur `https://tablurio.com/tarifs` → « Tester l'URL en direct » ; vérifier la canonical.
 4. Fournir 2–3 captures réelles (riff → tab, morceau YouTube → partition piano) pour les pages O2 et O3.
 5. Une fois par mois : recopier le tableau « Pages SEO » de l'admin dans l'historique (l'agent n'a pas accès à l'admin).

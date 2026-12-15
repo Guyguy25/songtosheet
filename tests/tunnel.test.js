@@ -34,7 +34,8 @@ test('le tunnel compte chaque personne une fois, étapes emboîtées',()=>{
   assert.equal(t.generated,3);
   assert.equal(t.account,3,'un ancien compte qui revient n’est pas une inscription');
   assert.equal(t.paywall,2,'le payeur a forcément vu le paywall');
-  assert.equal(t.checkout,2);
+  assert.equal(t.checkout,1,'seuls les clics observés sont comptés');
+  assert.equal(t.checkout_unpaid,1);
   assert.equal(t.paid,1);
   assert.equal(t.generated_rate,50);
   assert.equal(t.account_rate,50);
@@ -82,3 +83,10 @@ test('toutes les inscriptions de la période sont dans le tunnel, même sans vis
   assert.equal(t.all.earlier,1);assert.equal(t.all.untracked,1);
   assert.equal(t.landing_pages.inconnue,1);
 });
+
+ test('deux navigateurs du même acheteur et un clic sans achat ne créent pas de clients supplémentaires',()=>{
+ const users=[{_id:'a',created_at:NOW},{_id:'b',created_at:NOW},{_id:'c',created_at:NOW}];
+ const visitors=['a','a','b','c'].map((id,i)=>({_id:String(i),user_id:id,first_seen:NOW,human:true,source:'youtube',steps:{pricing:1,checkout:1}}));
+ const t=tunnel(visitors,{userById:new Map(users.map(u=>[u._id,u])),jobsOf:new Map(),paying:u=>u._id!=='c'},{channelOf,users,signups:users,now:NOW}).all;
+ assert.equal(t.account,3);assert.equal(t.checkout,3);assert.equal(t.paid,2);assert.equal(t.checkout_unpaid,1);
+ });

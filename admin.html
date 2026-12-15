@@ -371,22 +371,22 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         <div class="panel" id="tunnel-facts"></div>
       </div></div>
       <div class="panel" style="margin-top:14px"><h2>Tunnel par source</h2><p>Mêmes étapes, source par source. Le taux sous chaque nombre suit la même règle que le tunnel.</p>
-      <div class="table-wrap"><table><thead><tr><th>Source</th><th class="n">Landing</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Paywall vu</th><th class="n">Paiements</th><th class="n">Landing → paiement</th></tr></thead><tbody>
+      <div class="table-wrap"><table><thead><tr><th>Source</th><th class="n">Landing</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Paywall vu</th><th class="n">Clients payants</th><th class="n">Landing → paiement</th></tr></thead><tbody>
       ${t.sources.length?t.sources.map(x=>`<tr><td>${x.key==='direct'?'Direct':label('source',x.key)}</td><td class="n">${num(x.landing)}</td>
         <td class="n">${num(x.generated)}<span class="rate-cell">${pct(x.generated_rate)} de la landing</span></td>
         <td class="n">${num(x.account)}<span class="rate-cell">${pct(x.account_rate)} de la landing</span></td>
         <td class="n">${num(x.paywall)}<span class="rate-cell">${pct(x.paywall_rate)} des comptes</span></td>
-        <td class="n">${num(x.paid)}<span class="rate-cell">${pct(x.paid_rate)} du paywall</span></td>
+        <td class="n">${num(x.paid)}<span class="rate-cell">${pct(x.paid_rate)} du paywall · ${num(x.checkout)} clic(s)</span></td>
         <td class="n">${pct(x.overall_rate)}</td></tr>`).join('')
         :'<tr><td colspan="7" class="muted">Pas encore de visiteur sur cette période.</td></tr>'}
       </tbody></table></div></div>
       <div class="panel" style="margin-top:14px"><h2>Tunnel par langue et pays</h2><p>Mêmes étapes, par langue d’interface (FR / EN) et zone du visiteur. Les prix sont affichés en euros partout : si le paywall est vu mais que le paiement s’effondre dans une zone, regarde d’abord le paiement Whop (devise, moyens de paiement). La langue n’est connue que pour les visites depuis le 8 décembre 2026.</p>
-      <div class="table-wrap"><table><thead><tr><th>Langue · zone</th><th class="n">Landing</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Paywall vu</th><th class="n">Paiements</th><th class="n">Landing → paiement</th></tr></thead><tbody>
+      <div class="table-wrap"><table><thead><tr><th>Langue · zone</th><th class="n">Landing</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Paywall vu</th><th class="n">Clients payants</th><th class="n">Landing → paiement</th></tr></thead><tbody>
       ${(t.segments||[]).length?t.segments.map(x=>`<tr><td>${esc(x.key)}</td><td class="n">${num(x.landing)}</td>
         <td class="n">${num(x.generated)}<span class="rate-cell">${pct(x.generated_rate)} de la landing</span></td>
         <td class="n">${num(x.account)}<span class="rate-cell">${pct(x.account_rate)} de la landing</span></td>
         <td class="n">${num(x.paywall)}<span class="rate-cell">${pct(x.paywall_rate)} des comptes</span></td>
-        <td class="n">${num(x.paid)}<span class="rate-cell">${pct(x.paid_rate)} du paywall</span></td>
+        <td class="n">${num(x.paid)}<span class="rate-cell">${pct(x.paid_rate)} du paywall · ${num(x.checkout)} clic(s)</span></td>
         <td class="n">${pct(x.overall_rate)}</td></tr>`).join('')
         :'<tr><td colspan="7" class="muted">Pas encore de visiteur sur cette période.</td></tr>'}
       </tbody></table></div></div>`;
@@ -401,7 +401,8 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
       {key:'account',name:'Compte',sub:'Inscription',value:st.account,rate:{v:st.account_rate,of:'de la landing'}},
       {key:'preview_end',name:'Aperçu écouté en entier',sub:'Lecture arrivée au bout des 30 s',value:st.preview_end||0,rate:{v:st.preview_end_rate||0,of:'des comptes'},muted:true},
       {key:'paywall',name:'Paywall',sub:'Tarifs ou « Débloquer » vus',value:st.paywall,rate:{v:st.paywall_rate,of:'des comptes'}},
-      {key:'paid',name:'Paiement',sub:`${num(st.checkout)} ont cliqué sur Payer`,value:st.paid,rate:{v:st.paid_rate,of:'du paywall'}}
+      {key:'checkout',name:'Clic sur Payer',sub:'Intention seulement · clic enregistré',value:st.checkout,rate:{v:st.checkout_rate,of:'du paywall'},muted:true},
+      {key:'paid',name:'Clients payants',sub:'Achat actif ou abonnement payant · comptes uniques',value:st.paid,rate:{v:st.paid_rate,of:'du paywall'}}
     ];
     // Les parts qui partent entre deux étapes principales (A généré est une étape à côté, pas dans la chaîne).
     const chain=rows.filter(row=>!row.muted);
@@ -425,7 +426,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
       <li><b>${num(st.account_without_generation)}</b> ont créé un compte sans jamais générer.</li>
       <li><b>${num(Math.max(0,st.account-(st.preview_end||0)))}</b> comptes n’ont jamais écouté leur aperçu jusqu’au bout.</li>
       <li><b>${num(Math.max(0,st.account-st.paywall))}</b> comptes n’ont jamais vu le paywall.</li>
-      <li><b>${num(Math.max(0,st.checkout-st.paid))}</b> ont cliqué sur Payer sans finaliser.</li>
+      <li><b>${num(st.checkout_unpaid||0)}</b> ont cliqué sur Payer et ne sont pas clients payants.</li>
       <li>De la landing au paiement : <b>${pct(st.overall_rate)}</b>.</li></ul>`;
   }
 
@@ -440,7 +441,9 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
   const USER_FILTERS=[
     ['all','Tous',()=>true],
     ['period','Inscrits sur la période',u=>new Date(u.created_at)>=new Date(data.since)],
-    ['paying','Payants',u=>u.plan!=='free'||Boolean(u.song)],
+    ['paying','Clients payants',u=>u.is_paying===true],
+    ['checkout','Clic Payer sans achat',u=>u.checkout_clicked&&!u.is_paying],
+    ['gift','Offres gratuites',u=>u.is_gift&&!u.is_paying],
     ['back','Revenus',u=>u.return_days>0],
     ['generated','Ont généré',u=>u.previews+u.full>0],
     ['never','Jamais généré',u=>u.previews+u.full===0],
@@ -457,7 +460,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
   function paintUsers(){
     const all=data.users||[];
     const q=userView.query.trim().toLowerCase();
-    const match=u=>!q||[u.email,u.pseudo,u.phone,u.last_job,u.source,u.content].some(value=>String(value||'').toLowerCase().includes(q));
+    const match=u=>!q||[u.email,u.pseudo,u.phone,u.last_job,u.source,u.content,...(u.events||[]).map(e=>e.detail)].some(value=>String(value||'').toLowerCase().includes(q));
     $('user-filters').innerHTML=USER_FILTERS.map(([key,name,test])=>`<button type="button" data-user-filter="${key}" aria-pressed="${key===userView.filter}">${name}<b>${num(all.filter(test).length)}</b></button>`).join('');
     const test=USER_FILTERS.find(([key])=>key===userView.filter)[2];
     const by=USER_SORTS[userView.sort][1];
@@ -469,7 +472,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
           ${u.phone?`<div class="contact line2"><a href="tel:${esc(u.phone)}">${esc(u.phone)}</a> · <a href="https://wa.me/${esc(u.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">WhatsApp</a>${u.consent?' · <span class="pill pro">Accord</span>':''}</div>`:''}</td>
         <td class="muted">${date(u.created_at)}</td>
         <td>${u.source==='direct'?'Direct':label('source',u.source)}${u.content?`<div class="line2">${esc(u.content)}</div>`:''}<div class="line2">${[u.device,u.country?country(u.country):''].filter(Boolean).join(' · ')}</div></td>
-        <td>${u.song&&u.plan==='free'?'<span class="pill song">À l’unité</span>':`<span class="pill ${esc(u.plan)}">${esc(PLAN_LABEL[u.plan]||u.plan)}</span>`}${u.song?`<div class="line2">${num(u.song.count)} × 4,99 € · ${date(u.song.last_at)}</div>`:''}</td>
+        <td>${u.is_gift&&!u.is_paying?'<span class="pill">Offert · non payant</span>':u.song&&u.plan==='free'?'<span class="pill song">À l’unité</span>':`<span class="pill ${esc(u.plan)}">${esc(PLAN_LABEL[u.plan]||u.plan)}</span>`}${u.song?`<div class="line2">${num(u.song.count)} × 4,99 € · ${date(u.song.last_at)}</div>`:''}</td>
         <td class="n">${num(u.previews)}</td><td class="n">${num(u.full)}</td><td class="n">${num(u.plays)}</td>
         <td>${u.last_job_at?`<div class="email" style="max-width:220px" title="${esc(u.last_job)}">${esc(u.last_job||'Sans titre')}</div><div class="line2">${ago(u.last_job_at)}</div>`:'<span class="muted">—</span>'}</td>
         <td>${u.last_seen_at?`${ago(u.last_seen_at)}`:'<span class="muted">—</span>'}</td>
@@ -483,7 +486,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
   function customerHistory(u){
     const events=u.events||[];
     return `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Parcours client · ${num(u.event_count||0)} événements</summary>
-      <div style="max-height:420px;overflow:auto;margin-top:8px">
+      <p>Statut : <b>${u.is_paying?'Client payant':u.is_gift?'Offre gratuite':'Non payant'}</b> · Paywall : ${u.paywall_seen?'vu':'non enregistré'} · Clic Payer : ${u.checkout_clicked?'oui':'non enregistré'}</p><div style="max-height:420px;overflow:auto;margin-top:8px">
       ${events.length?events.map(e=>`<div style="padding:7px 0;border-bottom:1px solid #e8e5ee"><b>${esc(e.label)}</b><div class="line2">${esc(date(e.at))} · ${esc(e.detail)}</div></div>`).join(''):'Aucun événement enregistré.'}
       </div>${u.event_count>events.length?'<p>100 événements les plus récents affichés.</p>':''}</details>`;
   }
@@ -547,6 +550,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         ${kpi('Abonnés payants',num(k.paying),`${num(k.starter)} Starter · ${num(k.pro)} Pro · ${num(k.lifetime)} Lifetime · ${num(k.new_paying)} nouveaux`)}
         ${kpi('Achats à l’unité',num(k.songs_sold||0),`${num(k.song_buyers||0)} acheteur(s) · ${String(k.songs_revenue||0).replace('.',',')} € encaissés sur la période · ${num(k.all_paying||0)} payant(s) au total`)}
         ${kpi('Revenu mensuel estimé',`${num(k.mrr)} €`,`Prix mensuels pleins · inscrit → payant : ${pct(k.signup_to_paid)}`,true)}
+        ${kpi('Clients payants uniques',num(k.all_paying||0),'Tous les comptes avec achat actif ou abonnement payant, sans doublons',true)}
       </div>
       <div class="grid">
         <section class="panel"><h2>Entonnoir de conversion</h2><p>Des visiteurs arrivés sur la période, combien sont allés jusqu’à chaque étape.</p>${funnel(data.funnel)}</section>
@@ -605,7 +609,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
         :`Le témoin rapporte autant ou plus par visiteur du paywall (${euro(c.per_viewer)} contre ${euro(o.per_viewer)}).`;
       box.innerHTML=`<div class="kpis">
           ${kpi('Visiteurs du paywall',num(total),`${num(c.viewers)} témoin · ${num(o.viewers)} variante · ${Math.round(t.share*100)} % en variante`)}
-          ${kpi('Morceaux vendus',num(o.songs),`${num(o.song_buyers)} acheteur(s) · ${num(o.refunded)} remboursé(s)`)}
+          ${kpi('Morceaux vendus',num(o.songs),`${num(o.song_buyers)} acheteur(s) · ${num(o.refunded)} achat(s) inactif(s)`)}
           ${kpi('Passés à l’abonnement sous 7 j',num(o.upgraded_7d),'Après un achat à l’unité (crédit de 4,99 €)')}
           ${kpi('Contribution par visiteur',`${euro(o.per_viewer)} / ${euro(c.per_viewer)}`,'Variante / témoin, après TVA 20 % et frais Whop (6 % + 0,30)',true)}
         </div>
@@ -615,7 +619,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
           ${row('Nouveaux abonnés',`${num(c.subscribers)} (${pct(c.subscriber_rate)})`,`${num(o.subscribers)} (${pct(o.subscriber_rate)})`)}
           ${row('Payeurs (tous)',pct(c.payer_rate),pct(o.payer_rate))}
           ${row('Revenu TTC (1er paiement)',euro(c.revenue),euro(o.revenue))}
-          ${row('Contribution nette',euro(c.contribution),euro(o.contribution))}
+          ${row('Contribution nette estimée',euro(c.contribution),euro(o.contribution))}
           ${row('<b>Contribution par visiteur du paywall</b>',`<b>${euro(c.per_viewer)}</b>`,`<b>${euro(o.per_viewer)}</b>`)}
         </tbody></table></div>
         <p class="muted" style="margin-top:10px">${verdict} Contribution par paiement : morceau ${euro(t.contribution_unit.song)}, Starter ${euro(t.contribution_unit.starter)}, Pro ${euro(t.contribution_unit.pro)}. Les abonnements sont comptés sur leur premier paiement : surveille aussi les renouvellements M1-M3 avant de décider.</p>`;

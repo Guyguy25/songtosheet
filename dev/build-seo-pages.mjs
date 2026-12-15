@@ -80,7 +80,7 @@ const PAGES = [
     faq: [
       ['Est-ce que Tablurio accepte les YouTube Shorts ?', 'Oui. Les liens de vidéos classiques (youtube.com/watch), les liens courts (youtu.be) et les Shorts sont acceptés.'],
       ['Combien de temps faut-il pour obtenir la partition ?', 'En général une trentaine de secondes à une minute, selon la durée de l’extrait et l’affluence.'],
-      ['Est-ce gratuit ?', 'Ton compte gratuit inclut 3 aperçus de 30 secondes pour juger le résultat sur tes propres morceaux. Le morceau complet et les exports sont inclus dans les offres Starter, Pro et Lifetime.'],
+      ['Est-ce gratuit ?', 'Ton compte gratuit inclut 3 aperçus de 30 secondes pour juger le résultat sur tes propres morceaux. Le morceau complet et les exports sont inclus dans les offres (un morceau à 4,99 €, Starter ou Pro).'],
       ['Quelle est la durée maximale d’une vidéo ?', '10 minutes d’audio par génération. Pour un morceau plus long, choisis l’extrait que tu veux travailler.'],
       ['La partition est-elle exacte à 100 % ?', 'Non, c’est une transcription automatique. Elle est fidèle sur la grande majorité des notes, mais un passage très chargé peut demander une retouche. Vérifie toujours le résultat avant de jouer.'],
       ['Je peux aussi utiliser un lien Spotify ou Deezer ?', 'Oui : Tablurio retrouve le même morceau sur YouTube et te propose la version à utiliser. Tu peux aussi importer ton propre fichier audio.'],
@@ -116,7 +116,7 @@ const PAGES = [
 <p>Riffs, arpèges, mélodies, intros acoustiques : la transcription est la plus fiable quand la guitare ou la mélodie ressort bien du mix. Sur un morceau très chargé, certains passages peuvent demander une retouche, que tu peux faire dans un logiciel comme Guitar Pro ou MuseScore grâce à l’export MusicXML.</p>
 <p>Tu joues de la basse ? La tablature 4 cordes est en bêta et arrive bientôt.</p>`,
     faq: [
-      ['Le générateur de tablature est-il gratuit ?', 'Tu as 3 aperçus gratuits de 30 secondes pour tester sur tes propres morceaux. Le morceau complet et les exports sont inclus dans les offres Starter (10 €/mois), Pro (19 €/mois) et Lifetime (99 € une fois).'],
+      ['Le générateur de tablature est-il gratuit ?', 'Tu as 3 aperçus gratuits de 30 secondes pour tester sur tes propres morceaux. Ensuite, tu peux débloquer uniquement ce morceau (4,99 €, paiement unique) ou choisir Starter (10 €/mois) ou Pro (19 €/mois).'],
       ['Puis-je obtenir une partition au lieu d’une tablature ?', 'Oui. Pour la guitare, tu choisis entre tablature et partition classique.'],
       ['Quel accordage est utilisé ?', 'La tablature est écrite pour une guitare 6 cordes en accordage standard (mi la ré sol si mi).'],
       ['Puis-je ouvrir la tab dans Guitar Pro ou MuseScore ?', 'Oui, exporte-la en MusicXML : c’est le format d’échange accepté par la plupart des logiciels de notation, dont MuseScore et Guitar Pro.'],
@@ -142,7 +142,7 @@ const PAGES = [
       ['Choisis « Piano »', 'Sélectionne éventuellement l’extrait à transcrire (10 minutes maximum).'],
       ['Joue, imprime ou retouche', 'Lis la partition avec la lecture audio, puis exporte-la en PDF pour l’imprimer ou en MIDI / MusicXML pour la modifier.'],
     ],
-    proseTitle: 'Une partition piano sans l’acheter à l’unité',
+    proseTitle: 'Une partition piano, même introuvable en catalogue',
     prose: `<p>Sur les sites de partitions, chaque titre se paie séparément, et les morceaux récents ou peu connus sont souvent introuvables. Tablurio prend le problème à l’envers : <strong>tu pars de l’audio</strong>, et c’est l’IA qui écrit la partition.</p>
 <h3>Ce que tu obtiens</h3>
 <ul><li><strong>Une partition sur portée</strong>, lisible à l’écran, avec la lecture audio pour vérifier à l’oreille.</li>
@@ -154,7 +154,7 @@ const PAGES = [
 <p>Débutant ? Commence par un extrait court, joue-le lentement avec la lecture audio, puis enchaîne.</p>`,
     faq: [
       ['Peut-on obtenir la partition piano d’une chanson pop ?', 'Oui, à partir de n’importe quel morceau disponible sur YouTube, Spotify ou Deezer, ou d’un fichier audio. Le résultat est plus propre quand le piano ou la mélodie ressort bien.'],
-      ['La partition est-elle gratuite ?', 'Tu as 3 aperçus gratuits de 30 secondes. Le morceau complet, le PDF, le MIDI et le MusicXML sont inclus dans les offres Starter, Pro et Lifetime.'],
+      ['La partition est-elle gratuite ?', 'Tu as 3 aperçus gratuits de 30 secondes. Le morceau complet, le PDF, le MIDI et le MusicXML sont inclus dans les offres (un morceau à 4,99 €, Starter ou Pro).'],
       ['Puis-je imprimer la partition ?', 'Oui, exporte-la en PDF.'],
       ['Puis-je modifier les notes ?', 'Oui : exporte en MusicXML pour l’ouvrir dans MuseScore, Dorico ou Sibelius, ou en MIDI pour ta station audio.'],
       ['Combien de temps ça prend ?', 'En général une trentaine de secondes à une minute selon la durée de l’extrait.'],
@@ -193,7 +193,7 @@ const PAGES = [
       ['Quels formats audio sont acceptés ?', 'MP3, WAV, M4A et FLAC, jusqu’à 25 Mo.'],
       ['Y a-t-il une durée maximale ?', 'Oui, 10 minutes d’audio par génération.'],
       ['Puis-je convertir un mémo vocal de mon téléphone ?', 'Oui. Les mémos vocaux de l’iPhone sont en M4A, un format accepté. Choisis « Voix » pour obtenir la ligne de chant en partition.'],
-      ['La conversion est-elle gratuite ?', 'Tu as 3 aperçus gratuits de 30 secondes. Le morceau complet et les exports sont inclus dans les offres Starter, Pro et Lifetime.'],
+      ['La conversion est-elle gratuite ?', 'Tu as 3 aperçus gratuits de 30 secondes. Le morceau complet et les exports sont inclus dans les offres (un morceau à 4,99 €, Starter ou Pro).'],
       ['Mon fichier est-il conservé ?', 'Il sert à générer ta partition, que tu retrouves ensuite dans ta bibliothèque Tablurio.'],
       ['Je peux convertir un MP3 en MIDI ?', 'Oui : une fois la partition générée, exporte-la en MIDI avec une offre payante.'],
     ],
@@ -227,7 +227,7 @@ const PAGES = [
       ['Tablurio télécharge-t-il l’audio depuis Spotify ?', 'Non. Le lien Spotify sert à identifier le morceau ; Tablurio retrouve ensuite la même chanson sur YouTube et te propose la version à utiliser.'],
       ['Que faire si la version proposée n’est pas la bonne ?', 'Choisis une des alternatives proposées, ou colle directement le lien YouTube de la version que tu veux.'],
       ['Puis-je coller un lien de playlist ?', 'Non, colle le lien d’un titre précis.'],
-      ['Est-ce gratuit ?', 'Tu as 3 aperçus gratuits de 30 secondes. Le morceau complet et les exports sont inclus dans les offres Starter, Pro et Lifetime.'],
+      ['Est-ce gratuit ?', 'Tu as 3 aperçus gratuits de 30 secondes. Le morceau complet et les exports sont inclus dans les offres (un morceau à 4,99 €, Starter ou Pro).'],
       ['Quels instruments sont disponibles ?', 'Guitare (partition ou tablature), piano et voix. La basse est en bêta ; le violon et la batterie arrivent bientôt.'],
     ],
   },
@@ -258,7 +258,7 @@ const PAGES = [
       ['Tablurio télécharge-t-il l’audio depuis Deezer ?', 'Non. Le lien sert à identifier le morceau ; Tablurio retrouve la même chanson sur YouTube. À défaut, l’extrait officiel de 30 secondes de Deezer peut être utilisé.'],
       ['Puis-je transcrire un morceau entier depuis Deezer ?', 'Oui, dès que la version YouTube est trouvée. Sinon, colle un lien YouTube ou importe ton fichier audio.'],
       ['Puis-je coller un lien d’album ou de playlist ?', 'Non, colle le lien d’un titre précis.'],
-      ['Est-ce gratuit ?', 'Tu as 3 aperçus gratuits de 30 secondes. Le morceau complet et les exports sont inclus dans les offres Starter, Pro et Lifetime.'],
+      ['Est-ce gratuit ?', 'Tu as 3 aperçus gratuits de 30 secondes. Le morceau complet et les exports sont inclus dans les offres (un morceau à 4,99 €, Starter ou Pro).'],
       ['Quels formats d’export ?', 'PDF pour lire ou imprimer, MIDI et MusicXML pour retravailler la partition dans un logiciel.'],
     ],
   },
@@ -276,7 +276,7 @@ const PAGES = [
     stepsTitle: 'Obtenir un fichier MusicXML',
     steps: [
       ['Génère ta partition', 'À partir d’un lien YouTube, Spotify, Deezer ou d’un fichier audio, pour guitare, piano ou voix.'],
-      ['Exporte en MusicXML', 'Depuis l’écran de la partition, télécharge le fichier (offres Starter, Pro et Lifetime).'],
+      ['Exporte en MusicXML', 'Depuis l’écran de la partition, télécharge le fichier (offres (un morceau à 4,99 €, Starter ou Pro)).'],
       ['Ouvre-le dans ton logiciel', 'MuseScore, Dorico, Sibelius, Guitar Pro et la plupart des éditeurs de partitions l’importent.'],
     ],
     proseTitle: 'MusicXML, c’est quoi ?',
@@ -291,7 +291,7 @@ const PAGES = [
     faq: [
       ['Quels logiciels ouvrent le MusicXML ?', 'La plupart des éditeurs de partitions : MuseScore (gratuit), Dorico, Sibelius, Guitar Pro, et de nombreuses applications mobiles.'],
       ['Quelle différence entre MusicXML et MIDI ?', 'Le MIDI décrit des notes jouées (hauteur, durée, intensité), idéal pour le son. Le MusicXML décrit la partition écrite (mesures, clés, tablature), idéal pour la notation.'],
-      ['L’export MusicXML est-il inclus dans l’offre gratuite ?', 'L’aperçu gratuit se lit à l’écran. Les exports PDF, MIDI et MusicXML sont inclus dans les offres Starter, Pro et Lifetime.'],
+      ['L’export MusicXML est-il inclus dans l’offre gratuite ?', 'L’aperçu gratuit se lit à l’écran. Les exports PDF, MIDI et MusicXML sont inclus dans les offres (un morceau à 4,99 €, Starter ou Pro).'],
       ['Puis-je exporter une tablature guitare en MusicXML ?', 'Oui, et l’ouvrir ensuite dans Guitar Pro ou MuseScore pour la modifier.'],
       ['Le fichier a-t-il l’extension .musicxml ou .xml ?', 'Les deux désignent le même format ; les logiciels de notation reconnaissent le fichier exporté par Tablurio.'],
     ],
@@ -311,7 +311,7 @@ const PAGES = [
     steps: [
       ['Ajoute le morceau', 'Lien YouTube, Spotify, Deezer ou fichier audio (MP3, WAV, M4A, FLAC).'],
       ['Choisis ton instrument', 'Piano, guitare ou voix : la transcription s’adapte à l’instrument.'],
-      ['Exporte en MIDI', 'Télécharge le fichier .mid depuis l’écran de la partition (offres Starter, Pro et Lifetime).'],
+      ['Exporte en MIDI', 'Télécharge le fichier .mid depuis l’écran de la partition (offres (un morceau à 4,99 €, Starter ou Pro)).'],
     ],
     proseTitle: 'À quoi sert un fichier MIDI ?',
     prose: `<p>Un fichier <strong>MIDI</strong> ne contient pas de son : il contient des <strong>instructions</strong> (quelle note, quand, combien de temps, à quelle intensité). N’importe quel instrument virtuel ou clavier peut ensuite les jouer, avec le son que tu veux.</p>
@@ -326,7 +326,7 @@ const PAGES = [
       ['Comment convertir une vidéo YouTube en MIDI ?', 'Colle le lien de la vidéo, choisis ton instrument, laisse Tablurio générer la partition, puis exporte-la en MIDI.'],
       ['Comment convertir un MP3 en MIDI ?', 'Importe ton fichier MP3 (25 Mo et 10 minutes maximum), génère la partition, puis exporte-la en MIDI.'],
       ['Le fichier MIDI fonctionne-t-il dans Synthesia ?', 'Oui, Synthesia et la plupart des applications d’apprentissage du piano ouvrent les fichiers MIDI.'],
-      ['L’export MIDI est-il gratuit ?', 'L’aperçu gratuit se lit à l’écran. Les exports PDF, MIDI et MusicXML sont inclus dans les offres Starter, Pro et Lifetime.'],
+      ['L’export MIDI est-il gratuit ?', 'L’aperçu gratuit se lit à l’écran. Les exports PDF, MIDI et MusicXML sont inclus dans les offres (un morceau à 4,99 €, Starter ou Pro).'],
       ['Le MIDI contient-il tous les instruments du morceau ?', 'Non : il contient la transcription de l’instrument que tu as choisi (piano, guitare ou voix).'],
     ],
   },
@@ -339,7 +339,7 @@ const UI = {
     uploadMain: '⇧ Importer un fichier audio (MP3, WAV, M4A, FLAC)', noLink: 'Pas de lien ?', uploadAlt: 'Importer un fichier audio',
     badges: ['3 aperçus gratuits de 30 s','Guitare, piano, voix','PDF · MIDI · MusicXML'], ready: '● Prête',
     howLabel: 'Comment ça marche ?', guide: 'Le guide', why: 'Pourquoi Tablurio', whyTitle: 'Moins de temps à chercher. Plus de temps à jouer.',
-    cards: [['⚡','Rapide','Ta partition en une trentaine de secondes à une minute, au lieu d’heures à relever à l’oreille.'],['♾️','Fini l’achat à l’unité','Un accès pour tous tes morceaux : change de titre aussi souvent que tu veux.'],['🎸','Plusieurs instruments','Le même morceau pour guitare (tab ou partition), piano ou voix.'],['📄','Formats utiles','PDF pour imprimer, MIDI et MusicXML pour retravailler dans ton logiciel.']],
+    cards: [['⚡','Rapide','Ta partition en une trentaine de secondes à une minute, au lieu d’heures à relever à l’oreille.'],['♾️','Un morceau ou toute ta bibliothèque','Débloque uniquement le titre que tu veux, ou passe en abonnement pour en jouer plusieurs.'],['🎸','Plusieurs instruments','Le même morceau pour guitare (tab ou partition), piano ou voix.'],['📄','Formats utiles','PDF pour imprimer, MIDI et MusicXML pour retravailler dans ton logiciel.']],
     faqTitle: 'Les réponses avant de jouer.', faqMore: 'Une autre question ? Consulte la <a href="/faq" style="color:var(--purple);font-weight:700">FAQ complète</a> ou les <a href="/tarifs" style="color:var(--purple);font-weight:700">tarifs</a>.',
     guidesLabel: 'Apprendre', guidesTitle: 'Guides pour aller plus loin', guidesAll: 'Tous les guides →', hubPath: '/apprendre',
     others: 'Autres outils', othersTitle: 'Toutes les façons d’obtenir tes notes', ctaTitle: 'La prochaine musique que tu vas jouer commence ici.', ctaText: '3 aperçus gratuits de 30 secondes pour tester sur tes propres morceaux.', ctaBtn: 'Créer ma partition ↗',
@@ -351,7 +351,7 @@ const UI = {
     uploadMain: '⇧ Upload an audio file (MP3, WAV, M4A, FLAC)', noLink: 'No link?', uploadAlt: 'Upload an audio file',
     badges: ['3 free 30-second previews','Guitar, piano, vocals','PDF · MIDI · MusicXML'], ready: '● Ready',
     howLabel: 'How it works', guide: 'The guide', why: 'Why Tablurio', whyTitle: 'Less time searching. More time playing.',
-    cards: [['⚡','Fast','Your sheet music in about thirty seconds to a minute, instead of hours learning by ear.'],['♾️','No more buying song by song','One plan for all your songs: switch tracks as often as you like.'],['🎸','Several instruments','The same song for guitar (tab or notation), piano or vocals.'],['📄','Useful formats','PDF to print, MIDI and MusicXML to edit in your software.']],
+    cards: [['⚡','Fast','Your sheet music in about thirty seconds to a minute, instead of hours learning by ear.'],['♾️','One song or your whole library','Unlock just the song you want, or subscribe to play as many as you like.'],['🎸','Several instruments','The same song for guitar (tab or notation), piano or vocals.'],['📄','Useful formats','PDF to print, MIDI and MusicXML to edit in your software.']],
     faqTitle: 'Answers before you play.', faqMore: 'Another question? See the <a href="/faq" style="color:var(--purple);font-weight:700">full FAQ</a> or <a href="/tarifs" style="color:var(--purple);font-weight:700">pricing</a> (in euros).',
     guidesLabel: 'Learn', guidesTitle: 'Guides to go further', guidesAll: 'All guides →', hubPath: '/en/learn',
     others: 'More tools', othersTitle: 'Every way to get your notes', ctaTitle: 'The next song you play starts here.', ctaText: '3 free 30-second previews to try it on your own songs.', ctaBtn: 'Get my sheet music ↗',
@@ -359,6 +359,13 @@ const UI = {
     fNote: 'Sheet music and tabs generated by AI: always check the result before playing.', other: ['/youtube-en-partition','Français'],
     errEmpty: 'Paste the song link, or upload an audio file.', errHttps: 'Paste a full link starting with https://', locale: 'en_US', inLang: 'en', brandAria: 'Tablurio, home' },
 };
+// Pages anglaises : les illustrations SVG partagées portent un aria-label anglais.
+const SVG_LABELS_EN = [
+  ['Exemple illustratif de tablature guitare à six cordes', 'Illustrative example of a six-string guitar tab'],
+  ['Exemple illustratif de partition sur portée', 'Illustrative example of sheet music on a staff'],
+  ['Exemple illustratif de notes MIDI dans un piano roll', 'Illustrative example of MIDI notes in a piano roll'],
+];
+const enLabels = html => SVG_LABELS_EN.reduce((h, [fr, en]) => h.split(`aria-label="${fr}"`).join(`aria-label="${en}"`), html);
 const VISUALS = { staff: staffSvg, tab: tabSvg, midi: midiSvg };
 
 // ---------- Pièces reprises telles quelles de la landing (index.html) ----------
@@ -403,6 +410,8 @@ const pairOf = (p, lang) => (lang === 'en' ? PAGES.find(f => f.slug === p.pair) 
 // ---------- Gabarit ----------
 const LOGO = '/assets/tablurio-wave-mark.svg';
 const CSS_V = '7';
+// landing.css n'est pas régénéré à chaque article (voir le skill) : sa version suit le fichier commité.
+const LANDING_V = '5';
 const header = (u) => `<header class="sp-header"><div class="wrap sp-nav">
   <a href="/" class="sp-brand" aria-label="${u.brandAria}"><img src="${LOGO}" alt="Logo Tablurio" width="37" height="37"><span>tablurio<span>.com</span></span></a>
   <nav class="sp-links" aria-label="Menu">${u.nav.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('')}</nav>
@@ -512,11 +521,11 @@ function page(p, lang) {
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="${SITE}/assets/og-tablurio.jpg">
 ${LANDING_LINKS.map(h => `  <link rel="stylesheet" href="${h}">`).join('\n')}
-  <link rel="stylesheet" href="/assets/landing.css?v=${CSS_V}">
+  <link rel="stylesheet" href="/assets/landing.css?v=${LANDING_V}">
   <link rel="stylesheet" href="/assets/seo-pages.css?v=${CSS_V}">
   <script src="/assets/i18n.js?v=5"></script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <script defer src="/assets/tb-analytics.js?v=2"></script>
+  <script defer src="/assets/tb-analytics.js?v=3"></script>
   <script type="application/ld+json">${JSON.stringify(jsonLd(p, lang))}</script>
 </head>
 <body class="has-public-header">
@@ -642,11 +651,11 @@ function infoPage(p) {
   <meta property="og:image" content="${SITE}/assets/og-tablurio.jpg">
   <meta name="twitter:card" content="summary_large_image">
 ${LANDING_LINKS.map(h => `  <link rel="stylesheet" href="${h}">`).join('\n')}
-  <link rel="stylesheet" href="/assets/landing.css?v=${CSS_V}">
+  <link rel="stylesheet" href="/assets/landing.css?v=${LANDING_V}">
   <link rel="stylesheet" href="/assets/seo-pages.css?v=${CSS_V}">
   <script src="/assets/i18n.js?v=5"></script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <script defer src="/assets/tb-analytics.js?v=2"></script>
+  <script defer src="/assets/tb-analytics.js?v=3"></script>
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body class="has-public-header">
@@ -710,11 +719,11 @@ function shell({ lang, path, alt, title, description, ld, crumbs, kicker, h1, le
   <meta property="og:image" content="${SITE}/assets/og-tablurio.jpg">
   <meta name="twitter:card" content="summary_large_image">
 ${LANDING_LINKS.map(h => `  <link rel="stylesheet" href="${h}">`).join('\n')}
-  <link rel="stylesheet" href="/assets/landing.css?v=${CSS_V}">
+  <link rel="stylesheet" href="/assets/landing.css?v=${LANDING_V}">
   <link rel="stylesheet" href="/assets/seo-pages.css?v=${CSS_V}">
   <script src="/assets/i18n.js?v=5"></script>
   <script defer src="/_vercel/insights/script.js"></script>
-  <script defer src="/assets/tb-analytics.js?v=2"></script>
+  <script defer src="/assets/tb-analytics.js?v=3"></script>
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body class="has-public-header">
@@ -741,8 +750,11 @@ ${chromeScript}
 </html>
 `;
 }
-const out = (path, html) => { const f = join(OUT, 'blog', `${path}.html`); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); };
+const out = (path, html) => { if (path.startsWith('en/')) html = enLabels(html); const f = join(OUT, 'blog', `${path}.html`); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); };
 const BLOG_ROUTES = [];
+// Date de dernière modification réelle par URL (articles : date de publication ou champ `updated`).
+// Les autres pages gardent TODAY. Un lastmod exact aide Google ; un lastmod identique partout est ignoré.
+const LASTMOD = new Map();
 const breadcrumbLd = items => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([h, t], i) => ({ '@type': 'ListItem', position: i + 1, name: t, item: SITE + h })) });
 for (const lang of ['fr', 'en']) {
   const hub = HUBS[lang], other = HUBS[lang === 'fr' ? 'en' : 'fr'], u = UI[lang];
@@ -770,25 +782,26 @@ for (const lang of ['fr', 'en']) {
     out(path, shell({ lang, path, alt: `${other.path}/${y.slug}`, title: x.title, description: x.description, crumbs, kicker: hub.kicker, h1: x.h1, lead: x.lead, ogType: 'article',
       heroExtra: `<p class="sp-byline">${esc(by)}</p>`, right: tabSvg().replace('<svg', '<svg class="sp-article-visual"'), body,
       ld: { '@context': 'https://schema.org', '@graph': [
-        { '@type': 'Article', '@id': `${url}#article`, headline: strip(x.h1), description: x.description, url, inLanguage: u.inLang, datePublished: a.date, dateModified: a.date,
+        { '@type': 'Article', '@id': `${url}#article`, headline: strip(x.h1), description: x.description, url, inLanguage: u.inLang, datePublished: a.date, dateModified: a.updated || a.date,
           author: { '@type': 'Person', name: 'Tanguy Bois', url: `${SITE}/${lang === 'fr' ? 'a-propos' : 'en/about'}` }, publisher: { '@id': `${SITE}/#organization` },
           image: `${SITE}/assets/og-tablurio.jpg`, mainEntityOfPage: url },
         { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: x.faq.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r } })) },
         breadcrumbLd(crumbs)] } }));
     BLOG_ROUTES.push(path);
+    LASTMOD.set(`/${path}`, a.updated || a.date);
   }
 }
 writeFileSync(join(OUT, 'blog', 'routes.json'), JSON.stringify(BLOG_ROUTES, null, 2) + '\n');
 for (const p of PAGES) writeFileSync(join(OUT, `${p.slug}.html`), page(p, 'fr'));
-for (const p of PAGES_EN) writeFileSync(join(OUT, 'en', `${p.slug}.html`), page(p, 'en'));
-writeFileSync(join(OUT, 'en', 'home.html'), page(HOME_EN, 'en'));
+for (const p of PAGES_EN) writeFileSync(join(OUT, 'en', `${p.slug}.html`), enLabels(page(p, 'en')));
+writeFileSync(join(OUT, 'en', 'home.html'), enLabels(page(HOME_EN, 'en')));
 
 // Sitemap : pages publiques de la landing + pages outils.
 const core = ['/', '/fonctionnalites', '/resultats', '/tarifs', '/faq'];
 const urls = [...core, '/en', ...BLOG_ROUTES.map(p => `/${p}`), ...INFO_PAGES.map(p => `/${p.path}`), ...PAGES.map(p => `/${p.slug}`), ...PAGES_EN.map(p => `/en/${p.slug}`)];
 writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
+${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${LASTMOD.get(u) || TODAY}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 

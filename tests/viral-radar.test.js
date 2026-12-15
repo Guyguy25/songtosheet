@@ -69,7 +69,7 @@ test('service reads the five real source-tab shapes in one batch and joins video
 test('admin API rejects regular users and stores workflow data for admins',async()=>{
   const sessionPath=require.resolve('../lib/session');
   const mongoPath=require.resolve('../lib/mongodb');
-  const apiPath=require.resolve('../api/admin/viral-radar');
+  const apiPath=require.resolve('../lib/viral-radar');
   let user={_id:'user-1',role:'user'};
   const stored=[];
   const sessionExports={authenticated:async()=>user,allowed:()=>true,json:(res,status,payload)=>res.status(status).json(payload)};
@@ -80,7 +80,7 @@ test('admin API rejects regular users and stores workflow data for admins',async
   require.cache[sessionPath]={id:sessionPath,filename:sessionPath,loaded:true,exports:sessionExports};
   require.cache[mongoPath]={id:mongoPath,filename:mongoPath,loaded:true,exports:{database:async()=>({collection:()=>collection})}};
   delete require.cache[apiPath];
-  const handler=require('../api/admin/viral-radar');
+  const handler=require('../lib/viral-radar').adminHandler;
   const response=()=>({headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.code=code;return this;},json(body){this.body=body;return this;}});
   try{
     let res=response();

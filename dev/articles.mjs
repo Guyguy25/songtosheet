@@ -195,7 +195,7 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
       ],
       faq: [
         ['Peut-on transformer n’importe quelle vidéo YouTube en tablature ?', 'Presque : les vidéos et les Shorts jusqu’à 10 minutes sont acceptés. Le résultat est meilleur quand la guitare est bien audible dans le mix.'],
-        ['Est-ce gratuit ?', 'Tablurio offre 3 aperçus gratuits de 30 secondes. Les morceaux entiers et les exports sont inclus dans les offres Starter, Pro et Lifetime.'],
+        ['Est-ce gratuit ?', 'Tablurio offre 3 aperçus gratuits de 30 secondes. Les morceaux entiers et les exports sont inclus dans les offres (un morceau à 4,99 €, Starter ou Pro).'],
         ['La tab générée est-elle exacte ?', 'Elle trouve la grande majorité des notes, mais c’est une transcription automatique : un passage très chargé peut demander une retouche.'],
         ['Puis-je ouvrir la tab dans Guitar Pro ?', 'Oui, via l’export MusicXML, lisible par Guitar Pro et MuseScore.'],
       ],
@@ -238,7 +238,7 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
       ],
       faq: [
         ['Can any YouTube video be turned into a tab?', 'Almost: videos and Shorts up to 10 minutes are accepted. Results are better when the guitar is clearly audible in the mix.'],
-        ['Is it free?', 'Tablurio gives you 3 free 30-second previews. Full songs and exports come with the Starter, Pro and Lifetime plans.'],
+        ['Is it free?', 'Tablurio gives you 3 free 30-second previews. Full songs and exports come with the plans (one song for €4.99, Starter or Pro).'],
         ['Is the generated tab accurate?', 'It gets the vast majority of notes right, but it’s an automatic transcription: a very busy passage may need a touch-up.'],
         ['Can I open the tab in Guitar Pro?', 'Yes, through the MusicXML export, which Guitar Pro and MuseScore can open.'],
       ],
@@ -249,6 +249,7 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
     id: 'alternative-klangio',
     tools: ['tablature-guitare', 'partition-piano', 'youtube-en-partition', 'mp3-en-partition'],
     date: '2026-11-25',
+    updated: '2026-12-15',
     minutes: 6,
     fr: {
       slug: 'alternative-klangio',
@@ -266,11 +267,11 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
 <tr><td>Sources</td><td>Lien YouTube (et Shorts), Spotify, Deezer, fichier audio</td><td>Fichier audio, lien YouTube, enregistrement au micro</td></tr>
 <tr><td>Instruments</td><td>Guitare (tab ou partition), piano, voix ; basse en bêta</td><td>Une app par instrument : guitare et basse, piano, voix, batterie, et d’autres</td></tr>
 <tr><td>Applications</td><td>Une seule app web, en français et en anglais</td><td>Apps web et mobiles (iOS, Android), une par instrument</td></tr>
-<tr><td>Essai gratuit</td><td>3 aperçus de 30 secondes</td><td>Démo des 20 premières secondes</td></tr>
+<tr><td>Essai gratuit</td><td>3 aperçus de 30 secondes</td><td>Démos illimitées des 20 premières secondes, sans compte</td></tr>
 <tr><td>Exports</td><td>PDF, MIDI, MusicXML</td><td>PDF, MIDI, MusicXML, Guitar Pro</td></tr>
-<tr><td>Prix</td><td>Starter 10 €/mois, Pro 19 €/mois, Lifetime 99 € une fois</td><td>Abonnement par app ou pour toutes les apps</td></tr>
+<tr><td>Prix</td><td>Un morceau 4,99 € (paiement unique), Starter 10 €/mois, Pro 19 €/mois</td><td>Abonnement par app ou pour toutes les apps</td></tr>
 </tbody></table></div>
-<p class="sp-note">Informations relevées sur les sites des deux outils en novembre 2026. Les offres de Klangio évoluent : vérifie ses prix actuels sur son site.</p>`],
+<p class="sp-note">Informations relevées sur les sites des deux outils en novembre 2026, vérifiées le 15 décembre 2026. Les offres de Klangio évoluent : vérifie ses prix actuels sur son site.</p>`],
         ['Quand choisir Klangio', `<ul><li>Tu veux transcrire la <strong>batterie</strong> ou d’autres instruments que Tablurio ne propose pas.</li>
 <li>Tu veux <strong>t’enregistrer directement</strong> dans une app mobile.</li>
 <li>Tu as besoin d’un export <strong>Guitar Pro</strong> natif.</li>
@@ -278,13 +279,13 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
         ['Quand choisir Tablurio', `<ul><li>Ton morceau est sur <strong>Spotify ou Deezer</strong> : colle le lien, Tablurio retrouve le morceau.</li>
 <li>Tu joues de <strong>plusieurs instruments</strong> et veux tout dans une seule app, sans abonnement par instrument.</li>
 <li>Tu veux <strong>comparer plusieurs versions</strong> : plusieurs moteurs transcrivent le morceau et Tablurio recommande la plus fidèle.</li>
-<li>Tu préfères payer <strong>une seule fois</strong> (Lifetime) ou en euros, avec une app en français.</li>
+<li>Tu préfères payer <strong>un seul morceau</strong> (4,99 €, sans abonnement) ou en euros, avec une app en français.</li>
 <li>Tu veux t’entraîner avec la <strong>lecture audio synchronisée</strong> et ralentie.</li></ul>`],
         ['Le mieux : essayer les deux sur ton morceau', `<p>La qualité d’une transcription dépend beaucoup du morceau : mixage, instrument mis en avant, style de jeu. Les deux outils ont un essai gratuit. Teste le même passage sur chacun et garde celui qui te donne le résultat le plus juste.</p>
 <p>Pour Tablurio, colle ton lien dans le <a href="/tablature-guitare">générateur de tablature guitare</a> ou l’outil <a href="/partition-piano">partition piano</a>.</p>`],
       ],
       faq: [
-        ['Tablurio est-il gratuit comme Klangio ?', 'Les deux ont un essai gratuit : 3 aperçus de 30 secondes sur Tablurio, une démo des 20 premières secondes sur Klangio. Les morceaux entiers et les exports sont payants sur les deux.'],
+        ['Tablurio est-il gratuit comme Klangio ?', 'Les deux ont un essai gratuit : 3 aperçus de 30 secondes sur Tablurio, des démos illimitées des 20 premières secondes sur Klangio (avec PDF de l’extrait). Les morceaux entiers sont payants sur les deux.'],
         ['Lequel est le plus précis ?', 'Ça dépend du morceau. Les deux utilisent l’IA et peuvent se tromper sur un passage très chargé. Le plus fiable est de tester le même extrait sur les deux.'],
         ['Tablurio accepte-t-il les liens YouTube comme Klangio ?', 'Oui, ainsi que les liens Spotify et Deezer et les fichiers audio.'],
         ['Puis-je ouvrir le résultat dans Guitar Pro ?', 'Avec Tablurio, oui, via l’export MusicXML. Klangio propose aussi un export Guitar Pro natif.'],
@@ -307,11 +308,11 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
 <tr><td>Sources</td><td>YouTube link (and Shorts), Spotify, Deezer, audio file</td><td>Audio file, YouTube link, microphone recording</td></tr>
 <tr><td>Instruments</td><td>Guitar (tab or notation), piano, vocals; bass in beta</td><td>One app per instrument: guitar and bass, piano, vocals, drums and more</td></tr>
 <tr><td>Apps</td><td>One web app, in English and French</td><td>Web and mobile apps (iOS, Android), one per instrument</td></tr>
-<tr><td>Free trial</td><td>3 previews of 30 seconds</td><td>Demo of the first 20 seconds</td></tr>
+<tr><td>Free trial</td><td>3 previews of 30 seconds</td><td>Unlimited demos of the first 20 seconds, no account</td></tr>
 <tr><td>Exports</td><td>PDF, MIDI, MusicXML</td><td>PDF, MIDI, MusicXML, Guitar Pro</td></tr>
-<tr><td>Pricing</td><td>Starter €10/month, Pro €19/month, Lifetime €99 once</td><td>Subscription per app or for all apps</td></tr>
+<tr><td>Pricing</td><td>One song €4.99 (one-time), Starter €10/month, Pro €19/month</td><td>Subscription per app or for all apps</td></tr>
 </tbody></table></div>
-<p class="sp-note">Information gathered from both tools’ websites in November 2026. Klangio’s plans change: check its current prices on its site.</p>`],
+<p class="sp-note">Information gathered from both tools’ websites in November 2026, checked on December 15, 2026. Klangio’s plans change: check its current prices on its site.</p>`],
         ['When to pick Klangio', `<ul><li>You want to transcribe <strong>drums</strong> or other instruments Tablurio doesn’t offer.</li>
 <li>You want to <strong>record yourself</strong> directly in a mobile app.</li>
 <li>You need a native <strong>Guitar Pro</strong> export.</li>
@@ -319,13 +320,13 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
         ['When to pick Tablurio', `<ul><li>Your song is on <strong>Spotify or Deezer</strong>: paste the link and Tablurio finds the song.</li>
 <li>You play <strong>several instruments</strong> and want everything in one app, without a subscription per instrument.</li>
 <li>You want to <strong>compare versions</strong>: several engines transcribe the song and Tablurio recommends the closest one.</li>
-<li>You’d rather <strong>pay once</strong> (Lifetime).</li>
+<li>You’d rather <strong>pay for one song</strong> (€4.99, no subscription).</li>
 <li>You want to practise with <strong>synced, slowed-down audio playback</strong>.</li></ul>`],
         ['Best option: try both on your song', `<p>Transcription quality depends a lot on the song: the mix, which instrument stands out, the playing style. Both tools have a free trial. Test the same passage on each and keep the one that gets it closest.</p>
 <p>For Tablurio, paste your link into the <a href="/en/guitar-tab-generator">guitar tab generator</a> or the <a href="/en/piano-sheet-music">piano sheet music</a> tool.</p>`],
       ],
       faq: [
-        ['Is Tablurio free like Klangio?', 'Both have a free trial: 3 previews of 30 seconds on Tablurio, a demo of the first 20 seconds on Klangio. Full songs and exports are paid on both.'],
+        ['Is Tablurio free like Klangio?', 'Both have a free trial: 3 previews of 30 seconds on Tablurio, unlimited demos of the first 20 seconds on Klangio (with a PDF of the excerpt). Full songs are paid on both.'],
         ['Which one is more accurate?', 'It depends on the song. Both use AI and can get a very busy passage wrong. The most reliable way is to test the same excerpt on both.'],
         ['Does Tablurio accept YouTube links like Klangio?', 'Yes, as well as Spotify and Deezer links and audio files.'],
         ['Can I open the result in Guitar Pro?', 'With Tablurio, yes, through the MusicXML export. Klangio also offers a native Guitar Pro export.'],
@@ -337,86 +338,96 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
     id: 'alternative-songsterr',
     tools: ['tablature-guitare', 'youtube-en-partition'],
     date: '2026-11-25',
-    minutes: 5,
+    updated: '2026-12-15',
+    minutes: 6,
     fr: {
       slug: 'alternative-songsterr',
-      title: 'Alternative à Songsterr : Songsterr ou Tablurio pour tes tablatures ? | Tablurio',
-      description: 'Songsterr est une bibliothèque de tablatures, Tablurio génère la tab de n’importe quel morceau. Différences, prix et quand utiliser chacun.',
+      title: 'Alternative à Songsterr : Songsterr ou Tablurio ? | Tablurio',
+      description: 'Songsterr a une immense bibliothèque de tabs et un outil de transcription IA. Ce que fait chacun, les prix, et quand Tablurio est le meilleur choix.',
       nav: 'Alternative à Songsterr',
       h1: 'Alternative à Songsterr : <em>Songsterr ou Tablurio ?</em>',
-      lead: 'Songsterr et Tablurio ne font pas le même métier. L’un te donne une tab qui existe déjà, l’autre écrit celle qui n’existe pas encore.',
-      teaser: 'Bibliothèque de tabs ou générateur : à quoi sert chacun et lequel choisir.',
+      lead: 'Songsterr n’est plus seulement une bibliothèque : il transcrit aussi un lien YouTube ou un fichier audio avec l’IA. Voici les vraies différences avec Tablurio, y compris là où Songsterr est meilleur.',
+      teaser: 'Bibliothèque, transcription IA, prix : le comparatif honnête, mis à jour en décembre 2026.',
       toc: 'Au sommaire',
       body: [
-        ['Deux approches différentes', `<p><strong>Songsterr</strong> est d’abord une <strong>bibliothèque</strong> : plus d’un million de tablatures guitare, basse et batterie, sous licence, avec un lecteur qui joue la tab en rythme. Si ton morceau y est, c’est souvent la meilleure option.</p>
-<p><strong>Tablurio</strong> est un <strong>générateur</strong> : tu colles un lien YouTube, Spotify ou Deezer, ou tu importes un fichier audio, et l’IA écrit la tab ou la partition de ce morceau précis. Utile quand la tab n’existe pas, ou pour une reprise, un live, ton propre enregistrement.</p>`],
+        ['Ce que fait Songsterr aujourd’hui', `<p><strong>Songsterr</strong>, c’est d’abord une énorme <strong>bibliothèque de tablatures</strong> guitare, basse et batterie, avec un lecteur qui joue la tab en rythme sur l’audio original. Si ton morceau y est, c’est souvent la meilleure option : la tab a été écrite et corrigée par des humains.</p>
+<p>Songsterr propose aussi une <strong>transcription par IA</strong> : tu colles un lien YouTube ou tu importes un fichier audio, et il écrit la tab. Son abonnement Plus (9,99 $/mois) inclut 50 transcriptions de morceaux complets par mois et l’export MIDI et Guitar Pro.</p>
+<p><strong>Tablurio</strong> fait la même chose côté transcription, avec une autre approche : liens Spotify et Deezer acceptés, partition piano ou voix, plusieurs versions comparées pour chaque morceau, et possibilité de payer un seul morceau sans abonnement.</p>`],
         ['Le tableau comparatif', `<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th></th><th>Tablurio</th><th>Songsterr</th></tr></thead><tbody>
-<tr><td>Principe</td><td>Génère la tab ou la partition à partir de l’audio</td><td>Bibliothèque de tabs existantes, avec lecteur</td></tr>
-<tr><td>Morceaux</td><td>N’importe quel morceau, live, reprise ou enregistrement perso</td><td>Ceux de son catalogue</td></tr>
-<tr><td>Instruments</td><td>Guitare, piano, voix ; basse en bêta</td><td>Guitare, basse, batterie</td></tr>
-<tr><td>Formats</td><td>Tab ou partition ; PDF, MIDI, MusicXML</td><td>Tab avec lecteur ; impression avec Plus</td></tr>
-<tr><td>Gratuit</td><td>3 aperçus de 30 secondes</td><td>Lecture des tabs gratuite</td></tr>
-<tr><td>Payant</td><td>Starter 10 €/mois, Pro 19 €/mois, Lifetime 99 €</td><td>Songsterr Plus, environ 10 $/mois</td></tr>
+<tr><td>Bibliothèque de tabs écrites à la main</td><td>Non</td><td>Oui, très grande</td></tr>
+<tr><td>Transcription IA</td><td>Oui</td><td>Oui (Songsterr Plus)</td></tr>
+<tr><td>Sources</td><td>Lien YouTube, Spotify, Deezer, fichier audio</td><td>Lien YouTube, fichier audio</td></tr>
+<tr><td>Sorties</td><td>Tab guitare, partition piano, partition voix ; basse en bêta</td><td>Tabs guitare, basse, batterie et autres instruments</td></tr>
+<tr><td>Exports</td><td>PDF, MIDI, MusicXML</td><td>MIDI, Guitar Pro (avec Plus)</td></tr>
+<tr><td>Essai</td><td>3 aperçus gratuits de 30 secondes</td><td>Lecture des tabs gratuite ; transcription IA avec Plus</td></tr>
+<tr><td>Prix</td><td>Un morceau 4,99 € (paiement unique), Starter 10 €/mois, Pro 19 €/mois</td><td>Songsterr Plus 9,99 $/mois, 50 transcriptions complètes par mois</td></tr>
+<tr><td>Langue</td><td>Français et anglais</td><td>Anglais</td></tr>
 </tbody></table></div>
-<p class="sp-note">Informations relevées sur les sites des deux outils en novembre 2026. Songsterr Plus inclut aussi un quota mensuel de transcriptions par IA : vérifie ses conditions actuelles sur son site.</p>`],
-        ['Quand choisir Songsterr', `<ul><li>Ton morceau est <strong>dans son catalogue</strong> : tu profites d’une tab vérifiée et d’un excellent lecteur.</li>
-<li>Tu joues de la <strong>batterie</strong>.</li>
-<li>Tu veux explorer beaucoup de morceaux connus sans rien générer.</li></ul>`],
-        ['Quand choisir Tablurio', `<ul><li>La tab <strong>n’existe pas</strong> : morceau rare, récent, reprise, version live.</li>
-<li>Tu as le morceau sur <strong>Spotify, Deezer ou YouTube</strong> et veux sa transcription directement.</li>
-<li>Tu veux la <strong>partition piano ou voix</strong>, pas seulement une tab.</li>
-<li>Tu veux transcrire <strong>ton propre enregistrement</strong>.</li>
-<li>Tu veux un fichier <strong>MIDI ou MusicXML</strong> à retravailler.</li></ul>`],
-        ['Le duo gagnant', `<p>Beaucoup de guitaristes utilisent les deux : Songsterr pour les classiques de son catalogue, et un générateur pour tout le reste. Cherche d’abord ton morceau sur Songsterr ; s’il n’y est pas, colle son lien dans le <a href="/tablature-guitare">générateur de tablature guitare</a>.</p>
-<p>Débutant ? Commence par notre guide <a href="/apprendre/lire-une-tablature-guitare">pour lire une tablature guitare</a>.</p>`],
+<p class="sp-note">Informations relevées sur songsterr.com (pages Plus et transcription IA) le 15 décembre 2026. Les offres évoluent : vérifie les conditions actuelles sur le site de Songsterr.</p>`],
+        ['Là où Songsterr est meilleur', `<ul><li>Ton morceau est <strong>dans sa bibliothèque</strong> : une tab écrite et vérifiée par des humains reste plus fiable qu’une transcription automatique, la nôtre comprise.</li>
+<li>Tu joues de la <strong>batterie</strong> ou de la <strong>basse</strong> (chez Tablurio, la basse est encore en bêta).</li>
+<li>Tu veux un fichier <strong>Guitar Pro</strong> natif.</li>
+<li>Tu transcris <strong>beaucoup de morceaux chaque mois</strong> : 50 transcriptions complètes pour 9,99 $ revient moins cher par morceau qu’un abonnement Starter.</li></ul>`],
+        ['Là où Tablurio est meilleur', `<ul><li>Ton morceau est sur <strong>Spotify ou Deezer</strong> : colle le lien, Tablurio retrouve la bonne version.</li>
+<li>Tu veux une <strong>partition piano ou voix</strong> lisible, pas seulement une tablature.</li>
+<li>Tu veux <strong>un seul morceau</strong> sans t’abonner : 4,99 €, paiement unique, après un aperçu gratuit.</li>
+<li>Tu veux <strong>comparer plusieurs versions</strong> : plusieurs moteurs transcrivent le morceau et Tablurio te recommande la plus fidèle.</li>
+<li>Tu veux un fichier <strong>MusicXML ou PDF</strong> à ouvrir dans MuseScore, Sibelius ou Guitar Pro.</li>
+<li>Tu préfères une app <strong>en français</strong>, payée en euros.</li></ul>`],
+        ['Comment choisir en pratique', `<p>Cherche d’abord ton morceau dans la bibliothèque de Songsterr : s’il y est, garde cette tab. S’il n’y est pas, ou s’il te faut une partition piano ou voix, teste le même passage sur les deux outils de transcription. La qualité dépend beaucoup de l’enregistrement (mixage, instrument mis en avant, style de jeu) : l’essai sur ton propre morceau vaut mieux que n’importe quel comparatif.</p>
+<p>Pour Tablurio, colle ton lien dans le <a href="/tablature-guitare">générateur de tablature guitare</a>. Débutant ? Commence par notre guide <a href="/apprendre/lire-une-tablature-guitare">pour lire une tablature guitare</a>.</p>`],
       ],
       faq: [
-        ['Tablurio remplace-t-il Songsterr ?', 'Pas vraiment : ce sont deux outils complémentaires. Songsterr offre des tabs existantes et vérifiées ; Tablurio génère celles qui n’existent pas.'],
-        ['Tablurio est-il gratuit ?', 'Tu as 3 aperçus gratuits de 30 secondes. Les morceaux entiers et les exports sont inclus dans les offres Starter, Pro et Lifetime.'],
-        ['Les tabs générées sont-elles aussi justes que celles de Songsterr ?', 'Une tab vérifiée à la main reste plus fiable qu’une transcription automatique. La tab générée trouve la grande majorité des notes, mais un passage chargé peut demander une retouche.'],
-        ['Tablurio fait-il les partitions de batterie ?', 'Non, Tablurio couvre la guitare, le piano et la voix, avec la basse en bêta.'],
+        ['Songsterr fait-il de la transcription par IA ?', 'Oui. Avec Songsterr Plus, tu colles un lien YouTube ou importes un fichier audio et l’IA écrit la tab. L’abonnement inclut 50 transcriptions complètes par mois (décembre 2026).'],
+        ['Tablurio remplace-t-il Songsterr ?', 'Pas pour les morceaux déjà présents dans la bibliothèque de Songsterr : une tab vérifiée à la main y reste plus fiable. Tablurio est utile pour les liens Spotify et Deezer, les partitions piano et voix, et pour payer un seul morceau.'],
+        ['Tablurio est-il gratuit ?', 'Tu as 3 aperçus gratuits de 30 secondes. Les morceaux entiers et les exports sont inclus dans les offres (un morceau à 4,99 €, Starter ou Pro).'],
+        ['Puis-je ouvrir une tab Tablurio dans Guitar Pro ?', 'Oui, via l’export MusicXML, que Guitar Pro sait importer. Tablurio ne propose pas d’export Guitar Pro natif.'],
       ],
-      ctaTitle: 'La tab qui n’existe pas encore', ctaText: 'Colle un lien et récupère la tablature. 3 aperçus gratuits de 30 secondes.', ctaBtn: 'Générer une tablature ↗', ctaHref: '/tablature-guitare',
+      ctaTitle: 'Teste ton morceau', ctaText: 'Colle un lien et compare toi-même. 3 aperçus gratuits de 30 secondes.', ctaBtn: 'Générer une tablature ↗', ctaHref: '/tablature-guitare',
     },
     en: {
       slug: 'songsterr-alternative',
-      title: 'Songsterr Alternative: Songsterr or Tablurio for Guitar Tabs? | Tablurio',
-      description: 'Songsterr is a tab library, Tablurio generates the tab of any song. Differences, pricing and when to use each, compared honestly.',
+      title: 'Songsterr Alternative: Songsterr or Tablurio? | Tablurio',
+      description: 'Songsterr has a huge tab library and an AI transcription tool. What each one does, pricing, and when Tablurio is the better pick.',
       nav: 'Songsterr alternative',
       h1: 'Songsterr alternative: <em>Songsterr or Tablurio?</em>',
-      lead: 'Songsterr and Tablurio don’t do the same job. One gives you a tab that already exists, the other writes the one that doesn’t exist yet.',
-      teaser: 'Tab library or tab generator: what each one is for and which to pick.',
+      lead: 'Songsterr is no longer just a library: it also transcribes a YouTube link or an audio file with AI. Here are the real differences with Tablurio, including where Songsterr is better.',
+      teaser: 'Library, AI transcription, pricing: an honest comparison, updated December 2026.',
       toc: 'Contents',
       body: [
-        ['Two different approaches', `<p><strong>Songsterr</strong> is first and foremost a <strong>library</strong>: over a million licensed guitar, bass and drum tabs, with a player that plays the tab in time. If your song is there, it’s often the best option.</p>
-<p><strong>Tablurio</strong> is a <strong>generator</strong>: paste a YouTube, Spotify or Deezer link, or upload an audio file, and the AI writes the tab or sheet music of that exact recording. Handy when the tab doesn’t exist, or for a cover, a live version, your own recording.</p>`],
+        ['What Songsterr does today', `<p><strong>Songsterr</strong> is first a huge <strong>tab library</strong> for guitar, bass and drums, with a player that plays the tab in time with the original audio. If your song is there, it’s often the best option: the tab was written and corrected by people.</p>
+<p>Songsterr also offers <strong>AI transcription</strong>: paste a YouTube link or upload an audio file and it writes the tab. Its Plus plan ($9.99/month) includes 50 full-song transcriptions per month and MIDI and Guitar Pro export.</p>
+<p><strong>Tablurio</strong> does the same on the transcription side, with a different approach: Spotify and Deezer links, piano or vocal sheet music, several versions compared for each song, and the option to pay for a single song with no subscription.</p>`],
         ['Side-by-side comparison', `<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th></th><th>Tablurio</th><th>Songsterr</th></tr></thead><tbody>
-<tr><td>How it works</td><td>Generates the tab or sheet music from the audio</td><td>Library of existing tabs, with a player</td></tr>
-<tr><td>Songs</td><td>Any song, live version, cover or your own recording</td><td>Those in its catalogue</td></tr>
-<tr><td>Instruments</td><td>Guitar, piano, vocals; bass in beta</td><td>Guitar, bass, drums</td></tr>
-<tr><td>Formats</td><td>Tab or notation; PDF, MIDI, MusicXML</td><td>Tab with player; printing with Plus</td></tr>
-<tr><td>Free</td><td>3 previews of 30 seconds</td><td>Free tab viewing and playback</td></tr>
-<tr><td>Paid</td><td>Starter €10/month, Pro €19/month, Lifetime €99</td><td>Songsterr Plus, about $10/month</td></tr>
+<tr><td>Library of hand-written tabs</td><td>No</td><td>Yes, very large</td></tr>
+<tr><td>AI transcription</td><td>Yes</td><td>Yes (Songsterr Plus)</td></tr>
+<tr><td>Sources</td><td>YouTube, Spotify, Deezer link, audio file</td><td>YouTube link, audio file</td></tr>
+<tr><td>Output</td><td>Guitar tab, piano sheet music, vocal sheet music; bass in beta</td><td>Guitar, bass, drum tabs and other instruments</td></tr>
+<tr><td>Exports</td><td>PDF, MIDI, MusicXML</td><td>MIDI, Guitar Pro (with Plus)</td></tr>
+<tr><td>Trial</td><td>3 free 30-second previews</td><td>Free tab viewing; AI transcription with Plus</td></tr>
+<tr><td>Pricing</td><td>One song €4.99 (one-time), Starter €10/month, Pro €19/month</td><td>Songsterr Plus $9.99/month, 50 full transcriptions per month</td></tr>
+<tr><td>Language</td><td>English and French</td><td>English</td></tr>
 </tbody></table></div>
-<p class="sp-note">Information gathered from both tools’ websites in November 2026. Songsterr Plus also includes a monthly quota of AI transcriptions: check its current terms on its site.</p>`],
-        ['When to pick Songsterr', `<ul><li>Your song is <strong>in its catalogue</strong>: you get a checked tab and a great player.</li>
-<li>You play <strong>drums</strong>.</li>
-<li>You want to browse lots of well-known songs without generating anything.</li></ul>`],
-        ['When to pick Tablurio', `<ul><li>The tab <strong>doesn’t exist</strong>: a rare or recent song, a cover, a live version.</li>
-<li>You have the song on <strong>Spotify, Deezer or YouTube</strong> and want its transcription directly.</li>
-<li>You want <strong>piano or vocal sheet music</strong>, not just a tab.</li>
-<li>You want to transcribe <strong>your own recording</strong>.</li>
-<li>You want a <strong>MIDI or MusicXML</strong> file to edit.</li></ul>`],
-        ['The winning combo', `<p>Many guitarists use both: Songsterr for the classics in its catalogue, and a generator for everything else. Look for your song on Songsterr first; if it isn’t there, paste its link into the <a href="/en/guitar-tab-generator">guitar tab generator</a>.</p>
-<p>Just starting out? Read our guide on <a href="/en/learn/how-to-read-guitar-tabs">how to read guitar tabs</a>.</p>`],
+<p class="sp-note">Information gathered from songsterr.com (Plus and AI transcription pages) on December 15, 2026. Plans change: check Songsterr’s current terms on its site.</p>`],
+        ['Where Songsterr is better', `<ul><li>Your song is <strong>in its library</strong>: a tab written and checked by people is still more reliable than any automatic transcription, ours included.</li>
+<li>You play <strong>drums</strong> or <strong>bass</strong> (bass is still in beta on Tablurio).</li>
+<li>You need a native <strong>Guitar Pro</strong> file.</li>
+<li>You transcribe <strong>lots of songs every month</strong>: 50 full transcriptions for $9.99 is cheaper per song than a Starter plan.</li></ul>`],
+        ['Where Tablurio is better', `<ul><li>Your song is on <strong>Spotify or Deezer</strong>: paste the link and Tablurio finds the right version.</li>
+<li>You want readable <strong>piano or vocal sheet music</strong>, not just a tab.</li>
+<li>You want <strong>one song</strong> without subscribing: €4.99, one-time payment, after a free preview.</li>
+<li>You want to <strong>compare several versions</strong>: several engines transcribe the song and Tablurio recommends the most faithful one.</li>
+<li>You want a <strong>MusicXML or PDF</strong> file to open in MuseScore, Sibelius or Guitar Pro.</li></ul>`],
+        ['How to choose in practice', `<p>Look for your song in Songsterr’s library first: if it’s there, keep that tab. If it isn’t, or if you need piano or vocal sheet music, try the same passage on both transcription tools. Quality depends a lot on the recording (mix, which instrument stands out, playing style): a test on your own song beats any comparison.</p>
+<p>For Tablurio, paste your link into the <a href="/en/guitar-tab-generator">guitar tab generator</a>. Just starting out? Read our guide on <a href="/en/learn/how-to-read-guitar-tabs">how to read guitar tabs</a>.</p>`],
       ],
       faq: [
-        ['Does Tablurio replace Songsterr?', 'Not really: they complement each other. Songsterr offers existing, checked tabs; Tablurio generates the ones that don’t exist.'],
-        ['Is Tablurio free?', 'You get 3 free 30-second previews. Full songs and exports come with the Starter, Pro and Lifetime plans.'],
-        ['Are generated tabs as accurate as Songsterr’s?', 'A hand-checked tab is still more reliable than an automatic transcription. The generated tab gets the vast majority of notes right, but a busy passage may need a touch-up.'],
-        ['Does Tablurio do drum sheet music?', 'No, Tablurio covers guitar, piano and vocals, with bass in beta.'],
+        ['Does Songsterr do AI transcription?', 'Yes. With Songsterr Plus you paste a YouTube link or upload an audio file and the AI writes the tab. The plan includes 50 full transcriptions per month (December 2026).'],
+        ['Does Tablurio replace Songsterr?', 'Not for songs already in Songsterr’s library: a hand-checked tab is more reliable there. Tablurio is useful for Spotify and Deezer links, piano and vocal sheet music, and paying for a single song.'],
+        ['Is Tablurio free?', 'You get 3 free 30-second previews. Full songs and exports come with the plans (one song for €4.99, Starter or Pro).'],
+        ['Can I open a Tablurio tab in Guitar Pro?', 'Yes, through the MusicXML export, which Guitar Pro can import. Tablurio has no native Guitar Pro export.'],
       ],
-      ctaTitle: 'The tab that doesn’t exist yet', ctaText: 'Paste a link and get the tab. 3 free 30-second previews.', ctaBtn: 'Generate a tab ↗', ctaHref: '/en/guitar-tab-generator',
+      ctaTitle: 'Test your song', ctaText: 'Paste a link and compare for yourself. 3 free 30-second previews.', ctaBtn: 'Generate a tab ↗', ctaHref: '/en/guitar-tab-generator',
     },
   },
   {

@@ -90,3 +90,24 @@ test('toutes les inscriptions de la période sont dans le tunnel, même sans vis
  const t=tunnel(visitors,{userById:new Map(users.map(u=>[u._id,u])),jobsOf:new Map(),paying:u=>u._id!=='c'},{channelOf,users,signups:users,now:NOW}).all;
  assert.equal(t.account,3);assert.equal(t.checkout,3);assert.equal(t.paid,2);assert.equal(t.checkout_unpaid,1);
  });
+
+test('pages SEO : générations réussies, ventes et revenu par page d’arrivée exacte',()=>{
+  const users=[{_id:'s1',created_at:new Date('2026-11-20T10:05:00Z')},{_id:'s2',created_at:new Date('2026-11-21T10:05:00Z')}];
+  const visitors=[
+    {_id:'g1',first_seen:new Date('2026-11-20T10:00:00Z'),source:'google',landing:'/en/youtube-to-sheet-music',human:true,user_id:'s1',steps:{preview:1,pricing:1}},
+    {_id:'g2',first_seen:new Date('2026-11-21T10:00:00Z'),source:'google',landing:'/en/youtube-to-sheet-music',human:true,user_id:'s2',steps:{preview:1}},
+    {_id:'g3',first_seen:new Date('2026-11-22T10:00:00Z'),source:'google',landing:'/apprendre/partition-ou-tablature',human:true,steps:{}},
+    {_id:'t1',first_seen:new Date('2026-11-22T11:00:00Z'),source:'tiktok',landing:'/',human:true,steps:{},
+      last_touch:{source:'google',landing:'/tablature-guitare',at:new Date('2026-11-24T11:00:00Z')}}
+  ];
+  const jobsOf=new Map([['s1',[{status:'completed'}]],['s2',[{status:'failed'}]]]);
+  const songsOf=new Map([['s1',{amount:4.99}]]);
+  const userById=new Map(users.map(u=>[u._id,u]));
+  const t=tunnel(visitors,{userById,jobsOf,paying:u=>songsOf.has(u._id),songsOf,subscribed:()=>false},{channelOf,users,now:NOW});
+  const yt=t.seo_pages.find(p=>p.page==='/en/youtube-to-sheet-music');
+  assert.equal(yt.landing,2);assert.equal(yt.generated,2);assert.equal(yt.generated_ok,1,'un échec n’est pas une génération réussie');
+  assert.equal(yt.paid,1);assert.equal(yt.revenue,4.99);
+  assert.equal(t.seo_pages[0].page,'/en/youtube-to-sheet-music','les pages qui vendent d’abord');
+  assert.equal(t.seo_pages.length,2,'seules les arrivées par un moteur');
+  assert.deepEqual(t.seo_assisted.map(p=>p.page),['/tablature-guitare']);
+});

@@ -4,8 +4,8 @@ export const PAGES_EN = [
   {
     slug: 'youtube-to-sheet-music', pair: 'youtube-en-partition',
     nav: 'YouTube to sheet music', teaser: 'Paste a YouTube link, get the notes',
-    title: 'YouTube to Sheet Music Free: Turn Any Video into Sheet Music | Tablurio',
-    description: 'Free online YouTube to sheet music converter: paste a video or Short link and get sheet music or tabs for guitar, piano or vocals. 3 free previews.',
+    title: 'YouTube to Sheet Music (Free Preview): Any Video into Notes | Tablurio',
+    description: 'Paste a YouTube video or Short link and get sheet music or tabs for guitar, piano or vocals. 3 free 30-second previews, then €4.99 per song or a plan.',
     kicker: '▶ YouTube → sheet music',
     h1: 'Turn a YouTube video into <em>sheet music</em>',
     lead: 'Found the song on YouTube but not the sheet music? Paste the video link: Tablurio listens to the audio and gives you sheet music or a tab, ready to play. Try it free, no credit card.',
@@ -29,7 +29,7 @@ export const PAGES_EN = [
     faq: [
       ['Does Tablurio work with YouTube Shorts?', 'Yes. Regular video links (youtube.com/watch), short links (youtu.be) and Shorts are all accepted.'],
       ['How long does it take?', 'Usually around thirty seconds to a minute, depending on the length of the excerpt and server load.'],
-      ['Is it free?', 'Your free account includes 3 previews of 30 seconds to judge the result on your own songs. Full songs and exports come with the Starter, Pro and Lifetime plans.'],
+      ['Is it free?', 'Your free account includes 3 previews of 30 seconds to judge the result on your own songs. Full songs and exports come with the plans (one song for €4.99, Starter or Pro).'],
       ['What is the maximum video length?', '10 minutes of audio per generation. For longer songs, pick the excerpt you want to practise.'],
       ['Is the sheet music 100% accurate?', 'No, it’s an automatic transcription. It gets the vast majority of notes right, but a very busy passage may need a touch-up. Always check the result before playing.'],
       ['Is Tablurio available in English?', 'Yes. Pick EN in the top-right corner: your choice is remembered, and the generation, sign-up and your studio stay in English.'],
@@ -66,7 +66,7 @@ export const PAGES_EN = [
 <p>Play bass? 4-string bass tabs are in beta and coming soon.</p>`,
     faq: [
       ['Can I use it as a guitar riff maker?', 'Yes. Upload a recording of a riff, or paste the link of a song and pick the excerpt you want: Tablurio writes the tab of that passage.'],
-      ['Is the tab generator free?', 'You get 3 free previews of 30 seconds to try it on your own songs. Full songs and exports come with Starter (€10/month), Pro (€19/month) and Lifetime (€99 once).'],
+      ['Is the tab generator free?', 'You get 3 free previews of 30 seconds to try it on your own songs. Then unlock just that song (€4.99, one-time payment) or choose Starter (€10/month) or Pro (€19/month).'],
       ['Can I get standard notation instead of a tab?', 'Yes. For guitar, you choose between tab and standard notation.'],
       ['Which tuning is used?', 'Tabs are written for a 6-string guitar in standard tuning (E A D G B E).'],
       ['Can I open the tab in Guitar Pro or MuseScore?', 'Yes, export it to MusicXML, the exchange format supported by most notation software, including MuseScore and Guitar Pro.'],
@@ -90,7 +90,7 @@ export const PAGES_EN = [
       ['Choose piano', 'Optionally pick the excerpt to transcribe (up to 10 minutes).'],
       ['Play, print or edit', 'Read the sheet music with synced audio, then export to PDF to print, or MIDI / MusicXML to edit.'],
     ],
-    proseTitle: 'Piano sheet music without buying song by song',
+    proseTitle: 'Piano sheet music, even when no catalog has it',
     prose: `<p>On sheet music stores, every song is sold separately, and recent or lesser-known tracks are often missing. Tablurio flips the problem around: <strong>you start from the audio</strong>, and the AI writes the sheet music.</p>
 <h3>What you get</h3>
 <ul><li><strong>Sheet music on a staff</strong>, readable on screen, with audio playback to check by ear.</li>
@@ -102,7 +102,7 @@ export const PAGES_EN = [
 <p>Beginner? Start with a short excerpt, play it slowly with the audio, then move on.</p>`,
     faq: [
       ['Can I get piano sheet music for a pop song?', 'Yes, from any song available on YouTube, Spotify or Deezer, or from an audio file. Results are cleaner when the piano or melody stands out.'],
-      ['Is it free?', 'You get 3 free previews of 30 seconds. Full songs, PDF, MIDI and MusicXML come with the Starter, Pro and Lifetime plans.'],
+      ['Is it free?', 'You get 3 free previews of 30 seconds. Full songs, PDF, MIDI and MusicXML come with the plans (one song for €4.99, Starter or Pro).'],
       ['Can I print it?', 'Yes, export it to PDF.'],
       ['Can I edit the notes?', 'Yes: export to MusicXML for MuseScore, Dorico or Sibelius, or to MIDI for your DAW.'],
       ['How long does it take?', 'Usually around thirty seconds to a minute, depending on the excerpt length.'],
@@ -139,7 +139,7 @@ export const PAGES_EN = [
       ['Which audio formats are supported?', 'MP3, WAV, M4A and FLAC, up to 25 MB.'],
       ['Is there a length limit?', 'Yes, 10 minutes of audio per generation.'],
       ['Can I convert a voice memo from my phone?', 'Yes. iPhone voice memos are M4A, a supported format. Choose “Vocals” to get the vocal line as sheet music.'],
-      ['Is the conversion free?', 'You get 3 free previews of 30 seconds. Full songs and exports come with the Starter, Pro and Lifetime plans.'],
+      ['Is the conversion free?', 'You get 3 free previews of 30 seconds. Full songs and exports come with the plans (one song for €4.99, Starter or Pro).'],
       ['Can I convert MP3 to MIDI?', 'Yes: once the sheet music is generated, export it to MIDI with a paid plan.'],
     ],
   },
@@ -169,7 +169,7 @@ export const PAGES_EN = [
       ['Does Tablurio download audio from Spotify?', 'No. The Spotify link is used to identify the song; Tablurio then finds the same song on YouTube and suggests the version to use.'],
       ['What if the suggested version is wrong?', 'Pick one of the alternatives, or paste the YouTube link of the version you want.'],
       ['Can I paste a playlist link?', 'No, paste the link of a specific track.'],
-      ['Is it free?', 'You get 3 free previews of 30 seconds. Full songs and exports come with the Starter, Pro and Lifetime plans.'],
+      ['Is it free?', 'You get 3 free previews of 30 seconds. Full songs and exports come with the plans (one song for €4.99, Starter or Pro).'],
       ['Which instruments are available?', 'Guitar (sheet music or tab), piano and vocals. Bass is in beta; violin and drums are coming soon.'],
     ],
   },
@@ -199,7 +199,7 @@ export const PAGES_EN = [
       ['Does Tablurio download audio from Deezer?', 'No. The link is used to identify the song; Tablurio finds the same song on YouTube. Otherwise, Deezer’s official 30-second preview can be used.'],
       ['Can I transcribe a full song from Deezer?', 'Yes, as soon as the YouTube version is found. Otherwise, paste a YouTube link or upload your audio file.'],
       ['Can I paste an album or playlist link?', 'No, paste the link of a specific track.'],
-      ['Is it free?', 'You get 3 free previews of 30 seconds. Full songs and exports come with the Starter, Pro and Lifetime plans.'],
+      ['Is it free?', 'You get 3 free previews of 30 seconds. Full songs and exports come with the plans (one song for €4.99, Starter or Pro).'],
       ['Which export formats?', 'PDF to read or print, MIDI and MusicXML to edit in your software.'],
     ],
   },
@@ -216,7 +216,7 @@ export const PAGES_EN = [
     stepsTitle: 'Getting a MusicXML file',
     steps: [
       ['Generate your sheet music', 'From a YouTube, Spotify or Deezer link or an audio file, for guitar, piano or vocals.'],
-      ['Export to MusicXML', 'Download the file from the sheet music screen (Starter, Pro and Lifetime plans).'],
+      ['Export to MusicXML', 'Download the file from the sheet music screen (plans (one song for €4.99, Starter or Pro)).'],
       ['Open it in your software', 'MuseScore, Dorico, Sibelius, Guitar Pro and most notation editors import it.'],
     ],
     proseTitle: 'What is MusicXML?',
@@ -231,7 +231,7 @@ export const PAGES_EN = [
     faq: [
       ['Which software opens MusicXML?', 'Most score editors: MuseScore (free), Dorico, Sibelius, Guitar Pro, and many mobile apps.'],
       ['What’s the difference between MusicXML and MIDI?', 'MIDI describes played notes (pitch, duration, velocity), great for sound. MusicXML describes the written score (bars, clefs, tabs), great for notation.'],
-      ['Is MusicXML export included in the free plan?', 'The free preview is read on screen. PDF, MIDI and MusicXML exports come with the Starter, Pro and Lifetime plans.'],
+      ['Is MusicXML export included in the free plan?', 'The free preview is read on screen. PDF, MIDI and MusicXML exports come with the plans (one song for €4.99, Starter or Pro).'],
       ['Can I export a guitar tab to MusicXML?', 'Yes, and then open it in Guitar Pro or MuseScore to edit it.'],
     ],
   },
@@ -249,7 +249,7 @@ export const PAGES_EN = [
     steps: [
       ['Add the song', 'YouTube, Spotify or Deezer link, or an audio file (MP3, WAV, M4A, FLAC).'],
       ['Pick your instrument', 'Piano, guitar or vocals: the transcription adapts to the instrument.'],
-      ['Export to MIDI', 'Download the .mid file from the sheet music screen (Starter, Pro and Lifetime plans).'],
+      ['Export to MIDI', 'Download the .mid file from the sheet music screen (plans (one song for €4.99, Starter or Pro)).'],
     ],
     proseTitle: 'What is a MIDI file for?',
     prose: `<p>A <strong>MIDI</strong> file contains no sound: it contains <strong>instructions</strong> (which note, when, how long, how loud). Any virtual instrument or keyboard can then play them with whatever sound you like.</p>
@@ -264,7 +264,7 @@ export const PAGES_EN = [
       ['How do I convert a YouTube video to MIDI?', 'Paste the video link, pick your instrument, let Tablurio generate the sheet music, then export it to MIDI.'],
       ['How do I convert an MP3 to MIDI?', 'Upload your MP3 (25 MB and 10 minutes max), generate the sheet music, then export it to MIDI.'],
       ['Does the MIDI file work in Synthesia?', 'Yes, Synthesia and most piano learning apps open MIDI files.'],
-      ['Is MIDI export free?', 'The free preview is read on screen. PDF, MIDI and MusicXML exports come with the Starter, Pro and Lifetime plans.'],
+      ['Is MIDI export free?', 'The free preview is read on screen. PDF, MIDI and MusicXML exports come with the plans (one song for €4.99, Starter or Pro).'],
       ['Does the MIDI include every instrument of the song?', 'No: it contains the transcription of the instrument you chose (piano, guitar or vocals).'],
     ],
   },

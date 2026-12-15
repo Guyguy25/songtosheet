@@ -30,7 +30,7 @@ export const HOME_EN = {
 <p>Exports: PDF to print, <a href="/en/midi">MIDI</a> for your music software, and <a href="/en/musicxml">MusicXML</a> to edit in MuseScore, Guitar Pro, Dorico or Sibelius.</p>
 <p class="sp-note">It’s an automatic transcription: it gets most notes right, but a very busy passage may need a touch-up. Only transcribe songs you’re allowed to, for example for your own practice.</p>`,
   faq: [
-    ['Is Tablurio free?', 'Your free account includes 3 previews of 30 seconds to judge the result on your own songs. Full songs and exports come with Starter (€10/month), Pro (€19/month) or Lifetime (€99 once).'],
+    ['Is Tablurio free?', 'Your free account includes 3 previews of 30 seconds to judge the result on your own songs. Then unlock just that song (€4.99, one-time payment) or choose Starter (€10/month) or Pro (€19/month).'],
     ['Which instruments are supported?', 'Guitar (tab or standard notation), piano and vocals. Bass tabs are in beta.'],
     ['Which links work?', 'YouTube videos and Shorts, Spotify and Deezer tracks. You can also upload an MP3, WAV, M4A or FLAC file.'],
     ['How long does a transcription take?', 'Usually thirty seconds to a minute, depending on the length of the excerpt.'],

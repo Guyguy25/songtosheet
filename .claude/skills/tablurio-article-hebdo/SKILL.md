@@ -1,69 +1,105 @@
 ---
 name: tablurio-article-hebdo
-description: Produit l'article de blog SEO hebdomadaire de tablurio.com (choix du sujet, recherche concurrentielle, brief, rédaction FR, QA, Pull Request). Utiliser quand on demande l'article de la semaine, l'article hebdo ou d'exécuter tablurio-article-hebdo.
+description: Action SEO hebdomadaire de tablurio.com (lundi) : lit les données Search Console et de conversion, choisit l'action au meilleur potentiel commercial (corriger, optimiser, enrichir, mailler, créer une page, ou ne rien publier), l'exécute, la contrôle, l'historise et ouvre la Pull Request. Utiliser pour l'article de la semaine, l'action SEO hebdo ou pour exécuter tablurio-article-hebdo.
 ---
 
-# Article hebdomadaire Tablurio
+# Action SEO hebdomadaire Tablurio
 
-Objectif : UN article par semaine, meilleur que le top 3 Google FR sur son sujet, qui amène des musiciens vers l'outil Tablurio (lien YouTube / Spotify / Deezer → partition ou tablature en ~30 s).
-Qualité > volume. Si tu hésites entre « publier vite » et « publier mieux », choisis mieux.
+Objectif : **des clients payants venus du référencement naturel**, pas des pages ni des impressions.
+ICP : musiciens qui veulent jouer un morceau précis et ne trouvent pas (ou ne veulent pas relever) sa partition / sa tablature : reprise, riff, solo, live, morceau rare.
 
-## Fichiers de référence (à lire en premier, à chaque exécution)
+Chaque lundi tu fais **une seule action**, celle qui a le meilleur potentiel commercial démontrable. Créer une page n'est qu'une option parmi sept. « Ne rien publier » est une réponse valable : on ne publie pas parce qu'on est lundi.
 
-- `content/editorial/voix-tablurio.md` : cible, ton, promesses autorisées, interdits, CTA.
-- `content/editorial/calendrier.md` : sujets déjà publiés, sujets à faire, journal des exécutions.
+## Fichiers de référence (à lire au début de chaque exécution, dans cet ordre, sans relire le reste du site)
 
-Chaque exécution repart de zéro : ces deux fichiers sont ta seule mémoire. Mets à jour `calendrier.md` à la fin.
+1. `content/seo/SEO-PROGRESS.md` : état du chantier, problèmes connus, décisions déjà prises.
+2. `content/seo/scoring.md` : grille de score sur 100 et critères bloquants.
+3. `content/seo/backlog.md` : opportunités dédupliquées, avec leur statut.
+4. Historique des actions : `historique-seo.md` du dépôt privé `Guyguy25/tablurio-seo-data` s'il est accessible, sinon `content/seo/actions.md`.
+5. `content/editorial/voix-tablurio.md` (ton, promesses autorisées, interdits) et `content/editorial/calendrier.md` (articles publiés).
 
-## Étape 0 — Où vivent les articles (blog existant, ne rien réinventer)
+Ces fichiers sont ta seule mémoire. Ne refais pas une recherche déjà consignée dedans.
 
-Le blog existe déjà : hub FR `/apprendre`, hub EN `/en/learn`. Le site est en HTML statique généré.
-- **Source des articles** : `dev/articles.mjs`, tableau `ARTICLES`. Chaque article = une entrée avec `id`, `tools` (slugs FR des pages outils liées, ex. `tablature-guitare`, `partition-piano`, `youtube-en-partition`), `date` (AAAA-MM-JJ), `minutes`, et deux blocs `fr` et `en` (slug, title, description, nav, h1, lead, teaser, toc, body = liste de `[titre H2, html]`, faq = liste de `[question, réponse]`, champs CTA). Copie exactement la forme d'un article existant, y compris tous les champs CTA.
-- **Génération** : `npm ci` puis `node dev/build-seo-pages.mjs`. Ça régénère `outils/blog/**`, `outils/blog/routes.json`, `sitemap.xml` et `assets/landing.css`. Ne modifie jamais ces fichiers générés à la main.
-- **Routes** : ajoute à la main dans `vercel.json` (tableau `rewrites`, à la suite des autres routes du blog) deux réécritures : `/apprendre/<slug-fr>` → `/outils/blog/apprendre/<slug-fr>.html` et `/en/learn/<slug-en>` → `/outils/blog/en/learn/<slug-en>.html`. Sans ça la page renvoie une 404.
-- **Bilingue** : chaque article a sa version FR (principale, écrite en premier) et sa version EN (adaptation naturelle pour un public anglophone, pas une traduction mot à mot, avec un mot-clé EN choisi pour la recherche anglophone).
-- **Hub « Bientôt »** : si le sujet publié figure dans `HUBS.fr.soon` / `HUBS.en.soon`, retire-le des deux listes.
-- Les illustrations sont des SVG générés dans le script ; pour une tablature d'exemple utilise le helper `tab([...])` déjà présent dans `articles.mjs`.
+## Étape A — Données de la semaine
 
-## Étape 1 — Choisir le sujet
+**Search Console (gratuit).** Ajoute le dépôt privé `Guyguy25/tablurio-seo-data` à la session (outil add_repo, accès lecture) et lis `gsc/latest.md` (résumé) ; ouvre `gsc/snapshots/<date>.json` seulement si un chiffre précis manque. L'instantané est produit chaque lundi à 5 h 40 par une GitHub Action (voir `content/seo/README-gsc.md`). Données définitives uniquement ; la fenêtre (7, 14 ou 28 jours) est adaptée à l'âge du domaine et indiquée en tête du résumé. Si le dépôt est inaccessible ou que `latest.md` a plus de 8 jours, dis-le dans la PR et continue sans inventer de chiffres.
 
-Ordre de priorité :
-1. Si un accès Search Console est disponible (MCP ou skill), requêtes où tablurio.com est en position 8–20 avec des impressions : un article qui cible précisément cette requête.
-2. Sinon, le premier sujet « À faire » de `calendrier.md`.
-3. Sinon, utilise le skill `seo-keyword` pour proposer 5 sujets à intention informationnelle ou commerciale liés à Tablurio, choisis le meilleur et ajoute les 4 autres dans « À faire ».
+**Conversions.** Les ventes par page SEO sont dans l'admin (onglet Tunnel → « Pages SEO »), pas dans la Search Console. Tu n'y as pas accès : demande à Tanguy de recopier le tableau dans `historique-seo.md` quand une décision en dépend, et ne présume jamais qu'une page convertit.
 
-Interdits : un sujet déjà publié, un sujet sans lien naturel avec l'outil, un mot-clé qui cannibalise une page existante (vérifie les pages du site).
+**Règles de lecture.**
+- Une requête sans impression n'est pas une page désindexée. Une baisse sur moins de 14 jours n'est pas un signal. Corrélation ≠ cause.
+- Une mise à jour Google ne s'invoque que si elle figure sur le tableau officiel (status.search.google.com).
+- Ne modifie pas une page déjà optimisée tant que sa mesure J28 n'est pas disponible (voir Étape G), sauf erreur factuelle ou technique.
 
-## Étape 2 — Recherche concurrentielle et voix des musiciens
+## Étape B — Les 7 actions possibles
 
-- Utilise le skill `seo-content-brief` (mode « new page ») sur le mot-clé choisi : top 5 Google FR, notes Depth/Formatting/SEO/UX, trous de contenu (topic, depth, quality gaps).
-- Si le sujet compare des outils, appuie-toi sur `seo-competitor-pages` (concurrents typiques : Songsterr, Ultimate Guitar, Moises, Klangio, Chordify, Musescore). Reste factuel et vérifiable, aucun dénigrement.
-- Voix des musiciens : cherche les vraies questions et frustrations sur Reddit (r/guitare, r/Guitar, r/guitarlessons, r/piano), forums (ex. Guitariste.com, Audiofanzine) et commentaires YouTube. Note 3 à 5 formulations réelles (paraphrasées) à traiter dans l'article.
+1. Corriger un problème technique (indexation, canonical, hreflang, sitemap, rendu, lien cassé).
+2. Optimiser une page existante (title, meta, H1, intro, CTA, FAQ) sur des requêtes déjà en position 4–20.
+3. Enrichir un contenu existant (exemples réels, limites, démonstration, comparatif à jour).
+4. Améliorer le maillage interne (liens depuis les guides vers la page commerciale qui convertit).
+5. Créer une nouvelle page commerciale (intention transactionnelle distincte, fonctionnalité réellement disponible).
+6. Créer un article informationnel (seulement s'il alimente une page commerciale).
+7. Ne rien publier cette semaine.
 
-## Étape 3 — Brief
+Ordre de préférence à score égal : 1 > 2 > 4 > 3 > 5 > 6. Une action technique confirmée passe toujours en premier.
 
-Rédige un brief court : intention de recherche, mot-clé principal, 3–6 secondaires, angle différenciant (ce que le top 3 ne fait pas), plan H2/H3 avec nombre de mots par section, questions de la FAQ, 2–3 liens internes vers des pages existantes de tablurio.com, CTA.
+## Étape C — Scorer et choisir
 
-## Étape 4 — Rédaction
+Pour 3 à 5 candidats (issus de `gsc/latest.md`, du backlog et des problèmes ouverts de SEO-PROGRESS), applique `content/seo/scoring.md`. Écris la grille de chacun dans la PR, avec la donnée qui justifie chaque note. Un critère inconnu reçoit la note prudente indiquée dans la grille, jamais une note favorable par défaut. Un critère bloquant élimine le candidat.
 
-- Français naturel, tutoiement ou vouvoiement selon `voix-tablurio.md`. Applique le skill `brand-voice` avec ce fichier comme référence.
-- Longueur : celle qu'exige l'intention (souvent 1 200–2 000 mots), jamais du remplissage.
-- Concret : exemples de morceaux, étapes, captures ou schémas suggérés (indique-les en commentaire si tu ne peux pas les produire).
-- Intègre Tablurio là où il résout vraiment le problème, pas dans chaque paragraphe. Un CTA principal vers l'outil, un en fin d'article.
-- Aucune statistique, citation ou fait non vérifié. Si tu cites un chiffre, il doit venir d'une source consultée ; mets la source.
-- Pas de tarifs dans l'article.
+Choisis le meilleur score ≥ 60. Si aucun candidat n'atteint 60, l'action de la semaine est « ne rien publier » : mets à jour l'historique et le backlog, ouvre une PR de suivi (fichiers de contenu seulement) et explique pourquoi.
 
-## Étape 5 — Contrôle qualité
+## Étape D — Où vivent les pages (ne rien réinventer)
 
-1. `editorial-qa` : respect du brief, voix, exactitude, structure, audit « contenu IA » (supprime tournures génériques, listes creuses, phrases d'intro vides, « dans cet article nous allons voir »).
-2. `seo-onpage` : title (≤ 60 caractères), meta description (≤ 155), un seul H1, hiérarchie Hn, slug court, attributs alt, liens internes, schema Article + FAQPage si une FAQ existe.
-3. Build : `npm ci && node dev/build-seo-pages.mjs` doit passer sans erreur, puis vérifie que `outils/blog/apprendre/<slug-fr>.html` et `outils/blog/en/learn/<slug-en>.html` existent, que les deux URL sont dans `sitemap.xml`, et que `git diff` ne touche aucune page existante en dehors de ce que la régénération change normalement (hub, sitemap, pages outils liées qui listent les guides). Lance aussi `node --test tests/*.test.js` (tout doit passer). Attention : la régénération modifie aussi `assets/landing.css` et le paramètre `site-ui.css?v=` de pages sans rapport ; ne committe pas ces changements-là (`git checkout --` sur ces fichiers) et garde `site-ui.css?v=` identique aux pages existantes dans les nouveaux fichiers, pour ne rien changer visuellement au reste du site. Ne livre jamais une PR qui casse le build.
+Site en HTML statique généré.
+- **Articles** : `dev/articles.mjs`, tableau `ARTICLES` (`id`, `tools`, `date`, `updated` facultatif, `minutes`, blocs `fr` et `en` avec slug, title, description, nav, h1, lead, teaser, toc, body = `[titre H2, html]`, faq = `[question, réponse]`, champs CTA). Copie la forme d'un article existant. Pour une mise à jour, ajoute ou change `updated: 'AAAA-MM-JJ'` : le sitemap et `dateModified` le reprennent.
+- **Pages outils** : FR dans `dev/build-seo-pages.mjs` (`PAGES`), EN dans `dev/seo-pages-en.mjs` (`PAGES_EN`), accueil EN dans `dev/home-en.mjs`.
+- **Pages publiques de l'app** (`/`, `/tarifs`, `/fonctionnalites`, `/resultats`, `/faq`, `/legal`) : `index.html`. Leur `<head>` par route vient de `lib/spa-head.js` ; `dev/build-spa-pages.js` écrit `outils/app/*.html` (lancé à chaque déploiement). Après toute modification de `index.html`, relance `node dev/build-spa-pages.js` et commite les copies (un test échoue sinon). Ne jamais ajouter de fichier dans `api/` ni de middleware : le plan Vercel est limité à 12 fonctions, toutes utilisées.
+- **Génération** : `npm ci` puis `node dev/build-seo-pages.mjs`. Régénère `outils/**`, `outils/blog/routes.json`, `sitemap.xml` et `assets/landing.css`. Ne modifie jamais ces fichiers à la main.
+- Le générateur est synchronisé avec les pages en ligne (15/12/2026) : une régénération ne doit changer que ce que tu as modifié dans les sources, plus les blocs « guides liés », hubs et sitemap. Seule exception : `git checkout -- assets/landing.css` (non commité). Si d'autres pages changent, c'est que quelqu'un a modifié une page générée à la main : reporte la modification dans la source au lieu de l'annuler.
+- **Nouvelle route** : deux réécritures dans `vercel.json` (`rewrites`, avec les autres routes du blog ou des outils) : `/apprendre/<slug-fr>` → `/outils/blog/apprendre/<slug-fr>.html` et `/en/learn/<slug-en>` → `/outils/blog/en/learn/<slug-en>.html` (ou `/<slug>` → `/outils/<slug>.html` pour une page outil). Sans ça : 404.
+- **Bilingue** : chaque page a sa version FR et EN, adaptée au marché (mot-clé propre à chaque langue), pas traduite mot à mot. Si une seule langue a une demande démontrée, la page de l'autre langue reste courte et honnête plutôt que gonflée.
+- **Hub « Bientôt »** : retire le sujet de `HUBS.fr.soon` / `HUBS.en.soon` une fois publié.
 
-## Étape 6 — Livraison
+## Étape E — Produire
 
-- Crée une branche `article/<aaaa-mm-jj>-<slug>`.
-- Ne modifie à la main que : `dev/articles.mjs` (nouvelle entrée, éventuellement liste « Bientôt »), `vercel.json` (deux réécritures) et `calendrier.md`. Commite aussi les fichiers régénérés par le script. Aucun changement visuel sur les pages existantes.
-- Mets à jour `calendrier.md` : déplace le sujet dans « Publiés » (date, slug, mot-clé), ajoute une ligne au journal.
-- Ouvre une Pull Request intitulée `Article hebdo : <titre>` avec en description : le brief, les concurrents analysés et leurs faiblesses, les sources, et une liste « À vérifier par Tanguy » (faits incertains, visuels à ajouter).
-- **Publication automatique (choix de Tanguy)** : merge toi-même la PR (squash) uniquement si TOUT est vert : build OK, `node --test tests/*.test.js` sans échec, les deux pages générées, les deux URL dans le sitemap, et aucune page existante modifiée en dehors des blocs « guides liés ». Si un seul point échoue ou si tu as un doute sur un fait, NE merge PAS : laisse la PR ouverte et explique pourquoi.
-- Après le merge, attends ~3 minutes le déploiement Vercel puis vérifie que `https://tablurio.com/apprendre/<slug-fr>` et `https://tablurio.com/en/learn/<slug-en>` répondent bien (pas de 404). Si ce n'est pas le cas, signale-le dans ton message final.
+Avant toute création, vérifie et écris dans la PR : page inexistante (grep des slugs et titres), intention distincte de chaque page proche, absence de cannibalisation (requêtes partagées dans `gsc/latest.md`), fonctionnalité réellement disponible (instruments : guitare, piano, voix ; basse en bêta ; sources : YouTube, Spotify, Deezer, fichier audio), et s'il vaut mieux enrichir une page existante.
+
+Recherche, seulement si l'action la demande : `seo-content-brief` (top 5 Google du marché ciblé), `seo-competitor-pages` pour un comparatif. **Toute affirmation sur un concurrent se vérifie sur son site le jour même** et la page indique la date de vérification. Ne dis jamais qu'un concurrent n'a pas une fonctionnalité sans l'avoir vérifié ; dis aussi où il est meilleur.
+
+Valeur originale obligatoire : test réel avec Tablurio, capture réelle de l'outil, exemple autorisé (domaine public ou mélodie originale), démonstration avant/après, limites constatées. Si tu ne peux pas produire une capture ou un test, laisse un commentaire HTML `<!-- À FAIRE Tanguy : capture … -->` et liste-le dans la PR.
+
+Interdits : intro générique, remplissage, superlatifs, promesse de transcription parfaite, faux témoignages, statistiques inventées, comparatif non daté, page obtenue en changeant quelques mots d'une autre, « gratuit » sans préciser que seuls les aperçus de 30 s le sont, tarifs dans un article (hors comparatif).
+
+Rédaction : `brand-voice` avec `voix-tablurio.md`. Longueur dictée par l'intention. Un CTA principal vers l'outil qui correspond à l'intention, un en fin de page.
+
+## Étape F — Contrôle avant PR
+
+1. `editorial-qa` : brief, voix, exactitude (chaque fait vérifiable a sa source), audit « contenu IA ».
+2. `seo-onpage` : un seul H1, title et meta qui décrivent honnêtement la page (les longueurs sont des repères, pas des règles Google), slug court, alt, liens internes sortants **et entrants** (au moins 2 pages pertinentes pointent vers la page), schema Article/FAQPage si FAQ.
+3. Technique : `npm ci && node dev/build-seo-pages.mjs` sans erreur ; `node --test tests/*.test.js` sans échec ; pages générées présentes ; URL dans `sitemap.xml` ; canonical auto-référente ; hreflang FR↔EN réciproques ; réécritures `vercel.json` présentes ; `git diff` limité à ce qui est attendu (voir Étape D).
+
+## Étape G — Historiser (obligatoire, même pour « ne rien publier »)
+
+Ajoute une entrée à `historique-seo.md` (dépôt privé ; sinon `content/seo/actions.md`, sans chiffres Search Console) :
+
+```
+## AAAA-MM-JJ — <type d'action> — <URL>
+- Mot-clé principal / secondaires :
+- Intention :
+- Score : xx/100 (détail : ICP x, intention x, demande x, position x, valeur x, produit x)
+- Pourquoi cette action plutôt qu'une autre :
+- Modifications :
+- Avant (fenêtre de N jours) : impressions, clics, position, CTR de la page et des requêtes visées
+- J14 : (à remplir) · J28 : (à remplir) · J60 : (à remplir)
+```
+
+Au début de chaque exécution, remplis les mesures J14 / J28 / J60 arrivées à échéance à partir de `gsc/latest.md` ou des instantanés, puis écris en une ligne ce que tu en conclus. Ajuste le backlog en conséquence (une famille de pages qui progresse remonte, une famille qui stagne à J60 descend). Ne retouche pas une page avant sa mesure J28.
+
+Mets aussi à jour `content/seo/backlog.md` (statut), `content/editorial/calendrier.md` (si un article est publié) et la section « Prochaine action » de `SEO-PROGRESS.md`.
+
+## Étape H — Livraison
+
+- Branche `seo/<aaaa-mm-jj>-<slug-ou-action>`, PR intitulée `SEO hebdo : <action> — <page>`, avec : données utilisées, grille de score des candidats, choix et raison, vérifications de l'Étape E, sources, « À vérifier par Tanguy ».
+- **Publication automatique (choix de Tanguy)** : merge (squash) uniquement si TOUT est vert (build, tests, pages, sitemap, diff attendu, aucun fait incertain, aucune capture manquante annoncée dans la page). Sinon laisse la PR ouverte et explique pourquoi. Une PR « ne rien publier » (fichiers de suivi uniquement) peut être mergée.
+- Après le merge, attends ~3 minutes puis vérifie que les nouvelles URL répondent (pas de 404) ; signale-le sinon.

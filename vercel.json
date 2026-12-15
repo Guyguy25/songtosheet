@@ -1,6 +1,8 @@
 {
   "version": 2,
   "framework": null,
+  "buildCommand": "node dev/build-spa-pages.js",
+  "outputDirectory": ".",
   "regions": [
     "cdg1"
   ],
@@ -116,11 +118,11 @@
     },
     {
       "source": "/legal",
-      "destination": "/index.html"
+      "destination": "/outils/app/legal.html"
     },
     {
       "source": "/tarifs",
-      "destination": "/index.html"
+      "destination": "/outils/app/tarifs.html"
     },
     {
       "source": "/upgrade",
@@ -128,15 +130,15 @@
     },
     {
       "source": "/fonctionnalites",
-      "destination": "/index.html"
+      "destination": "/outils/app/fonctionnalites.html"
     },
     {
       "source": "/resultats",
-      "destination": "/index.html"
+      "destination": "/outils/app/resultats.html"
     },
     {
       "source": "/faq",
-      "destination": "/index.html"
+      "destination": "/outils/app/faq.html"
     },
     {
       "source": "/youtube-en-partition",

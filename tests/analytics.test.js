@@ -116,3 +116,19 @@ test('channelOf groups sources into SEO, AI, social, direct and other sites',()=
   assert.strictEqual(channelOf('inconnue'),'direct');
   assert.strictEqual(channelOf('lepetitmusicien.fr'),'referral');
 });
+
+test('dernière source non directe : seulement à l’entrée d’une visite venue d’ailleurs',async()=>{
+  const {collect}=require('../lib/analytics');
+  const calls=[];
+  const db={collection:()=>({updateOne:async(filter,update)=>{calls.push(update);}})};
+  const req={headers:{'user-agent':'Mozilla/5.0 (Windows NT 10.0) Chrome/120 Safari/537.36'}};
+  const visitor='abcdefghijklmnopqrst';
+  await collect(db,req,{visitor,step:'view',path:'/tablature-guitare',referrer:'https://www.google.com/',entry:1});
+  await collect(db,req,{visitor,step:'view',path:'/tarifs',referrer:'https://www.google.com/'});
+  await collect(db,req,{visitor,step:'view',path:'/',referrer:'',entry:1});
+  assert.equal(calls[0].$set.last_touch.source,'google');
+  assert.equal(calls[0].$set.last_touch.landing,'/tablature-guitare');
+  assert.equal(calls[1].$set.last_touch,undefined,'navigation interne : pas une nouvelle arrivée');
+  assert.equal(calls[2].$set.last_touch,undefined,'visite directe : on garde la dernière source non directe');
+  assert.equal(calls[0].$setOnInsert.source,'google');
+});

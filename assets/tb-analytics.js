@@ -34,10 +34,11 @@
   }
   window.tbTrack=track;
   // Page views, including the in-app navigations (history API).
-  var lastPath=null;
+  var lastPath=null,entered=false;
   function view(){
     if(location.pathname===lastPath)return;lastPath=location.pathname;
-    send('view');
+    // entry : première page de ce chargement (sert à la « dernière source non directe »).
+    send('view',entered?null:{entry:1});entered=true;
     if(/^\/(en\/)?(tarifs|upgrade|pricing)/.test(lastPath))send('pricing');
     if(/^\/inscription/.test(lastPath))send('signup_open');
   }

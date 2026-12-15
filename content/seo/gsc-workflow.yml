@@ -1,0 +1,37 @@
+# À copier dans le dépôt PRIVÉ Guyguy25/tablurio-seo-data sous .github/workflows/gsc.yml
+# (le dépôt songtosheet est public : les données Search Console n'y vont pas).
+# Chaque lundi à 5 h 40 (Paris), avant l'agent SEO : instantané Search Console → gsc/snapshots + gsc/latest.md.
+name: Search Console
+on:
+  schedule:
+    - cron: "40 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+      GSC_SITE_URL: ${{ vars.GSC_SITE_URL || 'sc-domain:tablurio.com' }}
+      OUT_DIR: gsc
+    steps:
+      - uses: actions/checkout@v4
+      - name: Récupérer le script (dépôt public songtosheet)
+        run: curl -fsSL -o gsc_snapshot.py https://raw.githubusercontent.com/Guyguy25/songtosheet/main/content/seo/gsc_snapshot.py
+      - name: Vérifier la configuration
+        run: |
+          if [ -z "$GSC_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Ajoute le secret GSC_SERVICE_ACCOUNT_JSON (Settings > Secrets and variables > Actions)."; exit 1
+          fi
+      - run: pip install --quiet google-auth==2.35.0 requests==2.32.3
+      - run: python3 gsc_snapshot.py
+      - name: Enregistrer l'instantané
+        run: |
+          git config user.name "gsc-bot"; git config user.email "gsc-bot@users.noreply.github.com"
+          git add gsc
+          git diff --cached --quiet || git commit -m "Search Console : instantané $(date -u +%F)"
+          git push

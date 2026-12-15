@@ -37,7 +37,23 @@ def client():
     creds = service_account.Credentials.from_service_account_info(info, scopes=[SCOPE])
     session = AuthorizedSession(creds)
     from urllib.parse import quote
-    url = f'https://searchconsole.googleapis.com/webmasters/v3/sites/{quote(SITE, safe="")}/searchAnalytics/query'
+    # La propriété peut être de type Domaine (sc-domain:) ou Préfixe d'URL : on essaie les formats courants
+    # et on garde le premier auquel le compte de service a accès.
+    global SITE
+    candidates = [SITE] + [c for c in ('sc-domain:tablurio.com', 'https://tablurio.com/', 'https://www.tablurio.com/', 'http://tablurio.com/') if c != SITE]
+    url = None
+    for candidate in candidates:
+        test = f'https://searchconsole.googleapis.com/webmasters/v3/sites/{quote(candidate, safe="")}/searchAnalytics/query'
+        r = session.post(test, json={'startDate': str(date.today() - timedelta(days=10)), 'endDate': str(date.today() - timedelta(days=3)), 'rowLimit': 1}, timeout=60)
+        if r.status_code == 200:
+            SITE, url = candidate, test
+            print(f'Propriété Search Console utilisée : {SITE}')
+            break
+        print(f'{candidate} : HTTP {r.status_code}')
+    if not url:
+        sys.exit('Le compte de service n\'a accès à aucune propriété tablurio.com. Dans Search Console → Paramètres → '
+                 'Utilisateurs et autorisations, ajoute son adresse e-mail (…iam.gserviceaccount.com) avec l\'accès « limité ». '
+                 'Google peut mettre quelques minutes à prendre l\'invitation en compte.')
 
     def query(body):
         rows, start = [], 0

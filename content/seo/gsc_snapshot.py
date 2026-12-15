@@ -31,10 +31,18 @@ def client():
     if fake:
         data = json.load(open(fake))
         return lambda body: fake_query(data, body)
-    from google.oauth2 import service_account
     from google.auth.transport.requests import AuthorizedSession
-    info = json.loads(os.environ['GSC_SERVICE_ACCOUNT_JSON'])
-    creds = service_account.Credentials.from_service_account_info(info, scopes=[SCOPE])
+    if os.environ.get('GSC_REFRESH_TOKEN'):
+        # Plan B : accès en lecture seule avec le compte Google du propriétaire (jeton OAuth), quand Search Console
+        # refuse d'ajouter le compte de service (« adresse e-mail introuvable »).
+        from google.oauth2.credentials import Credentials
+        info = {'client_email': 'compte Google du propriétaire (OAuth)'}
+        creds = Credentials(None, refresh_token=os.environ['GSC_REFRESH_TOKEN'], token_uri='https://oauth2.googleapis.com/token',
+                            client_id=os.environ['GSC_CLIENT_ID'], client_secret=os.environ['GSC_CLIENT_SECRET'], scopes=[SCOPE])
+    else:
+        from google.oauth2 import service_account
+        info = json.loads(os.environ['GSC_SERVICE_ACCOUNT_JSON'])
+        creds = service_account.Credentials.from_service_account_info(info, scopes=[SCOPE])
     session = AuthorizedSession(creds)
     from urllib.parse import quote
     # La propriété peut être de type Domaine (sc-domain:) ou Préfixe d'URL : on essaie les formats courants

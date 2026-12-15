@@ -79,8 +79,7 @@ test('admin API rejects regular users and stores workflow data for admins',async
   };
   require.cache[sessionPath]={id:sessionPath,filename:sessionPath,loaded:true,exports:sessionExports};
   require.cache[mongoPath]={id:mongoPath,filename:mongoPath,loaded:true,exports:{database:async()=>({collection:()=>collection})}};
-  delete require.cache[apiPath];
-  const handler=require('../lib/viral-radar').adminHandler;
+  const handler=radarModule.adminHandler;
   const response=()=>({headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.code=code;return this;},json(body){this.body=body;return this;}});
   try{
     let res=response();
@@ -96,9 +95,15 @@ test('admin API rejects regular users and stores workflow data for admins',async
     assert.equal(stored[0].update.$set.favorite,true);
     assert.equal(stored[0].update.$set.status,'À tourner');
     assert.equal(stored[0].update.$set.linked_post,'https://example.com/post');
+    res=response();
+    await handler({method:'PATCH',headers:{},body:{videoId:'video_123',editorial:{status:'exploratory',observedData:'1200 vues',originalHook:'',mechanism:'Démo avant/après',evidenceLevel:'exploratory',script:'Scène 1'}}},res);
+    assert.equal(res.code,200);
+    assert.equal(stored.length,2);
+    assert.equal(stored[1].update.$set.editorial.status,'exploratory');
+    assert.equal(stored[1].update.$set.editorial.mechanism,'Démo avant/après');
   }finally{
-    delete require.cache[apiPath];
     delete require.cache[sessionPath];
     delete require.cache[mongoPath];
   }
 });
+

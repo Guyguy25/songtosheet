@@ -125,6 +125,7 @@ const {playStats}=require('../lib/plays');
 module.exports=async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   const route=req.query?.route;
+  if(route==='viral-radar')return require('../lib/viral-radar').adminHandler(req,res);
   if(route==='collect')return collectRoute(req,res);
   if(route==='unsubscribe'){
     try{return await unsubscribeRoute(req,res);}catch(error){console.error('désabonnement :',error.message);return json(res,500,{detail:'Erreur.'});}

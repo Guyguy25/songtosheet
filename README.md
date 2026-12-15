@@ -86,3 +86,14 @@ Variables Vercel : `ENGINE_WAKE_URL` (adresse de la fonction `wake` de l’app M
 ## Liens Spotify et Deezer
 
 Renseigner `YOUTUBE_DATA_API_KEY` côté serveur avec une clé pour YouTube Data API v3. SongToSheet lit le titre du morceau, puis propose une version YouTube intégrable. L’utilisateur vérifie la version dans le lecteur et choisit son extrait avant la génération. Si la recherche ne renvoie pas de version utilisable ou si la clé est absente, le parcours propose l’import d’un fichier audio.
+
+
+## Viral Radar administrateur
+
+La page `/app/viral-radar` est réservée aux comptes dont le champ `role` vaut `admin`. Son API serveur lit en lot `Execution Logs`, `Video Database`, `Daily Radar`, `Creators` et `Analyse éditoriale` dans le classeur privé avec le scope Google `spreadsheets.readonly`. Le tableau n'est jamais public et aucun identifiant d'accès n'est envoyé au navigateur. Le cache serveur dure cinq minutes. Actualiser le tableau ne déclenche pas Apps Script.
+
+Configure dans les variables serveur Vercel Production `VIRAL_RADAR_SPREADSHEET_ID=1DpfIYw51Pl1LmYTiAr-5evVT9cQLDBJ5RkSbXhcsfgw` et `GOOGLE_SERVICE_ACCOUNT_JSON` avec le JSON complet du compte de service. Active Google Sheets API, crée le compte de service, puis partage le classeur privé avec son adresse `client_email` comme Lecteur. Conserve sa clé privée uniquement dans l'environnement Vercel. Ne la mets jamais dans Git ou dans le navigateur.
+
+Les champs d'analyse manquants restent vides. Les rapports ChatGPT ne sont pas écrits automatiquement dans le classeur. Le Studio de contenu accepte leur JSON, que le serveur enregistre par vidéo dans MongoDB. Le format à demander à la tâche quotidienne existante est indiqué dans [`RADAR-REPORT-PROMPT.md`](RADAR-REPORT-PROMPT.md). Aucune API OpenAI payante ni nouvelle automatisation ne sont utilisées.
+
+Tests ciblés : `node --test tests/viral-radar.test.js`.

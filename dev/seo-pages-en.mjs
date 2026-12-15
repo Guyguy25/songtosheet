@@ -4,8 +4,8 @@ export const PAGES_EN = [
   {
     slug: 'youtube-to-sheet-music', pair: 'youtube-en-partition',
     nav: 'YouTube to sheet music', teaser: 'Paste a YouTube link, get the notes',
-    title: 'YouTube to Sheet Music Free: Turn Any Video into Sheet Music | Tablurio',
-    description: 'Free online YouTube to sheet music converter: paste a video or Short link and get sheet music or tabs for guitar, piano or vocals. 3 free previews.',
+    title: 'YouTube to Sheet Music (Free Preview): Any Video into Notes | Tablurio',
+    description: 'Paste a YouTube video or Short link and get sheet music or tabs for guitar, piano or vocals. 3 free 30-second previews, then €4.99 per song or a plan.',
     kicker: '▶ YouTube → sheet music',
     h1: 'Turn a YouTube video into <em>sheet music</em>',
     lead: 'Found the song on YouTube but not the sheet music? Paste the video link: Tablurio listens to the audio and gives you sheet music or a tab, ready to play. Try it free, no credit card.',

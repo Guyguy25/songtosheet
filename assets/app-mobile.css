@@ -103,3 +103,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
   .side-lang .lang-switch button,.user-menu-lang .lang-switch button,#mobile-menu .lang-switch button{min-width:52px;min-height:40px;font-size:13px}
   #mobile-menu .lang-switch{justify-self:start;border-color:#8b7fae55}
 }
+
+/* Toucher sans délai partout : touch-action posé sur <html> ne s'applique pas à l'intérieur des zones
+   qui défilent (menu ☰ ouvert, studio, fenêtres). On le pose donc sur chaque élément à toucher. */
+a,button,summary,label,input,select,textarea,[role="button"],[role="tab"],[role="menuitem"]{touch-action:manipulation}
+
+/* Bouton touché avant que la page soit prête, ou qui attend une réponse : il pulse au lieu de rester figé. */
+.tb-pending,#hero-generate[aria-busy="true"]{cursor:progress;animation:tb-busy .8s ease-in-out infinite alternate}
+#hero-generate[aria-busy="true"]:disabled{opacity:1}
+@keyframes tb-busy{to{opacity:.55}}
+@media (prefers-reduced-motion: reduce){.tb-pending,#hero-generate[aria-busy="true"]{animation:none;opacity:.6}}

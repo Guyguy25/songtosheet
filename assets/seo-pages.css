@@ -172,3 +172,6 @@ p{margin:0}
 
 /* Pas de délai ni de zoom au double-tap sur téléphone (le zoom à deux doigts reste possible). */
 html{touch-action:manipulation}
+
+/* iPhone : pas de flou « verre dépoli » sur le header collant (recalculé à chaque défilement). */
+@media (max-width:1000px){.sp-header{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(11,7,25,.97)}}

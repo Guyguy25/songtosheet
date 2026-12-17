@@ -113,3 +113,19 @@ a,button,summary,label,input,select,textarea,[role="button"],[role="tab"],[role=
 #hero-generate[aria-busy="true"]:disabled{opacity:1}
 @keyframes tb-busy{to{opacity:.55}}
 @media (prefers-reduced-motion: reduce){.tb-pending,#hero-generate[aria-busy="true"]{animation:none;opacity:.6}}
+
+/* iPhone (Safari et Chrome) : les flous « verre dépoli » au-dessus d'un hero animé obligent le téléphone
+   à recalculer le flou à chaque image, ce qui retarde l'affichage après un toucher.
+   Sur téléphone, on les remplace par des fonds un peu plus opaques (rendu quasi identique). */
+@media (max-width:1000px){
+  #public-header .nav-inner,.has-overlay-header #public-header.is-compact .nav-inner{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:rgba(24,17,45,.96)}
+  .source-tags span{backdrop-filter:none;-webkit-backdrop-filter:none;background:#1b152ee8}
+  .split-hero .hero-light{filter:none;background:radial-gradient(closest-side,#7040df24,#7040df12 55%,transparent)}
+  .morph-glow{filter:none;background:radial-gradient(ellipse at center,#9d66fb44 0%,#8743e114 45%,transparent 72%)}
+  .cover-spot{filter:none;background:radial-gradient(circle,#efc3fecc 0%,#7443b7bb 50%,transparent 74%)}
+  .morph-arrow{filter:none}
+  .auth-art-card,.hero-action-panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+/* Diagnostic sur téléphone (pages de test uniquement) : ?nofx=1 coupe animations, transitions et flous. */
+html.nofx *,html.nofx *::before,html.nofx *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}

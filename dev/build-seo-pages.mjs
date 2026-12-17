@@ -409,7 +409,7 @@ const pairOf = (p, lang) => (lang === 'en' ? PAGES.find(f => f.slug === p.pair) 
 
 // ---------- Gabarit ----------
 const LOGO = '/assets/tablurio-wave-mark.svg';
-const CSS_V = '7';
+const CSS_V = '8';
 // landing.css n'est pas régénéré à chaque article (voir le skill) : sa version suit le fichier commité.
 const LANDING_V = '5';
 const header = (u) => `<header class="sp-header"><div class="wrap sp-nav">

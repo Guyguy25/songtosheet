@@ -111,3 +111,38 @@ test('pages SEO : générations réussies, ventes et revenu par page d’arrivé
   assert.equal(t.seo_pages.length,2,'seules les arrivées par un moteur');
   assert.deepEqual(t.seo_assisted.map(p=>p.page),['/tablature-guitare']);
 });
+
+test('par période : jours, semaines (lundi) et mois à l’heure de Paris, trous remplis',()=>{
+  const {bucketOf}=require('../lib/tunnel');
+  assert.equal(bucketOf(new Date('2026-11-22T23:30:00Z'),'day'),'2026-11-23','23 h 30 UTC = lendemain à Paris');
+  assert.equal(bucketOf(new Date('2026-11-26T10:00:00Z'),'week'),'2026-11-23','jeudi 26 → semaine du lundi 23');
+  assert.equal(bucketOf(new Date('2026-11-23T00:30:00Z'),'week'),'2026-11-23');
+  assert.equal(bucketOf(new Date('2026-11-30T23:30:00Z'),'month'),'2026-12');
+  const p=scenario().periods;
+  const days=p.day.rows.map(r=>r.key);
+  assert.deepEqual(days,['2026-11-20','2026-11-21','2026-11-22','2026-11-23','2026-11-24','2026-11-25','2026-11-26']);
+  assert.equal(p.day.rows.find(r=>r.key==='2026-11-25').landing,0,'jour vide affiché');
+  assert.equal(p.day.rows.at(-1).current,true);
+  assert.deepEqual(p.week.rows.map(r=>r.key),['2026-11-16','2026-11-23']);
+  assert.equal(p.week.rows[0].landing,3);
+  assert.equal(p.week.rows[0].paid,1);
+  assert.equal(p.month.rows.length,1);
+  // Somme des périodes = total du tunnel.
+  const all=scenario().all;
+  for(const unit of ['day','week','month'])assert.equal(p[unit].rows.reduce((s,r)=>s+r.landing,0),all.landing);
+  assert.equal(p.day.best.paid,'2026-11-20');
+  assert.equal(p.day.best.account_rate,null,'pas assez de monde pour désigner un meilleur taux');
+  assert.equal(p.week.best.landing,'2026-11-16','la semaine en cours est écartée');
+});
+
+test('par période : la première période coupée par la fenêtre est marquée et exclue des meilleures',()=>{
+  const {periodsOf}=require('../lib/tunnel');
+  const mk=(at,landing=1)=>Array.from({length:landing},()=>({at:new Date(at),account:true,paywall:true,paid:false,generated:true,engaged:true}));
+  const people=[...mk('2026-09-20T10:00:00Z',30),...mk('2026-10-10T10:00:00Z',5)];
+  const p=periodsOf(people,new Date('2026-11-05T10:00:00Z'),new Date('2026-09-15T10:00:00Z'));
+  assert.equal(p.month.rows[0].partial,true);
+  assert.equal(p.month.rows[1].partial,false);
+  assert.equal(p.month.best.landing,'2026-10','septembre, entamé, ne compte pas');
+  const whole=periodsOf(people,new Date('2026-11-05T10:00:00Z'),new Date('2026-08-31T23:30:00Z'));
+  assert.equal(whole.month.rows[0].partial,false,'fenêtre qui commence le 1er à Paris : mois complet');
+});

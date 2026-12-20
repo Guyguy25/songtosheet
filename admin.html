@@ -136,6 +136,13 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
 .facts li{padding:10px 12px;border-radius:12px;background:#faf8fe;line-height:1.45}
 .facts b{font-variant-numeric:tabular-nums}
 .rate-cell{display:block;font-size:11px;color:var(--muted)}
+.delta{display:block;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.delta.up{color:var(--green)}.delta.down{color:#b4361f}.delta.flat{color:var(--muted);font-weight:650}
+tr.best-row td:first-child b::after{content:" ★";color:#d9a400}
+tr.now-row td{background:#faf8fe}
+.period-best{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0 14px}
+.period-best div{padding:10px 12px;border-radius:12px;background:#faf8fe;font-size:12px;color:var(--muted)}
+.period-best b{display:block;font-size:14px;color:var(--ink);margin-top:2px}
 @media(max-width:980px){.tunnel-wrap{grid-template-columns:1fr}.tun-row,.tun-drop{grid-template-columns:96px minmax(0,1fr) 92px;gap:8px}}
 @media(max-width:980px){.sub-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:980px){.ret-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.split,.reasons{grid-template-columns:1fr}}
@@ -385,6 +392,9 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
           <li>Articles « Apprendre » : <b>${num(pages.articles||0)}</b></li><li>Autres pages (app, tarifs, connexion…) : <b>${num(pages.autre||0)}</b></li>${pages.inconnue?`<li>Inconnue (navigateur qui bloque le suivi) : <b>${num(pages.inconnue)}</b></li>`:''}</ul></div>
         <div class="panel" id="tunnel-facts"></div>
       </div></div>
+      <div class="panel" style="margin-top:14px"><h2>Par période</h2><p>Le même tunnel jour par jour, semaine par semaine (lundi → dimanche) ou mois par mois, sur la période choisie en haut (prends 90 j ou 1 an pour les mois). Sous chaque taux : l’écart avec la période d’avant. La période en cours est incomplète : compare surtout ses taux, pas ses volumes.</p>
+        <div class="filters" id="period-unit"><button type="button" data-unit="day">Jour</button><button type="button" data-unit="week">Semaine</button><button type="button" data-unit="month">Mois</button></div>
+        <div id="period-box"></div></div>
       <div class="panel" style="margin-top:14px"><h2>Tunnel par source</h2><p>Mêmes étapes, source par source. Le taux sous chaque nombre suit la même règle que le tunnel.</p>
       <div class="table-wrap"><table><thead><tr><th>Source</th><th class="n">Landing</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Paywall vu</th><th class="n">Clients payants</th><th class="n">Landing → paiement</th></tr></thead><tbody>
       ${t.sources.length?t.sources.map(x=>`<tr><td>${x.key==='direct'?'Direct':label('source',x.key)}</td><td class="n">${num(x.landing)}</td>
@@ -413,6 +423,52 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
         <td class="n">${pct(x.overall_rate)}</td></tr>`).join('')
         :'<tr><td colspan="7" class="muted">Pas encore de visiteur sur cette période.</td></tr>'}
       </tbody></table></div></div>`;
+  }
+  // ---- Par période : jour / semaine / mois, écart avec la période d'avant, meilleures périodes ----
+  let periodUnit=(()=>{try{const u=localStorage.getItem('tb_admin_period');return ['day','week','month'].includes(u)?u:'week';}catch{return 'week';}})();
+  const pts=v=>`${v>0?'+':''}${String(Math.round(v*10)/10).replace('.',',')}`;
+  // Écart d'un taux en points (rien sous 10 personnes au dénominateur : trop peu pour conclure).
+  function deltaRate(cur,prev,key,base){
+    if(!prev)return '';
+    if((cur[base]||0)<10||(prev[base]||0)<10)return '<span class="delta flat">peu de données</span>';
+    const d=(cur[key]||0)-(prev[key]||0);
+    return `<span class="delta ${d>0.05?'up':d<-0.05?'down':'flat'}">${d>0.05?'▲':d<-0.05?'▼':'='} ${pts(d)} pts</span>`;
+  }
+  function deltaCount(cur,prev,key){
+    if(!prev)return '';
+    const a=cur[key]||0,b=prev[key]||0;
+    if(!b)return a?'<span class="delta up">▲ nouveau</span>':'';
+    const d=(a-b)/b*100;
+    return `<span class="delta ${d>0.5?'up':d<-0.5?'down':'flat'}">${d>0.5?'▲':d<-0.5?'▼':'='} ${pts(d)} %</span>`;
+  }
+  function paintPeriods(){
+    document.querySelectorAll('#period-unit [data-unit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===periodUnit)));
+    const box=$('period-box');if(!box)return;
+    const p=data.tunnel.periods?.[periodUnit];
+    if(!p||!p.rows.length){box.innerHTML='<div class="state">Pas encore de donnée sur cette période.</div>';return;}
+    const name={day:'jour',week:'semaine',month:'mois'}[periodUnit];
+    const labelOf=key=>p.rows.find(r=>r.key===key)?.label||'—';
+    const bestCard=(title,key,value)=>`<div>${title}<b>${key?esc(labelOf(key)):'—'}</b>${key?value(p.rows.find(r=>r.key===key)):'pas assez de données'}</div>`;
+    const b=p.best||{};
+    const rows=p.rows.map((r,i)=>({r,prev:p.rows[i-1]})).reverse().slice(0,periodUnit==='day'?62:periodUnit==='week'?53:24);
+    const bestKeys=new Set(Object.values(b).filter(Boolean));
+    box.innerHTML=`<div class="period-best">
+        ${bestCard(`Plus de visiteurs (${name})`,b.landing,r=>`${num(r.landing)} visiteurs`)}
+        ${bestCard('Meilleur taux d’inscription',b.account_rate,r=>`${pct(r.account_rate)} de la landing · ${num(r.account)} comptes`)}
+        ${bestCard('Meilleur taux de paywall vu',b.paywall_rate,r=>`${pct(r.paywall_rate)} des comptes`)}
+        ${bestCard('Plus de clients payants',b.paid,r=>`${num(r.paid)} client${r.paid>1?'s':''}`)}
+        ${bestCard('Plus gros revenu à l’unité',b.revenue,r=>`${num(r.revenue)} €`)}
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>${name[0].toUpperCase()+name.slice(1)}</th><th class="n">Visiteurs</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Paywall vu</th><th class="n">Clients payants</th><th class="n">Revenu à l’unité</th></tr></thead><tbody>
+      ${rows.map(({r,prev})=>`<tr class="${bestKeys.has(r.key)?'best-row':''}${r.current?' now-row':''}"><td><b>${esc(r.label)}</b>${r.current?'<span class="rate-cell">en cours</span>':r.partial?'<span class="rate-cell">début coupé par la période choisie</span>':''}</td>
+        <td class="n">${num(r.landing)}${deltaCount(r,prev,'landing')}</td>
+        <td class="n">${num(r.generated)}<span class="rate-cell">${pct(r.generated_rate)} de la landing</span>${deltaRate(r,prev,'generated_rate','landing')}</td>
+        <td class="n">${num(r.account)}<span class="rate-cell">${pct(r.account_rate)} de la landing</span>${deltaRate(r,prev,'account_rate','landing')}</td>
+        <td class="n">${num(r.paywall)}<span class="rate-cell">${pct(r.paywall_rate)} des comptes</span>${deltaRate(r,prev,'paywall_rate','account')}</td>
+        <td class="n">${num(r.paid)}<span class="rate-cell">${pct(r.paid_rate)} du paywall</span>${deltaRate(r,prev,'paid_rate','paywall')}</td>
+        <td class="n">${num(r.revenue)} €</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="note">★ : meilleure période sur au moins un critère (période en cours et première période incomplète exclues). Un taux n’est désigné « meilleur » qu’à partir de 20 visiteurs (inscription) ou 10 comptes (paywall) ; les écarts de taux s’affichent à partir de 10 personnes de chaque côté.</p>`;
   }
   function paintTunnel(){
     const st=tunnelSteps();
@@ -627,6 +683,8 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     $('nav-songs').textContent=num(data.plays?.plays||0);
     if(data.tunnel){
       paintTunnel();
+      paintPeriods();
+      $('period-unit').addEventListener('click',event=>{const u=event.target.closest('[data-unit]')?.dataset.unit;if(!u)return;periodUnit=u;try{localStorage.setItem('tb_admin_period',u);}catch{}paintPeriods();});
       $('tunnel-videos').addEventListener('input',event=>{try{localStorage.setItem(videosKey(),event.target.value);}catch{}paintTunnel();});
     }
     paintUsers();

@@ -146,3 +146,40 @@ test('par période : la première période coupée par la fenêtre est marquée 
   const whole=periodsOf(people,new Date('2026-11-05T10:00:00Z'),new Date('2026-08-31T23:30:00Z'));
   assert.equal(whole.month.rows[0].partial,false,'fenêtre qui commence le 1er à Paris : mois complet');
 });
+
+test('diagnostic : dernière étape des comptes sans liste des offres, et attente → suite',()=>{
+  const {tunnel,generationTimes}=require('../lib/tunnel');
+  const t0=new Date('2026-12-15T10:00:00Z'),at=s=>new Date(t0.getTime()+s*1000);
+  const users=['ok','fail','wait','noplay','play','end','open','paid'].map(id=>({_id:id,created_at:at(60)}));
+  const job=(id,o)=>[{user_id:id,created_at:t0,instrument:'guitare',status:'completed',finished_at:at(40),...o}];
+  const jobsOf=new Map([
+    ['ok',job('ok',{plays:1})],['fail',job('fail',{status:'failed',finished_at:null})],['wait',job('wait',{status:'queued',finished_at:null})],
+    ['noplay',job('noplay',{finished_at:at(400)})],['play',job('play',{plays:2})],['end',job('end',{plays:1,instrument:'piano'})],
+    ['open',job('open',{plays:1})],['paid',job('paid',{plays:1})]]);
+  const v=(id,steps,extra)=>({_id:'v'+id,first_seen:t0,source:'tiktok',landing:'/',human:true,user_id:id,device:'Mobile',steps,...extra});
+  const visitors=[v('ok',{pricing:1}),v('fail',{}),v('wait',{}),v('noplay',{}),v('play',{}),v('end',{preview_end:1}),v('open',{preview_end:1,offer_open:1}),v('paid',{pricing:1}),
+    {_id:'g1',first_seen:t0,source:'tiktok',landing:'/',human:true,steps:{preview:1},gen_wait:400},
+    {_id:'g2',first_seen:t0,source:'tiktok',landing:'/',human:true,steps:{preview:1},gen_wait:20}];
+  const userById=new Map(users.map(u=>[u._id,u]));
+  const paying=u=>u._id==='paid';
+  const res=tunnel(visitors,{userById,jobsOf,paying},{channelOf:()=>'social',users,now:at(3600)});
+  const d=res.diagnosis;
+  assert.equal(d.accounts,8);
+  assert.equal(d.stuck,6);
+  const by=Object.fromEntries(d.stages.map(s=>[s.key,s.count]));
+  assert.deepEqual(by,{no_job:0,gen_failed:1,gen_pending:1,not_played:1,played:1,ended:1,offer_open:1});
+  assert.equal(d.stages.find(s=>s.key==='ended').by_instrument.piano,1);
+  assert.equal(res.all.offer_open,1);
+  // Attente : 40 s pour la plupart des comptes, 400 s pour « noplay », mesurée côté navigateur pour les visiteurs.
+  const slow=d.waits.find(w=>w.label==='plus de 5 min');
+  assert.equal(slow.accounts,1);assert.equal(slow.paywall,0);
+  assert.equal(slow.generated,2,'le compte lent + le visiteur parti après 400 s');
+  assert.equal(slow.account,1);
+  const fast=d.waits.find(w=>w.label==='moins de 30 s');
+  assert.equal(fast.generated,1);assert.equal(fast.account,0);
+  const mid=d.waits.find(w=>w.label==='30 s à 1 min');
+  assert.equal(mid.accounts,5);assert.equal(mid.paywall,2);
+  const times=generationTimes([...jobsOf.values()].flat().concat([{variant:'solo',status:'completed',created_at:t0,finished_at:at(90)}]));
+  assert.equal(times.preview.count,6);assert.equal(times.preview.median,40);assert.equal(times.preview.max,400);assert.equal(times.preview.failed,1);
+  assert.equal(times.full.median,90);
+});

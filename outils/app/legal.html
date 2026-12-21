@@ -2365,7 +2365,7 @@
     clearInterval(quotaDialogClock);
     if(at)quotaDialogClock=runClocks(dialog,()=>{clearInterval(quotaDialogClock);dialog.close();toast('Ton morceau complet est de nouveau disponible.');});
     if(!dialog.open)dialog.showModal();
-    window.tbTrack?.('pricing');
+    window.tbTrack?.('offer_open'); // fenêtre Starter « morceau du jour utilisé » : pas de liste d'offres
   }
 
   // ---- Profil et paramètres ----
@@ -2577,7 +2577,7 @@
     $('unlock-continue').textContent='Débloquer la '+format+' complète';
     showUnlockStep(false);
     dialog.showModal();
-    window.tbTrack?.('pricing'); // paywall vu (tunnel du tableau de bord)
+    window.tbTrack?.('offer_open'); // fenêtre « Débloquer » ouverte : premier écran, pas encore de prix
     $('unlock-dialog-title').focus({preventScroll:true});
   }
   // A free account's preview played to its end: counted once, and the offer opens by itself,
@@ -2645,6 +2645,7 @@
     syncPricing('annual',dialog);
     renderSongOffer(dialog);
     showUnlockStep(true);
+    window.tbTrack?.('pricing'); // paywall vu : la liste des offres est à l'écran
   }
 
   // ---- Test « Ce morceau uniquement » à 4,99 € (lib/song-purchase.js) ----
@@ -3300,6 +3301,8 @@
     };
     tick();countdownTimer=setInterval(tick,500);
   }
+  // Aperçus visiteurs vus « en cours » sur cette page : seul leur passage à « prêt » donne un vrai temps d'attente.
+  const guestWaiting=new Set();
   async function loadResult(id){
     const guest=!state.user;
     const current=()=>isAppPath(location.pathname)&&state.activePage==='result'&&state.resultId===id&&guest===!state.user;
@@ -3308,13 +3311,18 @@
       const j=await api(guest?`/api/track?guest=1&id=${key}`:`/api/jobs/${key}`);
       if(!current())return;
       if(j.title)document.title=j.title+' — Tablurio.com';
+      if(guest&&j.status!=='completed'&&j.status!=='failed')guestWaiting.add(id);
       if(guest&&j.status==='completed'){
+        if(guestWaiting.delete(id)&&Number.isFinite(j.created_at)){
+          const wait=Math.round(Date.now()/1000-j.created_at);
+          if(wait>=0&&wait<=3600)window.tbTrack?.('preview_ready',{wait});
+        }
         clearTimeout(state.poll);state.poll=null;
         cancelAnimationFrame(trackProgressFrame);
         showLockedTrack(j,id);
         return;
       }
-      if(guest&&j.status==='failed')rememberGuestTrack(null);
+      if(guest&&j.status==='failed'){if(guestWaiting.delete(id))window.tbTrack?.('preview_failed');rememberGuestTrack(null);}
       if(j.track){
         state.currentTrack=j;
         // Lu par le lecteur : un morceau acheté à l'unité affiche « Générer la suite ».

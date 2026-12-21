@@ -28,9 +28,9 @@
     try{fetch('/api/collect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true,credentials:'same-origin'});}catch(err){}
   }
   var once={};
-  function track(step){
+  function track(step,extra){
     if(step==='identify'||step==='engaged'){if(once[step])return;once[step]=true;}
-    send(step);
+    send(step,extra&&typeof extra==='object'?extra:null);
   }
   window.tbTrack=track;
   // Page views, including the in-app navigations (history API).

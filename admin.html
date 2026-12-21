@@ -395,6 +395,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       <div class="panel" style="margin-top:14px"><h2>Par période</h2><p>Le même tunnel jour par jour, semaine par semaine (lundi → dimanche) ou mois par mois, sur la période choisie en haut (prends 90 j ou 1 an pour les mois). Sous chaque taux : l’écart avec la période d’avant. La période en cours est incomplète : compare surtout ses taux, pas ses volumes.</p>
         <div class="filters" id="period-unit"><button type="button" data-unit="day">Jour</button><button type="button" data-unit="week">Semaine</button><button type="button" data-unit="month">Mois</button></div>
         <div id="period-box"></div></div>
+      <div class="panel" style="margin-top:14px" id="diag-box"></div>
       <div class="panel" style="margin-top:14px"><h2>Tunnel par source</h2><p>Mêmes étapes, source par source. Le taux sous chaque nombre suit la même règle que le tunnel.</p>
       <div class="table-wrap"><table><thead><tr><th>Source</th><th class="n">Landing</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Paywall vu</th><th class="n">Clients payants</th><th class="n">Landing → paiement</th></tr></thead><tbody>
       ${t.sources.length?t.sources.map(x=>`<tr><td>${x.key==='direct'?'Direct':label('source',x.key)}</td><td class="n">${num(x.landing)}</td>
@@ -441,6 +442,33 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     const d=(a-b)/b*100;
     return `<span class="delta ${d>0.5?'up':d<-0.5?'down':'flat'}">${d>0.5?'▲':d<-0.5?'▼':'='} ${pts(d)} %</span>`;
   }
+  // ---- Diagnostic : comptes qui n'ont pas vu la liste des offres, et lien avec le temps de génération ----
+  const dur=s=>s==null?'—':s<60?`${s} s`:`${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')}`;
+  const split=(m,names)=>Object.entries(m||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(names?.[k]||k)} ${num(v)}`).join(' · ')||'—';
+  function paintDiagnosis(){
+    const box=$('diag-box');if(!box)return;
+    const d=data.tunnel.diagnosis,g=data.generation_times;
+    if(!d){box.innerHTML='<div class="state">Pas encore de donnée.</div>';return;}
+    const top=d.stages.reduce((a,b)=>b.count>a.count?b:a,{count:0});
+    const timeCard=(title,t)=>t?kpi(title,t.median==null?'—':dur(t.median),t.count?`médiane sur ${num(t.count)} · 9 sur 10 en moins de ${dur(t.p90)} · la plus lente ${dur(t.max)} · ${num(t.failed)} échec${t.failed>1?'s':''}`:'aucune génération terminée'):'';
+    const small=n=>n<10?' <span class="muted">(peu de données)</span>':'';
+    box.innerHTML=`<h2>Pourquoi des comptes ne voient pas les offres</h2>
+      <p>Les <b>${num(d.stuck)}</b> comptes de la période (sur ${num(d.accounts)}) qui n’ont jamais eu la liste des offres à l’écran, classés selon la dernière étape atteinte. ${top.count?`Plus gros blocage : <b>${esc(top.label.toLowerCase())}</b> (${num(top.count)} comptes).`:''}</p>
+      <div class="table-wrap"><table><thead><tr><th>Dernière étape atteinte</th><th class="n">Comptes</th><th>Par instrument</th><th>Par appareil</th></tr></thead><tbody>
+      ${d.stages.map(x=>`<tr${x.key===top.key&&x.count?' class="best-row"':''}><td>${x.key===top.key&&x.count?`<b>${esc(x.label)}</b>`:esc(x.label)}</td><td class="n">${num(x.count)}<span class="rate-cell">${pct(x.share)} des bloqués</span></td>
+        <td class="muted">${split(x.by_instrument,INSTRUMENTS)}</td><td class="muted">${split(x.by_device)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="note">« Fenêtre ouverte » n’est mesurée que depuis le 21 décembre 2026 : avant, ouvrir la fenêtre comptait déjà comme « paywall vu » alors qu’elle ne montre pas de prix. Les lectures comptent les appuis sur lecture (ou « Écouter » d’une version) depuis l’écran partition.</p>
+      <h2 style="margin-top:22px">Temps de génération</h2><p>De la demande à la partition prête, sur la période (générations servies par le cache exclues). Le détail génération par génération est dans « Générations ».</p>
+      <div class="kpis sub-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">${timeCard('Aperçus 30 s',g?.preview)}${timeCard('Morceaux entiers',g?.full)}</div>
+      <h2 style="margin-top:22px">L’attente fait-elle partir les gens ?</h2>
+      <p>Pour chaque personne, le temps d’attente de son premier aperçu, puis ce qu’elle a fait ensuite. Si les taux chutent quand l’attente monte, la lenteur coûte des clients. Médiane d’attente : <b>${dur(d.median_wait_signed)}</b> pour ceux qui ont créé un compte contre <b>${dur(d.median_wait_left)}</b> pour ceux partis sans compte ; <b>${dur(d.median_wait_paywall)}</b> pour les comptes qui ont vu les offres contre <b>${dur(d.median_wait_stuck)}</b> pour les autres.</p>
+      <div class="table-wrap"><table><thead><tr><th>Attente avant la partition</th><th class="n">Ont généré</th><th class="n">→ ont créé un compte</th><th class="n">Comptes</th><th class="n">→ ont vu les offres</th><th class="n">→ ont payé</th></tr></thead><tbody>
+      ${d.waits.map(w=>`<tr><td>${esc(w.label)}</td><td class="n">${num(w.generated)}</td><td class="n">${num(w.account)}<span class="rate-cell">${pct(w.account_rate)}${small(w.generated)}</span></td>
+        <td class="n">${num(w.accounts)}</td><td class="n">${num(w.paywall)}<span class="rate-cell">${pct(w.paywall_rate)}${small(w.accounts)}</span></td><td class="n">${num(w.paid)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="note">Attente d’un compte : lue dans la base (demande → prête). Attente d’un visiteur parti sans compte : mesurée dans son navigateur depuis le 21 décembre 2026 (avant, ces aperçus sont effacés au bout de 24 h et leur attente est inconnue). ${num(d.measured)} personnes ont une attente connue sur la période.</p>`;
+  }
   function paintPeriods(){
     document.querySelectorAll('#period-unit [data-unit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===periodUnit)));
     const box=$('period-box');if(!box)return;
@@ -479,7 +507,8 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       {key:'generated',name:'A généré un son',sub:'Aperçu ou morceau lancé',value:st.generated,rate:{v:st.generated_rate,of:'de la landing'},muted:true},
       {key:'account',name:'Compte',sub:'Inscription',value:st.account,rate:{v:st.account_rate,of:'de la landing'}},
       {key:'preview_end',name:'Aperçu écouté en entier',sub:'Lecture arrivée au bout des 30 s',value:st.preview_end||0,rate:{v:st.preview_end_rate||0,of:'des comptes'},muted:true},
-      {key:'paywall',name:'Paywall',sub:'Tarifs ou « Débloquer » vus',value:st.paywall,rate:{v:st.paywall_rate,of:'des comptes'}},
+      {key:'offer_open',name:'Fenêtre d’offre ouverte',sub:'1er écran « Débloquer », sans prix · mesuré depuis le 21 déc.',value:st.offer_open||0,rate:{v:st.offer_open_rate||0,of:'des comptes'},muted:true},
+      {key:'paywall',name:'Paywall',sub:'Liste des offres affichée',value:st.paywall,rate:{v:st.paywall_rate,of:'des comptes'}},
       {key:'checkout',name:'Clic sur Payer',sub:'Intention seulement · clic enregistré',value:st.checkout,rate:{v:st.checkout_rate,of:'du paywall'},muted:true},
       {key:'paid',name:'Clients payants',sub:'Achat actif ou abonnement payant · comptes uniques',value:st.paid,rate:{v:st.paid_rate,of:'du paywall'}}
     ];
@@ -684,6 +713,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     if(data.tunnel){
       paintTunnel();
       paintPeriods();
+      paintDiagnosis();
       $('period-unit').addEventListener('click',event=>{const u=event.target.closest('[data-unit]')?.dataset.unit;if(!u)return;periodUnit=u;try{localStorage.setItem('tb_admin_period',u);}catch{}paintPeriods();});
       $('tunnel-videos').addEventListener('input',event=>{try{localStorage.setItem(videosKey(),event.target.value);}catch{}paintTunnel();});
     }

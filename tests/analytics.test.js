@@ -11,6 +11,7 @@ function fakeDb(){
     if(v&&typeof v==='object'&&!(v instanceof ObjectId)&&!(v instanceof Date)){
       if('$gte' in v)return a!=null&&new Date(a)>=v.$gte;
       if('$ne' in v)return a!==v.$ne;
+      if('$exists' in v)return (a!==undefined)===v.$exists;
     }
     return v instanceof ObjectId?a?.equals?.(v):a===v;
   });
@@ -131,4 +132,19 @@ test('dernière source non directe : seulement à l’entrée d’une visite ven
   assert.equal(calls[1].$set.last_touch,undefined,'navigation interne : pas une nouvelle arrivée');
   assert.equal(calls[2].$set.last_touch,undefined,'visite directe : on garde la dernière source non directe');
   assert.equal(calls[0].$setOnInsert.source,'google');
+});
+
+test('collect : l’attente du premier aperçu est gardée une seule fois, fenêtre et liste des offres sont distinctes',async()=>{
+  const db=fakeDb();
+  const id='visitor-wait-00000001';
+  await collect(db,req(IPHONE),{visitor:id,step:'view',path:'/'},null);
+  await collect(db,req(IPHONE),{visitor:id,step:'preview_ready',wait:47},null);
+  await collect(db,req(IPHONE),{visitor:id,step:'preview_ready',wait:300},null);
+  await collect(db,req(IPHONE),{visitor:id,step:'preview_ready',wait:99999},null);
+  await collect(db,req(IPHONE),{visitor:id,step:'offer_open'},null);
+  const v=db.data.analytics_visitors[0];
+  assert.strictEqual(v.gen_wait,47);
+  assert.ok(v.steps.preview_ready);
+  assert.ok(v.steps.offer_open);
+  assert.strictEqual(v.steps.pricing,undefined,'ouvrir la fenêtre n’est pas voir les offres');
 });

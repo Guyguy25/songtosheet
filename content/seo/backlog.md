@@ -1,6 +1,6 @@
 # Backlog SEO Tablurio (priorisé, dédupliqué)
 
-Mis à jour le 2026-12-15 à partir de l'audit OpenSEO (14/12), des pages existantes et de la Search Console.
+Mis à jour le 2026-12-21 (agent hebdo) ; créé le 2026-12-15 à partir de l'audit OpenSEO (14/12), des pages existantes et de la Search Console.
 Ce n'est **pas** une autorisation de créer ces pages : chaque lundi, l'agent score 3 à 5 candidats (`scoring.md`) et n'en traite qu'un.
 Statuts : `à scorer`, `prêt` (scoré ≥ 60), `en cours`, `fait AAAA-MM-JJ`, `bloqué (raison)`, `fusionné → X`.
 
@@ -8,11 +8,11 @@ Statuts : `à scorer`, `prêt` (scoré ≥ 60), `en cours`, `fait AAAA-MM-JJ`, `
 
 | # | Action | Page | Pourquoi | Statut |
 |---|---|---|---|---|
-| O1 | Différencier l'accueil EN et le générateur de tabs | `/en` vs `/en/guitar-tab-generator` | Les deux apparaissent sur « ai tab generator » / « tab generator ». L'accueil vise « AI Sheet Music & Guitar Tab Generator » : le recentrer sur la marque + « sheet music & tabs from any song », et laisser « guitar tab generator » à la page dédiée (ancres internes comprises). | à scorer |
-| O2 | Renforcer `/en/guitar-tab-generator` | `/en/guitar-tab-generator` | « guitar tab generator » 3 600/mois (KD 3, non vérifié en live), « ai guitar tab generator » 390, « audio to guitar tab » 110. Ajouter : exemple réel (capture riff + tab générée), sources acceptées dont MP3, limites réelles, différence génération / tab écrite à la main, CTA de génération directe. | à scorer |
+| O1 | Différencier l'accueil EN et le générateur de tabs | `/en` vs `/en/guitar-tab-generator` | Les deux apparaissent sur « ai tab generator » / « tab generator ». L'accueil vise « AI Sheet Music & Guitar Tab Generator » : le recentrer sur la marque + « sheet music & tabs from any song », et laisser « guitar tab generator » à la page dédiée (ancres internes comprises). | à scorer après la core update (56/100 le 21/12 : touche l'accueil, effort/risque 0) |
+| O2 | Renforcer `/en/guitar-tab-generator` | `/en/guitar-tab-generator` | « guitar tab generator » 3 600/mois (KD 3, non vérifié en live), « ai guitar tab generator » 390, « audio to guitar tab » 110. Ajouter : exemple réel (capture riff + tab générée), sources acceptées dont MP3, limites réelles, différence génération / tab écrite à la main, CTA de génération directe. | prêt sous réserve (71/100 le 21/12) : attend 2–3 captures réelles de Tanguy (riff → tab) ; sans capture, valeur originale 0 |
 | O3 | Preuves sur `/en/youtube-to-sheet-music` | `/en/youtube-to-sheet-music` | Meilleure page commerciale (position ~13 stable). Titre et description rendus honnêtes le 15/12 (« Free Preview »). Prochaine étape : un exemple avant/après réel (guitare et piano), sans réécrire la page. Attendre J28 (12/01/2027) avant de retoucher. | en cours (titre fait 2026-12-15) |
-| O4 | « Audio to sheet music » sur la page MP3 | `/en/mp3-to-sheet-music` | « audio to sheet music » 880/mois (KD 26). La page parle de MP3/WAV/M4A : élargir titre et intro à « audio » sans créer de nouvelle page. | à scorer |
-| O5 | Lien vers la page MP3 dans le bloc « Every way to get your notes » des guides EN | guides `/en/learn/*` | Le bloc d'outils des guides ne liste pas `/en/mp3-to-sheet-music`. | à scorer |
+| O4 | « Audio to sheet music » sur la page MP3 | `/en/mp3-to-sheet-music` | « audio to sheet music » 880/mois (KD 26). La page parle de MP3/WAV/M4A : élargir titre et intro à « audio » sans créer de nouvelle page. | fait 2026-12-21 (title, meta, H1, intro, 1 FAQ ; J28 le 18/01/2027) |
+| O5 | Lien vers la page MP3 dans le bloc « Every way to get your notes » des guides EN | guides `/en/learn/*` | Le bloc d'outils des guides ne liste pas `/en/mp3-to-sheet-music`. | prêt (63/100 le 21/12) |
 | O6 | Comparatif Songsterr à jour | `/apprendre/alternative-songsterr`, `/en/learn/songsterr-alternative` | Songsterr AI (YouTube/audio, Plus 9,99 $, 50 transcriptions) n'était pas mentionné. | fait 2026-12-15 |
 
 ## 2. Nouvelles pages candidates (dédupliquées)

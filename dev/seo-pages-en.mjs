@@ -112,11 +112,11 @@ export const PAGES_EN = [
   {
     slug: 'mp3-to-sheet-music', pair: 'mp3-en-partition', upload: true,
     nav: 'MP3 to sheet music', teaser: 'Upload an audio file, get the notes',
-    title: 'MP3 to Sheet Music Converter (WAV, M4A, FLAC too) | Tablurio',
-    description: 'Convert an MP3, WAV, M4A or FLAC file into sheet music or tabs for guitar, piano or vocals. Up to 25 MB and 10 minutes. Export to PDF, MIDI, MusicXML.',
+    title: 'MP3 & Audio to Sheet Music Converter (WAV, M4A, FLAC) | Tablurio',
+    description: 'Convert audio to sheet music or tabs: upload an MP3, WAV, M4A or FLAC file (up to 25 MB, 10 minutes) for guitar, piano or vocals. 3 free 30-second previews.',
     kicker: '⇧ Audio → sheet music',
-    h1: 'Convert <em>MP3 to sheet music</em>',
-    lead: 'A rehearsal recording, a demo, a song you bought as an MP3? Upload the audio file and Tablurio turns it into sheet music or a tab.',
+    h1: 'Convert <em>MP3 and audio</em> to sheet music',
+    lead: 'A rehearsal recording, a demo, a voice memo, a song you bought as an MP3? Upload the audio file (MP3, WAV, M4A or FLAC) and Tablurio turns it into sheet music or a tab.',
     placeholder: 'Or paste a YouTube, Spotify, Deezer link…',
     visual: { label: 'Illustrative example', title: 'Sheet music', sub: 'From an MP3 file', svg: 'staff' },
     stepsTitle: 'From audio file to sheet music',
@@ -137,6 +137,7 @@ export const PAGES_EN = [
 <p class="sp-note">Only upload recordings you have the right to transcribe (your compositions, your own practice…).</p>`,
     faq: [
       ['Which audio formats are supported?', 'MP3, WAV, M4A and FLAC, up to 25 MB.'],
+      ['Can I convert audio to sheet music if it isn’t an MP3?', 'Yes. WAV, M4A and FLAC files work the same way as MP3. If the song is online rather than on your device, paste its YouTube, Spotify or Deezer link instead of uploading a file.'],
       ['Is there a length limit?', 'Yes, 10 minutes of audio per generation.'],
       ['Can I convert a voice memo from my phone?', 'Yes. iPhone voice memos are M4A, a supported format. Choose “Vocals” to get the vocal line as sheet music.'],
       ['Is the conversion free?', 'You get 3 free previews of 30 seconds. Full songs and exports come with the plans (one song for €4.99, Starter or Pro).'],

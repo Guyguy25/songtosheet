@@ -28,3 +28,13 @@ Format : voir l'étape G du skill `tablurio-article-hebdo`.
 - Modifications : titre « YouTube to Sheet Music (Free Preview): Any Video into Notes | Tablurio » ; description avec aperçus 30 s puis 4,99 € ou abonnement. Contenu inchangé.
 - Avant : position moyenne ~13 (13 → 13,5 entre 1–5/12 et 8–12/12, audit OpenSEO du 14/12).
 - J14 (29/12) : CTR et position de la page. J28 (12/01/2027). J60 (13/02/2027). Ne pas retoucher avant J28.
+
+## 2026-12-21 — Optimisation — /en/mp3-to-sheet-music
+- Mot-clé principal : audio to sheet music ; secondaires : mp3 to sheet music, wav/m4a/flac to sheet music.
+- Intention : transactionnelle (convertir un fichier audio maintenant).
+- Score : 71/100 (détail : ICP 20, intention 25, demande 8, position 3, valeur 0, produit 10, effort 5). Demande = volume externe estimé (880/mois, audit OpenSEO du 14/12, non vérifié en live) faute de Search Console ; position non vérifiée = 3.
+- Pourquoi cette action plutôt qu'une autre : à égalité avec O2 (71), l'optimisation passe avant l'enrichissement (ordre du skill) ; O2 exige une capture réelle que l'agent ne peut pas produire. Aucune autre page ne vise « audio to sheet music » (grep des sources) : pas de cannibalisation. Instantané Search Console inaccessible (dépôt privé non attaché à la tâche planifiée).
+- Modifications : title « MP3 & Audio to Sheet Music Converter (WAV, M4A, FLAC) », meta description (audio, 25 Mo, 10 min, 3 aperçus gratuits de 30 s), H1 « Convert MP3 and audio to sheet music », intro élargie, 1 question FAQ (« audio qui n'est pas un MP3 »). Slug, nav et version FR inchangés (aucune demande FR mesurée). Faits vérifiés dans le code : 25 Mo (`lib/track-jobs.js`), 10 min (`lib/audio-limit.js`).
+- Avant : non relevé (Search Console inaccessible ce jour) ; à reprendre depuis l'instantané du 21/12 dans `historique-seo.md`.
+- J14 (04/01/2027) : (à remplir) · J28 (18/01/2027) : (à remplir) · J60 (19/02/2027) : (à remplir). Ne pas retoucher avant J28.
+- Mesures arrivées à échéance ce jour : aucune (premières J14 le 29/12).

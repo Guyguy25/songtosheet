@@ -1,12 +1,13 @@
 # SEO Tablurio — suivi du chantier
 
-Fichier de reprise : permet de continuer sans refaire l'analyse. Dernière mise à jour : 2026-12-15 (branche `seo/audit-dec-2026`).
+Fichier de reprise : permet de continuer sans refaire l'analyse. Dernière mise à jour : 2026-12-21 (agent hebdo, branche `seo/2026-12-21-audio-to-sheet-music`).
 Objectif : des clients payants venus du SEO. Pas de pages, d'impressions ou de trafic qui ne convertit pas.
 
 ## Prochaine action
 1. ✅ PR #140 mergée et vérifiée en production le 15/12.
 2. ✅ Instantané Search Console gratuit en service depuis le 15/12 (dépôt privé `Guyguy25/tablurio-seo-data`, chaque lundi 5 h 40, accès OAuth lecture seule : voir `README-gsc.md`).
-3. Agent du lundi 21/12 : exécuter le nouveau skill ; candidats à scorer en premier : O2 (générateur de tabs EN), O1 (accueil EN vs générateur), O4 (audio to sheet music).
+3. ✅ Agent du 21/12 : O4 fait (« audio to sheet music » sur `/en/mp3-to-sheet-music`, 71/100). Search Console non lue : le dépôt privé `tablurio-seo-data` n'est pas attaché à la tâche planifiée (à corriger par Tanguy).
+4. Agent du 28/12 : candidats : O5 (maillage vers la page MP3, 63), O2 si les captures sont fournies (71), #7 trouver une tab introuvable. Ne pas retoucher `/en/mp3-to-sheet-music` avant le 18/01/2027. Les J14 des actions du 15/12 (échéance 29/12) se remplissent à l’exécution du 04/01.
 
 ## Diagnostic de la baisse du 8 décembre
 - **Aucune régression technique introduite entre le 5 et le 9 décembre.** Les seuls commits sur les pages SEO dans cette période (8/12 : prix 4,99 €, retrait du Lifetime, traduction du paiement) ont modifié le JSON-LD et des textes d'offres, pas les titres, canonicals, robots ou hreflang.

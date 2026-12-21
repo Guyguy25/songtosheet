@@ -89,9 +89,9 @@
   <link rel="stylesheet" href="/backend/web/score-player.css?v=28" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
   <script src="/backend/web/score-meter.js?v=1" defer></script>
-  <script src="/backend/web/score-player.js?v=34" defer></script>
+  <script src="/backend/web/score-player.js?v=35" defer></script>
   <link rel="stylesheet" href="/assets/guitar-comparison.css?v=16" />
-  <script src="/assets/guitar-result-comparison.js?v=26" defer></script>
+  <script src="/assets/guitar-result-comparison.js?v=27" defer></script>
   <script src="/assets/wait-survey.js?v=3" defer></script>
   <link rel="stylesheet" href="/assets/rating-prompt.css?v=2" />
   <script src="/assets/rating-prompt.js?v=2" defer></script>
@@ -1397,12 +1397,13 @@
     <p class="unlock-left" id="unlock-left" hidden></p>
   </div>
   <div id="unlock-offers" hidden>
-    <p class="unlock-offers-copy">Choisis ton offre pour accéder au relevé complet.</p>
+    <p class="unlock-ended" id="unlock-offers-recap" hidden></p>
+    <p class="unlock-offers-copy" id="unlock-offers-copy">Choisis ton offre pour accéder au relevé complet.</p>
     <p class="upgrade-credit" data-song-credit hidden></p>
     <div id="unlock-plans"></div>
     <p class="upgrade-currency">Prix en euros (EUR), toutes taxes comprises. Le paiement est sécurisé par Whop, qui affiche le montant final avant que tu payes.</p>
     <p id="unlock-cycle-status" class="upgrade-sr" role="status"></p>
-    <button type="button" class="unlock-back" id="unlock-back">← Retour</button>
+    <button type="button" class="unlock-back" id="unlock-back" hidden>← Retour</button>
   </div>
 </dialog>
 <script>
@@ -2575,9 +2576,14 @@
     fillUnlockStats();
     $('unlock-notation').textContent='Ta '+format+' complète';
     $('unlock-continue').textContent='Débloquer la '+format+' complète';
-    showUnlockStep(false);
+    // Plus d'écran intermédiaire (21/12/2026) : la fenêtre s'ouvre directement sur les offres, avec un rappel d'une ligne.
+    const recap=$('unlock-offers-recap');
+    recap.textContent=[ended?L('Ton aperçu de 30 s est terminé.','Your 30-second preview has ended.'):'',track.textContent?`« ${track.textContent} »`:'',
+      heard?`${L('Tu as écouté','You heard')} ${$('unlock-heard-text').textContent}.`:''].filter(Boolean).join(' ');
+    recap.hidden=!recap.textContent;
+    showUnlockOffers(); // enregistre « paywall vu » (liste des offres à l'écran)
     dialog.showModal();
-    window.tbTrack?.('offer_open'); // fenêtre « Débloquer » ouverte : premier écran, pas encore de prix
+    window.tbTrack?.('offer_open'); // fenêtre « Débloquer » ouverte (désormais directement sur les offres)
     $('unlock-dialog-title').focus({preventScroll:true});
   }
   // A free account's preview played to its end: counted once, and the offer opens by itself,
@@ -2603,6 +2609,19 @@
     openUnlock(cta,{ended:true});
   }
   window.SongToSheetPreviewEnded=previewEnded;
+  // Pause volontaire pendant l'aperçu (21/12/2026) : 3 comptes sur 4 n'écoutent pas jusqu'au bout et ne voyaient jamais
+  // l'offre. Mêmes règles qu'en fin d'aperçu : comptes gratuits, jamais pendant le choix d'une version, une ouverture
+  // automatique par jour (partagée avec la fin d'aperçu) ; sinon on ne fait rien (pas de défilement sur une simple pause).
+  function previewPaused(jobId,cta){
+    if(!state.user||(state.user.plan||'free')!=='free'||!cta?.isConnected)return;
+    if(cta.closest('.guitar-comparison.is-picking')||cta.closest('.sp-continuation')?.hidden)return;
+    const today=new Date().toDateString();
+    let shown=null;try{shown=localStorage.getItem(autoPaywallKey);}catch{}
+    if(shown===today)return;
+    try{localStorage.setItem(autoPaywallKey,today);}catch{}
+    openUnlock(cta,{ended:false});
+  }
+  window.SongToSheetPreviewPaused=previewPaused;
   // Real figures only: songs transcribed this week (shown above a threshold) and free previews left.
   async function fillUnlockStats(){
     const proof=$('unlock-proof'),left=$('unlock-left');
@@ -2689,7 +2708,7 @@
     grid?.classList.toggle('has-song',show);
     container.querySelectorAll('[data-song-hint]').forEach(hint=>hint.hidden=!show);
     const copy=container.querySelector('.unlock-offers-copy');
-    if(copy)copy.textContent=show?SONG_COPY:'Choisis ton offre pour accéder au relevé complet.';
+    if(copy)copy.textContent=show?SONG_COPY:'Choisis ton offre : partition complète, lecture du morceau entier, mode Apprendre et exports PDF, MIDI, MusicXML.';
     renderCredit(container);
   }
   async function loadSongCredit(){
@@ -3470,6 +3489,7 @@
                 entryMidiUrl:solo?exportUrl('mid'):null,soloSustain:solo,accompaniment:chords,
                 // Isolated voice to play along, only for songs where a voice was found.
                 onPreviewEnd:cta=>previewEnded(id,cta),
+                onPreviewPause:cta=>previewPaused(id,cta),
                 voiceControl:true,loadVocals:j.downloads.includes('vocals')&&!j.preview_limit
                   ?()=>fetch(exportUrl('vocals'),{credentials:'same-origin'}).then(r=>{if(!r.ok)throw new Error('Voix indisponible.');return r.arrayBuffer();}):null
             });

@@ -458,7 +458,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       ${d.stages.map(x=>`<tr${x.key===top.key&&x.count?' class="best-row"':''}><td>${x.key===top.key&&x.count?`<b>${esc(x.label)}</b>`:esc(x.label)}</td><td class="n">${num(x.count)}<span class="rate-cell">${pct(x.share)} des bloqués</span></td>
         <td class="muted">${split(x.by_instrument,INSTRUMENTS)}</td><td class="muted">${split(x.by_device)}</td></tr>`).join('')}
       </tbody></table></div>
-      <p class="note">« Fenêtre ouverte » n’est mesurée que depuis le 21 décembre 2026 : avant, ouvrir la fenêtre comptait déjà comme « paywall vu » alors qu’elle ne montre pas de prix. Les lectures comptent les appuis sur lecture (ou « Écouter » d’une version) depuis l’écran partition.</p>
+      <p class="note">« Fenêtre ouverte » n’est mesurée que depuis le 21 décembre 2026 : avant, ouvrir la fenêtre comptait déjà comme « paywall vu » alors qu’elle ne montre pas de prix. Les lectures comptent les appuis sur lecture (ou « Écouter » d’une version) depuis l’écran partition. « Au choix de version » : aperçus guitare ou piano à plusieurs versions, où la personne doit d’abord en choisir une (l’offre ne s’ouvre jamais pendant ce choix).</p>
       <h2 style="margin-top:22px">Temps de génération</h2><p>De la demande à la partition prête, sur la période (générations servies par le cache exclues). Le détail génération par génération est dans « Générations ».</p>
       <div class="kpis sub-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">${timeCard('Aperçus 30 s',g?.preview)}${timeCard('Morceaux entiers',g?.full)}</div>
       <h2 style="margin-top:22px">L’attente fait-elle partir les gens ?</h2>

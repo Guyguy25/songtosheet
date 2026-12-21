@@ -167,7 +167,7 @@ test('diagnostic : dernière étape des comptes sans liste des offres, et attent
   assert.equal(d.accounts,8);
   assert.equal(d.stuck,6);
   const by=Object.fromEntries(d.stages.map(s=>[s.key,s.count]));
-  assert.deepEqual(by,{no_job:0,gen_failed:1,gen_pending:1,not_played:1,played:1,ended:1,offer_open:1});
+  assert.deepEqual(by,{no_job:0,gen_failed:1,gen_pending:1,choice_silent:0,choice_listened:0,not_played:1,played:1,ended:1,offer_open:1});
   assert.equal(d.stages.find(s=>s.key==='ended').by_instrument.piano,1);
   assert.equal(res.all.offer_open,1);
   // Attente : 40 s pour la plupart des comptes, 400 s pour « noplay », mesurée côté navigateur pour les visiteurs.
@@ -182,4 +182,19 @@ test('diagnostic : dernière étape des comptes sans liste des offres, et attent
   const times=generationTimes([...jobsOf.values()].flat().concat([{variant:'solo',status:'completed',created_at:t0,finished_at:at(90)}]));
   assert.equal(times.preview.count,6);assert.equal(times.preview.median,40);assert.equal(times.preview.max,400);assert.equal(times.preview.failed,1);
   assert.equal(times.full.median,90);
+});
+
+test('diagnostic : blocage au choix de version (guitare comparée, piano à versions)',()=>{
+  const {tunnel}=require('../lib/tunnel');
+  const t0=new Date('2026-12-15T10:00:00Z');
+  const users=['a','b','c','d'].map(id=>({_id:id,created_at:t0}));
+  const j=o=>({created_at:t0,finished_at:new Date(t0.getTime()+30000),status:'completed',instrument:'guitare',...o});
+  const jobsOf=new Map([['a',[j({user_id:'a',guitar_compare:true})]],['b',[j({user_id:'b',guitar_compare:true,plays:2})]],
+    ['c',[j({user_id:'c',guitar_compare:true,guitar_choice:'solo-v1',plays:1})]],['d',[j({user_id:'d',instrument:'piano',piano_recommendation:{recommended:'solo'},piano_choice:'solo'})]]]);
+  const visitors=users.map(u=>({_id:'v'+u._id,first_seen:t0,source:'tiktok',landing:'/',human:true,user_id:u._id,steps:{}}));
+  const res=tunnel(visitors,{userById:new Map(users.map(u=>[u._id,u])),jobsOf,paying:()=>false},{channelOf:()=>'social',users,now:t0});
+  const by=Object.fromEntries(res.diagnosis.stages.map(s=>[s.key,s.count]));
+  assert.equal(by.choice_silent,1);assert.equal(by.choice_listened,1);
+  assert.equal(by.played,1,'a choisi puis écouté sans aller au bout');
+  assert.equal(by.not_played,1,'piano choisi, jamais écouté');
 });

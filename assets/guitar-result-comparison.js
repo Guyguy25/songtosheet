@@ -630,6 +630,7 @@
           preferTab: !piano, soloSustain: version.key.startsWith('solo-'),
           accompaniment: /^(held|rhythm)-/.test(version.key), comparison: piano || !single, loadVocals,
           onPreviewEnd: cta => window.SongToSheetPreviewEnded?.(job.id, cta),
+          onPreviewPause: cta => window.SongToSheetPreviewPaused?.(job.id, cta),
           onNotation: piano ? undefined : function(source) {
             if (item.chords) return;
             item.chords = readChords(source);
@@ -655,7 +656,12 @@
           cancelAnimationFrame(frame);
           active = same ? null : item;
           showPlay();
-          if (same) { update(position); return; }
+          if (same) {
+            update(position);
+            // Pause volontaire d'une version (hors choix de version : la page vérifie) : même règle que le lecteur seul.
+            if (position >= 3) window.SongToSheetPreviewPaused?.(job.id, item.element.querySelector('.sp-lock-cta'));
+            return;
+          }
           for (const card of cards) card.lastPlayed = card === item;
           item.player.seek(position);
           item.player.setVocalVolume(voiceVolume);

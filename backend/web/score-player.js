@@ -124,7 +124,7 @@
   }
 
   function mount(root,{scoreUrl,tabUrl,tabMidiUrl,midiUrl,instrument,sourceDuration,previewDuration,excerpt=false,preferTab=false,startAt=0,
-                       findEntry=false,entryMidiUrl,soloSustain=false,accompaniment=false,comparison=false,onReady,onNotation,loadVocals,voiceControl=false,onPreviewEnd}){
+                       findEntry=false,entryMidiUrl,soloSustain=false,accompaniment=false,comparison=false,onReady,onNotation,loadVocals,voiceControl=false,onPreviewEnd,onPreviewPause}){
     const controller=new AbortController();
     const {signal}=controller;
     const guitar=instrument==='guitare',piano=instrument==='piano';
@@ -468,7 +468,12 @@
       else if(!playing){play.textContent='▶';play.setAttribute('aria-label','Lire la transcription');}
     }
     play.onclick=async()=>{
-      if(playing){pause();return;}
+      if(playing){
+        pause();
+        // Pause volontaire sur un aperçu gratuit (après au moins 3 s d'écoute) : l'hôte peut proposer la suite.
+        if(previewDuration&&!get('.sp-continuation').hidden&&position-playbackStart>=3)onPreviewPause?.(get('.sp-lock-cta'));
+        return;
+      }
       if(starting||play.disabled)return;
       const request=++playRequest;
       starting=true;

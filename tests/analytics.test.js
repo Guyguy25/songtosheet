@@ -148,3 +148,54 @@ test('collect : l’attente du premier aperçu est gardée une seule fois, fenê
   assert.ok(v.steps.offer_open);
   assert.strictEqual(v.steps.pricing,undefined,'ouvrir la fenêtre n’est pas voir les offres');
 });
+
+
+test('selected excerpts include exact historical bounds, guest jobs, original preview of full generation and a period breakdown',async()=>{
+  const db=fakeDb();
+  const user={_id:new ObjectId(),email:'excerpt@example.com',created_at:NOW};
+  const admin={_id:new ObjectId(),role:'admin',email:'admin@example.com',created_at:NOW};
+  const guest=new ObjectId(),origin=new ObjectId();
+  const at=new Date('2026-11-20T10:00:00Z');
+  const old=new Date('2026-10-20T10:00:00Z');
+  const offset={start_ms:75250,end_ms:105250};
+  db.data.users=[user,admin];
+  const preview=(title,excerpt,extra={})=>({_id:new ObjectId(),user_id:user._id,created_at:at,title,preview_limit:30,status:'completed',...(excerpt?{excerpt}:{}),...extra});
+  db.data.track_jobs=[
+    preview('Default',{start_ms:0,end_ms:30000}),
+    preview('Short',{start_ms:0,end_ms:19500}),
+    preview('Offset',offset,{user_id:guest,guest_expires_at:NOW}),
+    preview('Unrecorded',null),
+    preview('Invalid',{start_ms:1000,end_ms:0}),
+    preview('Old preview',offset,{_id:origin,created_at:old}),
+    preview('Admin',offset,{user_id:admin._id}),
+    {_id:new ObjectId(),user_id:user._id,created_at:at,title:'Full',variant:'solo',parent_id:origin,status:'completed'},
+    {_id:new ObjectId(),user_id:admin._id,created_at:at,title:'Excluded',variant:'solo',status:'completed'},
+    {_id:new ObjectId(),user_id:user._id,created_at:at,title:'No parent',variant:'solo',status:'completed'},
+  ];
+  const collection=db.collection,projections=[];
+  db.collection=name=>{const c=collection(name);if(name==='track_jobs'){const find=c.find;c.find=(f,opt)=>{projections.push(opt?.projection);return find(f);};}return c;};
+  const result=await stats(db,{days:7},NOW);
+  const byTitle=Object.fromEntries(result.generations.map(g=>[g.title,g]));
+  assert.deepStrictEqual(result.excerpts,{total:5,default:1,start:1,offset:1,unknown:2});
+  assert.deepStrictEqual(byTitle.Default.excerpt,{start_ms:0,end_ms:30000,kind:'default'});
+  assert.deepStrictEqual(byTitle.Short.excerpt,{start_ms:0,end_ms:19500,kind:'start'});
+  assert.deepStrictEqual(byTitle.Offset.excerpt,{...offset,kind:'offset'});
+  assert.strictEqual(byTitle.Offset.account,'Visiteur sans compte');
+  assert.strictEqual(byTitle.Unrecorded.excerpt,null);
+  assert.strictEqual(byTitle.Invalid.excerpt,null);
+  assert.strictEqual(byTitle['No parent'].excerpt,null);
+  assert.deepStrictEqual(byTitle.Full.excerpt,{...offset,kind:'offset'});
+  assert.ok(!byTitle.Admin&&!byTitle.Excluded&&!byTitle['Old preview']);
+  assert.ok(projections.slice(0,2).every(p=>p.excerpt===1));
+  assert.ok(result.users[0].events.some(e=>e.detail.includes('1:15,25 – 1:45,25')));
+});
+
+test('all generations in the period are available for the dashboard show-more control',async()=>{
+  const db=fakeDb();
+  const user={_id:new ObjectId(),email:'all@example.com',created_at:NOW};
+  db.data.users=[user];
+  db.data.track_jobs=Array.from({length:65},(_,i)=>({_id:new ObjectId(),user_id:user._id,created_at:NOW,title:'Track '+i,preview_limit:30,excerpt:{start_ms:0,end_ms:30000},status:'completed'}));
+  const result=await stats(db,{days:7},NOW);
+  assert.strictEqual(result.generations.length,65);
+  assert.strictEqual(result.excerpts.default,65);
+});

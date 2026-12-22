@@ -17,7 +17,7 @@ const {scheduleWake,warmEngine,recentlyWarmed}=require('../lib/engine-wake');
 const {engineStats}=require('../lib/engine-stats');
 const {createFullSong}=require('../lib/full-song');
 const {cacheKey,reuseCached}=require('../lib/track-cache');
-const {adminSmartIntro}=require('../lib/smart-preview-policy');
+const {smartIntroEnabled}=require('../lib/smart-preview-policy');
 const {emailEnabled}=require('../lib/email');
 const {allow,clientIp}=require('../lib/rate-limit');
 const {shouldRetry,requeue,alertAdmins}=require('../lib/track-retry');
@@ -221,7 +221,7 @@ async function begin(db,req,res,user,body){
     const doc={user_id:user._id,title,instrument,...input,format,source_name,capo,
       ...(user.guest?{guest_expires_at:new Date(now.getTime()+GUEST_MS)}:{}),
       ...(excerpt&&!direct?{excerpt:{start_ms:excerpt.start_ms,end_ms:excerpt.end_ms}}:{}),
-      ...(adminSmartIntro(user,excerpt,direct)?{smart_intro:true}:{}),
+      ...(smartIntroEnabled(user,excerpt,direct)?{smart_intro:true}:{}),
       ...(direct?{variant:directVariant(instrument,guitarGoal),flexible_variant:true,
         ...(body.source!=='instrumental'?{full_vocals:true}:{}),...(guitarGoal?{guitar_goal:guitarGoal}:{})}:{
       preview_limit:PREVIEW_SECONDS,

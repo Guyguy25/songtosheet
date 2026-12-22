@@ -48,3 +48,17 @@ test('nothing cached: the job goes to the engine',async()=>{
   assert.strictEqual(await reuseCached(db,job),false);
   assert.strictEqual(job.status,'queued');
 });
+
+
+test('a cached preview preserves the requesting user’s excerpt metadata',async()=>{
+  for(const sourceExcerpt of [undefined,{start_ms:0,end_ms:30000}]){
+    const db=fakeDb();
+    const targetExcerpt=sourceExcerpt?undefined:{start_ms:0,end_ms:30000};
+    const key=cacheKey({...base,preview_limit:30});
+    db.docs.push({_id:new ObjectId(),cache_key:key,status:'completed',preview_limit:30,excerpt:sourceExcerpt,exports:{musicxml:'eA=='}});
+    const job={_id:new ObjectId(),cache_key:key,status:'queued',excerpt:targetExcerpt};
+    db.docs.push(job);
+    assert.strictEqual(await reuseCached(db,job),true);
+    assert.deepStrictEqual(job.excerpt,targetExcerpt);
+  }
+});

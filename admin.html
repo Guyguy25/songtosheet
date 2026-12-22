@@ -218,6 +218,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
   };
   let days=savedDays(),data=null,tab='channel';
   const userView={query:'',filter:'all',sort:'created',shown:50};
+  let generationsShown=60;
   const videosKey=()=>'tb_admin_videos_'+days;
   function setDays(value){
     days=value;
@@ -237,6 +238,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       }
       if(!response.ok)throw new Error();
       data=await response.json();
+      generationsShown=60;
       render();
     }catch{
       $('content').innerHTML='<div class="state">Les statistiques n’ont pas pu être chargées. Réessaie dans un instant.</div>';
@@ -310,19 +312,35 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       ${rows.length?rows.map(r=>`<tr><td>${esc(INSTRUMENTS[r.key]||r.key)}<span class="bar"><span style="width:${(r.previews+r.full)/top*100}%"></span></span></td><td class="n">${num(r.previews)}</td><td class="n">${num(r.full)}</td><td class="n">${num(r.people)}</td><td class="n">${num(r.failed)}</td></tr>`).join('')
         :'<tr><td colspan="5" class="muted">Aucune génération sur cette période.</td></tr>'}</tbody></table></div>`;
   }
+  function excerptTime(ms){
+    const seconds=Math.floor(ms/1000);
+    return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}${ms%1000?','+String(ms%1000).padStart(3,'0').replace(/0+$/,''):''}`;
+  }
+  function excerptCell(r){
+    const e=r.excerpt;
+    if(!e)return r.kind==='full'?'<span class="muted">Morceau entier</span>':'<span class="muted">Non renseigné</span>';
+    const label=e.kind==='default'?'Position par défaut':e.kind==='offset'?'Passage décalé':'Début · durée réduite';
+    return `<div style="white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:650">${excerptTime(e.start_ms)} – ${excerptTime(e.end_ms)}</div><div class="muted" style="white-space:nowrap">${r.kind==='full'?'Aperçu d’origine · ':''}${label}</div>`;
+  }
+  function excerptBreakdown(s){
+    if(!s?.total)return '';
+    const items=[['default','Début (0–30 s)'],['start','Début raccourci'],['offset','Passage décalé'],['unknown','Non renseigné']];
+    return `<div class="kpis sub-kpis" style="margin:14px 0">${items.map(([key,label])=>kpi(label,num(s[key]),`${pct(Math.round(s[key]/s.total*1000)/10)} des aperçus`)).join('')}</div>`;
+  }
   function generations(rows){
-    if(!rows.length)return '';
+    if(!rows.length)return '<p class="muted">Aucune génération sur cette période.</p>';
     const status=r=>r.status==='completed'?(r.cached?'<span class="pill pro">Prête · cache</span>':'<span class="pill pro">Prête</span>')
       :r.status==='failed'?'<span class="pill starter">Échec</span>':'<span class="pill free">En cours</span>';
-    return `<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Date</th><th>Morceau</th><th>Instrument</th><th>Type</th><th>Compte</th><th>Durée</th><th>État</th></tr></thead><tbody>
-      ${rows.map(r=>`<tr><td class="muted">${date(r.created_at)}</td>
+    return `<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Date</th><th>Morceau</th><th>Instrument</th><th>Type</th><th>Extrait choisi</th><th>Compte</th><th>Temps de génération</th><th>État</th></tr></thead><tbody>
+      ${rows.slice(0,generationsShown).map(r=>`<tr><td class="muted">${date(r.created_at)}</td>
         <td><div class="email" title="${esc(r.title)}" style="max-width:300px">${r.youtube_id?`<a href="https://www.youtube.com/watch?v=${esc(r.youtube_id)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}</div>
           <div class="muted">${[CONTENT[r.content],GOALS[r.goal]].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</div></td>
         <td>${esc(INSTRUMENTS[r.instrument]||r.instrument||'—')}</td>
         <td>${r.kind==='full'?`Morceau entier${r.variant&&r.variant!=='default'?`<div class="muted">${esc(VARIANTS[r.variant]||r.variant)}</div>`:''}`:'Aperçu 30 s'}</td>
+        <td>${excerptCell(r)}</td>
         <td><div class="email">${esc(r.account)}</div>${r.source?`<div class="muted">${label('source',r.source)}</div>`:''}</td>
         <td class="n">${r.seconds!=null?`${Math.floor(r.seconds/60)} min ${String(r.seconds%60).padStart(2,'0')}`:'—'}</td>
-        <td>${status(r)}</td></tr>`).join('')}</tbody></table></div>`;
+        <td>${status(r)}</td></tr>`).join('')}</tbody></table></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px"><span class="muted">${num(Math.min(rows.length,generationsShown))} / ${num(rows.length)} générations</span>${rows.length>generationsShown?'<button type="button" class="btn" id="generations-more">Afficher plus</button>':''}</div>`;
   }
 
   const PLAN={free:'Gratuit',starter:'Starter',pro:'Pro',lifetime:'Lifetime'};
@@ -644,7 +662,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
           <td><div class="email">${esc(r.account)}</div></td><td class="n">${num(r.count)}</td></tr>`).join('')
           :'<tr><td colspan="6" class="muted">Aucune écoute enregistrée sur cette période. Les écoutes sont comptées depuis la mise en ligne de ce suivi.</td></tr>'}
       </tbody></table></div></div>
-      <div class="panel" style="margin-top:14px"><h2>Dernières générations</h2><p>Par instrument, puis une par une.</p>${instruments(data.instruments||[])}${generations(data.generations||[])}</div>`;
+      <div class="panel" style="margin-top:14px"><h2>Dernières générations</h2><p>Par instrument et par extrait demandé. Un début à 0:00 correspond au début du son ; « Non renseigné » signifie qu’aucune sélection n’a été enregistrée. Répartition sur toute la période.</p>${excerptBreakdown(data.excerpts)}${instruments(data.instruments||[])}<div id="generations-table">${generations(data.generations||[])}</div></div>`;
   }
 
   function links(){
@@ -794,6 +812,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     if(chip){setDays(Number(chip.dataset.days));load();return;}
     const filterButton=event.target.closest('[data-user-filter]');
     if(filterButton&&data){userView.filter=filterButton.dataset.userFilter;userView.shown=50;paintUsers();return;}
+    if(event.target.closest('#generations-more')&&data){generationsShown+=60;$('generations-table').innerHTML=generations(data.generations||[]);return;}
     if(event.target.closest('#users-more')&&data){userView.shown+=100;paintUsers();return;}
     const tabButton=event.target.closest('[data-tab]');
     if(tabButton&&data){tab=tabButton.dataset.tab;$('breakdown').innerHTML=breakdown();return;}

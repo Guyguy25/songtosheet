@@ -146,7 +146,7 @@
           </div>`:''}
           <label class="sp-meter" hidden><span class="sp-sr">Mesure de la notation</span><select title="Mesure de la notation (sans changer le son)"></select></label>
           <div class="sp-tempo" role="group" aria-label="Valeurs de notes écrites" hidden>
-            <button type="button" data-tempo-scale="0.5" aria-label="Écrire le tempo divisé par deux" title="Tempo ÷2 : valeurs de notes deux fois plus courtes">÷2</button>
+            <button type="button" data-tempo-scale="0.5" aria-label="Écrire le tempo divisé par deux" title="Tempo ×0.5 : valeurs de notes deux fois plus courtes">×0.5</button>
             <span class="sp-tempo-value"></span>
             <button type="button" data-tempo-scale="2" aria-label="Écrire le tempo multiplié par deux" title="Tempo ×2 : valeurs de notes deux fois plus longues">×2</button>
           </div>

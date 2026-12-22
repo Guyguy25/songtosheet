@@ -363,7 +363,7 @@
         written.setAttribute('aria-label', 'Tempo écrit');
         let scale = 1;
         const shown = document.createElement('span');
-        const buttons = [[.5, 'Tempo ÷2', '÷2'], [2, 'Tempo ×2', '×2']].map(([factor, label, text]) => {
+        const buttons = [[.5, 'Tempo ×0.5', '×0.5'], [2, 'Tempo ×2', '×2']].map(([factor, label, text]) => {
           const button = add(written, 'button', '', text);
           button.type = 'button';
           button.setAttribute('aria-label', label);
@@ -379,7 +379,7 @@
         });
         written.insertBefore(shown, buttons[1][1]);
         const refresh = () => {
-          shown.textContent = scale === 1 ? 'Normal' : scale === 2 ? '×2' : '÷2';
+          shown.textContent = scale === 1 ? 'Normal' : scale === 2 ? '×2' : '×0.5';
           for (const [factor, button] of buttons) button.disabled = scale * factor < .5 || scale * factor > 2;
         };
         refresh();

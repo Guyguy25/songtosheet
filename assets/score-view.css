@@ -61,6 +61,8 @@
 .score-zoom button{width:34px;padding:0;font-size:17px;font-weight:500}
 .score-zoom button:first-child{border-radius:9px 0 0 9px}
 .score-zoom button:last-child{margin-left:-1px;border-radius:0 9px 9px 0}
+/* Le libellé ×0.5 est plus long que les boutons de zoom. */
+@media(min-width:651px){.score-tempo button:first-child{width:auto;min-width:48px;padding-inline:8px;white-space:nowrap}}
 .score-tools .comparison-voice-mix{flex-wrap:nowrap;gap:6px;margin:0;padding:0;border:0;background:none}
 .guitar-comparison-voice[aria-pressed="true"]{border-color:var(--purple);background:#efe8ff;color:#4a2aa8}
 .comparison-voice-mix input{width:74px;accent-color:var(--purple)}

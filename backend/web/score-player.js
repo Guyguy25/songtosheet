@@ -145,10 +145,13 @@
             <input class="sp-voice-volume" type="range" min="0" max="100" step="1" value="65" aria-label="Volume de la voix · 65 %">
           </div>`:''}
           <label class="sp-meter" hidden><span class="sp-sr">Mesure de la notation</span><select title="Mesure de la notation (sans changer le son)"></select></label>
-          <div class="sp-tempo" role="group" aria-label="Valeurs de notes écrites" hidden>
-            <button type="button" data-tempo-scale="0.5" aria-label="Écrire le tempo divisé par deux" title="Tempo ×0.5 : valeurs de notes deux fois plus courtes">×0.5</button>
-            <span class="sp-tempo-value"></span>
-            <button type="button" data-tempo-scale="2" aria-label="Écrire le tempo multiplié par deux" title="Tempo ×2 : valeurs de notes deux fois plus longues">×2</button>
+          <div class="sp-tempo" hidden>
+            <span class="sp-tempo-label">Tempo écrit</span>
+            <div class="notation-tempo" role="group" aria-label="Tempo écrit (sans modifier la vitesse de lecture)">
+              <button type="button" data-tempo-scale="0.5" aria-pressed="false" aria-label="Demi-tempo" title="Demi-tempo · Modifie la notation, pas la vitesse de lecture">×0.5</button>
+              <button type="button" data-tempo-scale="1" aria-pressed="true" aria-label="Tempo original" title="Tempo original">×1</button>
+              <button type="button" data-tempo-scale="2" aria-pressed="false" aria-label="Double tempo" title="Double tempo · Modifie la notation, pas la vitesse de lecture">×2</button>
+            </div>
           </div>
           <div class="sp-zoom" role="group" aria-label="Zoom de la partition">
             <button type="button" data-zoom="-1" aria-label="Réduire la partition">−</button>
@@ -198,9 +201,11 @@
     const speed=get('.sp-speed select'),restart=get('.sp-restart'),kind=get('.sp-kind select');
     const zoomButtons=[...root.querySelectorAll('[data-zoom]')];
     const meterLabel=get('.sp-meter'),meterSelect=get('.sp-meter select'),tempoGroup=get('.sp-tempo');
-    const tempoValue=get('.sp-tempo-value'),tempoButtons=[...root.querySelectorAll('[data-tempo-scale]')];
+    const tempoLabel=get('.sp-tempo-label'),tempoButtons=[...root.querySelectorAll('[data-tempo-scale]')];
     // Notation only (the sound and the cursor timing stay the same): meter and written note values.
     let notationMeter=null,notationScale=1,shownScale=1;
+    const syncTempoButtons=()=>tempoButtons.forEach(button=>
+      button.setAttribute('aria-pressed',String(Number(button.dataset.tempoScale)===notationScale)));
     const full=get('.sp-full');
     const instrumentBadge=get('.sp-instrument'),audioCredit=get('.sp-audio-credit');
     const profile=accompaniment?accompanimentProfile:soundProfiles[instrument];
@@ -595,11 +600,8 @@
       meterSelect.replaceChildren(...[['auto',`Mesure auto · ${auto}`],...tool.METERS.map(meter=>[meter.join('/'),meter.join('/')])]
         .map(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;return option;}));
       meterSelect.value=notationMeter?notationMeter.join('/'):'auto';
-      tempoValue.textContent=info.bpm?`♩ = ${Math.round(info.bpm*notationScale)}`:'';
-      for(const button of tempoButtons){
-        const factor=Number(button.dataset.tempoScale);
-        button.disabled=!(notationScale*factor>=.5&&notationScale*factor<=2);
-      }
+      tempoLabel.title=info.bpm?`Tempo écrit : ♩ = ${Math.round(info.bpm*notationScale)} BPM`:'Tempo de la notation, sans modifier la vitesse de lecture';
+      syncTempoButtons();
       if(!notationMeter&&notationScale===1)return source;
       const meter=notationMeter||info.meter;
       const written=tool.transform(source,{meter,scale:notationScale});
@@ -839,9 +841,10 @@
       drawSheet();
     };
     for(const button of tempoButtons)button.onclick=()=>{
-      const next=notationScale*Number(button.dataset.tempoScale);
-      if(next<.5||next>2)return;
+      const next=Number(button.dataset.tempoScale);
+      if(![.5,1,2].includes(next)||next===notationScale)return;
       notationScale=next;
+      syncTempoButtons();
       drawSheet();
     };
     full.onclick=()=>{const action=document.fullscreenElement===root?document.exitFullscreen():root.requestFullscreen();action.catch(()=>{});};
@@ -899,7 +902,8 @@
     dispose.setVocals=setVocals;
     dispose.setNotation=({meter,scale}={})=>{
       if(meter!==undefined)notationMeter=meter;
-      if(scale!==undefined&&scale>=.5&&scale<=2)notationScale=scale;
+      if([.5,1,2].includes(scale))notationScale=scale;
+      syncTempoButtons();
       drawSheet();
     };
     dispose.notation=()=>({meter:notationMeter,scale:notationScale});

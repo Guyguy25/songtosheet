@@ -151,7 +151,13 @@
 
 /* Notation: meter and written note values (the sound does not change) */
 .sp-meter select{max-width:150px}
-.sp-tempo{display:flex;align-items:center;gap:3px}
-.sp-tempo-value{font-size:12px;font-weight:750;white-space:nowrap;min-width:52px;text-align:center}
-.score-player .sp-tempo button{padding-inline:7px}
-.score-player .sp-tempo button:disabled{opacity:.4;cursor:default}
+.sp-tools{flex-wrap:wrap;min-width:0;max-width:100%}
+.sp-tempo{display:flex;align-items:center;gap:7px;flex:none}
+.sp-tempo-label{font-size:11px;font-weight:650;white-space:nowrap;color:inherit}
+/* Same segments in the comparison and the full-song player. Stable width, no disabled in-between state. */
+.notation-tempo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;width:120px;flex:none;gap:2px;padding:2px;border:1px solid #e3dfee;border-radius:9px;background:#f4f2f8;box-sizing:border-box}
+.score-tools .notation-tempo>button,.score-player .notation-tempo>button{display:grid;place-items:center;box-sizing:border-box;width:100%;min-width:0;height:28px;min-height:28px;margin:0;padding:0;border:1px solid transparent;border-radius:6px;background:transparent;color:#625b73;font:inherit;font-size:12px;font-weight:650;line-height:1;white-space:nowrap;cursor:pointer}
+.score-tools .notation-tempo>button:hover,.score-player .notation-tempo>button:hover{background:#eae5f5;color:#4b3482}
+.score-tools .notation-tempo>button[aria-pressed="true"],.score-player .notation-tempo>button[aria-pressed="true"]{background:#fff;border-color:#ddd2f7;color:#6136d0;box-shadow:0 1px 2px #24133d12;font-weight:750}
+.notation-tempo>button:focus-visible{outline:2px solid #7549eb;outline-offset:1px;z-index:1}
+@media(max-width:720px){.notation-tempo{width:144px}.score-tools .notation-tempo>button,.score-player .notation-tempo>button{height:36px;min-height:36px;font-size:13px}}

@@ -358,29 +358,28 @@
           const meter = meterChoice.value === 'auto' ? null : meterChoice.value.split('/').map(Number);
           for (const card of cards) card.player?.setNotation?.({meter});
         };
-        const written = add(row('Tempo écrit'), 'div', 'score-zoom score-tempo');
+        const tempoRow = row('Tempo écrit');
+        tempoRow.classList.add('cmp-row-tempo');
+        const written = add(tempoRow, 'div', 'notation-tempo');
         written.setAttribute('role', 'group');
-        written.setAttribute('aria-label', 'Tempo écrit');
+        written.setAttribute('aria-label', 'Tempo écrit (sans modifier la vitesse de lecture)');
         let scale = 1;
-        const shown = document.createElement('span');
-        const buttons = [[.5, 'Tempo ×0.5', '×0.5'], [2, 'Tempo ×2', '×2']].map(([factor, label, text]) => {
-          const button = add(written, 'button', '', text);
-          button.type = 'button';
-          button.setAttribute('aria-label', label);
-          button.title = label + ' (même son, valeurs de notes écrites autrement)';
-          button.onclick = () => {
-            const next = scale * factor;
-            if (next < .5 || next > 2) return;
-            scale = next;
-            for (const card of cards) card.player?.setNotation?.({scale});
-            refresh();
-          };
-          return [factor, button];
-        });
-        written.insertBefore(shown, buttons[1][1]);
+        const buttons = [[.5, '×0.5', 'Demi-tempo'], [1, '×1', 'Tempo original'], [2, '×2', 'Double tempo']]
+          .map(([value, label, description]) => {
+            const button = add(written, 'button', '', label);
+            button.type = 'button';
+            button.setAttribute('aria-label', description);
+            button.title = description + ' · Modifie la notation, pas la vitesse de lecture';
+            button.onclick = () => {
+              if (scale === value) return;
+              scale = value;
+              refresh();
+              for (const card of cards) card.player?.setNotation?.({scale});
+            };
+            return [value, button];
+          });
         const refresh = () => {
-          shown.textContent = scale === 1 ? 'Normal' : scale === 2 ? '×2' : '×0.5';
-          for (const [factor, button] of buttons) button.disabled = scale * factor < .5 || scale * factor > 2;
+          for (const [value, button] of buttons) button.setAttribute('aria-pressed', String(scale === value));
         };
         refresh();
       }

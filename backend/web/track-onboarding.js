@@ -244,8 +244,8 @@
         clipDuration=Math.min(86400000,Math.floor(seconds*1000));
         const saved=initialExcerpt;
         initialExcerpt=null;
-        draft.excerpt=saved&&saved.end_ms<=clipDuration?saved:{start_ms:0,end_ms:Math.min(clipLimit,clipDuration)};
-        clipHint.textContent='Fais glisser les poignées pour choisir le passage à transcrire.';
+        draft.excerpt=saved&&saved.end_ms<=clipDuration?saved:{start_ms:0,end_ms:Math.min(clipLimit,clipDuration),auto_intro:true};
+        clipHint.textContent='Extrait automatique : Tablurio peut ignorer une introduction non musicale. Déplace les poignées pour conserver ton choix exact.';
         updateClip();
         if(current==='excerpt')next.disabled=false;
       };

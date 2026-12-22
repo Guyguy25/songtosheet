@@ -244,7 +244,7 @@
         clipDuration=Math.min(86400000,Math.floor(seconds*1000));
         const saved=initialExcerpt;
         initialExcerpt=null;
-        draft.excerpt=saved&&saved.end_ms<=clipDuration?saved:{start_ms:0,end_ms:Math.min(clipLimit,clipDuration)};
+        draft.excerpt=saved&&saved.end_ms<=clipDuration?saved:{start_ms:0,end_ms:Math.min(clipLimit,clipDuration),auto_intro:true};
         clipHint.textContent='Fais glisser les poignées pour choisir le passage à transcrire.';
         updateClip();
         if(current==='excerpt')next.disabled=false;

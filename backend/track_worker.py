@@ -27,6 +27,7 @@ from tsumugi_engine import Tsumugi
 from guitararranger_engine import GuitarArranger
 from yourmt3_engine import YourMT3
 from transkun_engine import Transkun
+from preview_intro import inspect_audio, MAX_SHIFT
 
 
 EXPORTS = {"musicxml": "score.musicxml", "tab": "tab.musicxml", "mid": "score.mid", "tabmid": "tab.mid"}
@@ -259,6 +260,13 @@ def prepare_preview(audio, directory, limit, excerpt=None):
     return preview, duration
 
 
+def smart_intro_enabled(job):
+    excerpt = job.get('excerpt') or {}
+    return (os.getenv('TRACK_SMART_INTRO', '1') != '0' and job.get('smart_intro') is True
+            and job.get('preview_limit') == 30
+            and excerpt.get('start_ms') == 0 and excerpt.get('end_ms') == 30000)
+
+
 def fetch_audio(call, job, directory):
     """Download or receive the job's audio into directory. Returns (audio, section)."""
     section = None
@@ -268,7 +276,10 @@ def fetch_audio(call, job, directory):
         stop = begin + job["preview_limit"]
         if job.get("excerpt"):
             stop = min(stop, job["excerpt"]["end_ms"] / 1000)
-        section = download_youtube_section(job["youtube_id"], directory, begin, stop + .5)
+        extension = MAX_SHIFT if smart_intro_enabled(job) else 0
+        section = download_youtube_section(job["youtube_id"], directory, begin, stop + extension + .5)
+        if section is None and extension:
+            section = download_youtube_section(job["youtube_id"], directory, begin, stop + .5)
         if section is None:
             print(f"{job['id']}: extrait YouTube indisponible, téléchargement complet", flush=True)
     if section is not None:
@@ -368,15 +379,25 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                 with audio.open("rb") as stream:
                     audio_hash = file_digest(stream, "sha256").hexdigest()
             print(f"{job['id']}: audio récupéré à {time.monotonic() - job_started:.1f}s", flush=True)
+            preview_metadata = {}
+            selected_excerpt = job.get('excerpt')
+            if smart_intro_enabled(job):
+                offset = inspect_audio(audio)
+                if offset:
+                    begin_ms = round(offset * 1000)
+                    selected_excerpt = {'start_ms': begin_ms, 'end_ms': begin_ms + 30000}
+                    preview_metadata['effective_excerpt'] = selected_excerpt
+                    print(f"{job['id']}: intro décalée de {offset:.3f}s", flush=True)
             if section is not None:
-                excerpt = job.get("excerpt")
+                excerpt = selected_excerpt
                 limit = job["preview_limit"]
                 if excerpt:
                     limit = min(limit, (excerpt["end_ms"] - excerpt["start_ms"]) / 1000)
-                audio, _ = prepare_preview(audio, directory, limit)
+                relative = excerpt if preview_metadata else None
+                audio, _ = prepare_preview(audio, directory, limit, relative)
                 source_duration = limit if excerpt else max(section[1], limit)
             elif job.get("preview_limit"):
-                audio, source_duration = prepare_preview(audio, directory, job["preview_limit"], job.get("excerpt"))
+                audio, source_duration = prepare_preview(audio, directory, job["preview_limit"], selected_excerpt)
 
             if job.get("variant") not in (None, "default") and not job.get("preview_limit"):
                 # "Générer la suite": the whole song for the version the person paid for.
@@ -422,7 +443,7 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                         exports["vocals"] = voice
                         break
                 count = meta["notes"] if isinstance(meta["notes"], int) else len(meta["notes"])
-                call("preview", **identity, duration=meta["duration"], preview_duration=meta["duration"],
+                call("preview", **identity, **preview_metadata, duration=meta["duration"], preview_duration=meta["duration"],
                      note_count=count, exports=exports, engine=meta.get("engine"))
                 direct_published = True
                 payload = {"ok": True, "preview": True, "exports": {}}
@@ -480,7 +501,7 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                 if sum(map(len, exports.values())) > 4_000_000:
                     raise ValueError("Les exports dépassent la taille maximale. Essaie un extrait plus court.")
                 include_vocals(exports, vocals)
-                call("preview", **identity, duration=source_duration or duration,
+                call("preview", **identity, **preview_metadata, duration=source_duration or duration,
                      preview_duration=duration, note_count=count, exports=exports,
                      engine="yourmt3-plus-moe-nops" if piano_engine is not None else "basic-pitch-0.4.0",
                      piano_primary=primary, piano_recommendation=recommendation)
@@ -493,7 +514,7 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
 
             if job.get("guitar_compare"):
                 meta, exports, recommendation = compare_versions(audio, data, directory, job, report, guitar_engine, solo_engine, piano_engine)
-                call("preview", **identity, duration=source_duration or meta["duration"],
+                call("preview", **identity, **preview_metadata, duration=source_duration or meta["duration"],
                      preview_duration=meta["duration"], note_count=len(meta["notes"]), exports=exports,
                      diagnostic=meta.get("diagnostic"), engine=meta.get("engine"),
                      solo_engine=meta.get("solo_engine"), audio_hash=audio_hash, recommendation=recommendation)
@@ -508,7 +529,7 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                 }
                 if sum(map(len, exports.values())) > 4_000_000:
                     raise ValueError("Les exports dépassent la taille maximale. Essaie un extrait plus court.")
-                call("preview", **identity, duration=source_duration or meta["duration"],
+                call("preview", **identity, **preview_metadata, duration=source_duration or meta["duration"],
                      preview_duration=meta["duration"], note_count=len(meta["notes"]), exports=exports,
                      diagnostic=meta.get("diagnostic"), resolved_capo=meta.get("resolved_capo", capo),
                      engine=meta.get("engine"))

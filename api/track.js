@@ -17,6 +17,7 @@ const {scheduleWake,warmEngine,recentlyWarmed}=require('../lib/engine-wake');
 const {engineStats}=require('../lib/engine-stats');
 const {createFullSong}=require('../lib/full-song');
 const {cacheKey,reuseCached}=require('../lib/track-cache');
+const {adminSmartIntro}=require('../lib/smart-preview-policy');
 const {emailEnabled}=require('../lib/email');
 const {allow,clientIp}=require('../lib/rate-limit');
 const {shouldRetry,requeue,alertAdmins}=require('../lib/track-retry');
@@ -220,6 +221,7 @@ async function begin(db,req,res,user,body){
     const doc={user_id:user._id,title,instrument,...input,format,source_name,capo,
       ...(user.guest?{guest_expires_at:new Date(now.getTime()+GUEST_MS)}:{}),
       ...(excerpt&&!direct?{excerpt:{start_ms:excerpt.start_ms,end_ms:excerpt.end_ms}}:{}),
+      ...(adminSmartIntro(user,excerpt,direct)?{smart_intro:true}:{}),
       ...(direct?{variant:directVariant(instrument,guitarGoal),flexible_variant:true,
         ...(body.source!=='instrumental'?{full_vocals:true}:{}),...(guitarGoal?{guitar_goal:guitarGoal}:{})}:{
       preview_limit:PREVIEW_SECONDS,
@@ -320,7 +322,7 @@ async function worker(db,res,body){
         claimed_at:now,stage_at:{audio:now}}},
       {sort:{created_at:1},returnDocument:'after'});
     return json(res,200,{job:job?{id:String(job._id),lease,title:job.title,instrument:job.instrument,
-      excerpt:job.excerpt,isolated:job.isolated,source_content:job.source_content,preview_limit:job.preview_limit,guitar_goal:job.guitar_goal,
+      excerpt:job.excerpt,smart_intro:job.smart_intro===true,isolated:job.isolated,source_content:job.source_content,preview_limit:job.preview_limit,guitar_goal:job.guitar_goal,
       guitar_compare:job.guitar_compare===true,guitar_judge:job.guitar_judge===true,guitar_vocals:job.guitar_vocals===true,
       piano_vocals:job.piano_vocals===true,...(job.variant?{variant:job.variant}:{}),...(job.full_vocals?{full_vocals:true}:{}),
       piano_compare:process.env.TRACK_PIANO_COMPARISON!=='0'&&body.piano_compare===true&&
@@ -438,7 +440,14 @@ async function worker(db,res,body){
         }
       }
     }
-    const preview=job.preview_limit?{preview_duration:Math.min(previewDuration,job.preview_limit)}:{};
+    const effective=body.effective_excerpt;
+    if(effective!==undefined&&(!job.smart_intro||!job.preview_limit||!Number.isSafeInteger(effective?.start_ms)||
+      !Number.isSafeInteger(effective?.end_ms)||effective.start_ms<1000||effective.start_ms>15000||
+      effective.end_ms-effective.start_ms!==PREVIEW_SECONDS*1000)){
+      return json(res,400,{detail:'Extrait optimisé invalide.'});
+    }
+    const preview=job.preview_limit?{preview_duration:Math.min(previewDuration,job.preview_limit),
+      ...(effective?{effective_excerpt:effective}:{})}:{};
     const pianoData=hasPianoFiles?{piano_primary:body.piano_primary}:{};
     const pianoSuggestion=body.piano_recommendation;
     if(hasPianoFiles&&[1,2,3,4,5].includes(pianoSuggestion?.version)&&pianoSuggestion.recommended===body.piano_primary){

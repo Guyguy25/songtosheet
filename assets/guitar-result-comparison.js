@@ -557,7 +557,8 @@
         const card = add(grid, 'article', 'guitar-option');
         const header = add(card, 'header', 'guitar-option-header');
         const title = piano ? version.label : single ? 'Tablature' : `Option ${index + 1}`;
-        add(header, 'h3', '', title);
+        const technology = window.SongToSheetCurrentUser?.role === 'admin' && !piano ? version.technology : null;
+        add(header, 'h3', '', technology ? `${title} · ${technology}` : title);
         const badge = add(header, 'span', 'guitar-option-badge', 'Recommandé');
         const listen = add(header, 'button', 'btn btn-outline', 'Écouter');
         listen.type = 'button';
@@ -606,7 +607,8 @@
         if (version.recommended) add(tab, 'span', 'cmp-tab-star', version.recommendation_source === 'ai' ? '★ IA' : '★');
         add(tab, 'b', '', title);
         const hintText = tabHint(version.key);
-        if (hintText) add(tab, 'small', '', hintText);
+        if (technology) add(tab, 'small', '', technology);
+        else if (hintText) add(tab, 'small', '', hintText);
         const score = add(card, 'section', 'score-player guitar-option-player');
         const vote = add(card, 'button', 'btn btn-primary guitar-option-vote', 'Choisir cette version');
         vote.type = 'button';

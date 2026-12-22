@@ -262,7 +262,7 @@ def prepare_preview(audio, directory, limit, excerpt=None):
 
 def smart_intro_enabled(job):
     excerpt = job.get('excerpt') or {}
-    return (os.getenv('TRACK_SMART_INTRO', '0') == '1' and job.get('smart_intro') is True
+    return (os.getenv('TRACK_SMART_INTRO', '1') != '0' and job.get('smart_intro') is True
             and job.get('preview_limit') == 30
             and excerpt.get('start_ms') == 0 and excerpt.get('end_ms') == 30000)
 

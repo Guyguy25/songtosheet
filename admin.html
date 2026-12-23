@@ -302,15 +302,16 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       </tbody></table></div>`;
   }
 
-  const INSTRUMENTS={piano:'🎹 Piano',guitare:'🎸 Guitare',basse:'🎵 Basse',voix:'🎤 Voix',violon:'🎻 Violon'};
+  const INSTRUMENTS={piano:'🎹 Piano',guitare:'🎸 Guitare','guitare-acoustique':'🎸 Guitare acoustique','guitare-classique':'🎸 Guitare classique','guitare-ancien':'🎸 Guitare (ancien choix)',basse:'🎵 Basse',voix:'🎤 Voix',violon:'🎻 Violon'};
   const VARIANTS={yourmt3:'Version complète',arrangement:'Arrangement deux mains',solo:'Mélodie',playable:'Version jouable','original-v1':'Original','solo-v2':'Solo','held-v1':'Accords'};
   const GOALS={original:'jouer l’original',solo:'solo',chords:'accords'};
   const CONTENT={mixed:'avec voix',instrumental:'instrumental',voice:'voix seule',instrument:'instrument seul'};
   function instruments(rows){
-    const top=Math.max(1,...rows.map(r=>r.previews+r.full));
-    return `<div class="table-wrap"><table><thead><tr><th>Instrument</th><th class="n">Aperçus</th><th class="n">Morceaux entiers</th><th class="n">Personnes</th><th class="n">Échecs</th></tr></thead><tbody>
-      ${rows.length?rows.map(r=>`<tr><td>${esc(INSTRUMENTS[r.key]||r.key)}<span class="bar"><span style="width:${(r.previews+r.full)/top*100}%"></span></span></td><td class="n">${num(r.previews)}</td><td class="n">${num(r.full)}</td><td class="n">${num(r.people)}</td><td class="n">${num(r.failed)}</td></tr>`).join('')
-        :'<tr><td colspan="5" class="muted">Aucune génération sur cette période.</td></tr>'}</tbody></table></div>`;
+    const total=rows.reduce((sum,r)=>sum+r.previews,0);
+    const top=Math.max(1,...rows.map(r=>r.previews));
+    return `<div class="table-wrap"><table><thead><tr><th>Instrument</th><th class="n">Aperçus</th><th class="n">Part des aperçus</th><th class="n">Morceaux entiers</th><th class="n">Personnes</th><th class="n">Échecs</th></tr></thead><tbody>
+      ${rows.length?rows.map(r=>`<tr><td>${esc(INSTRUMENTS[r.key]||r.key)}<span class="bar"><span style="width:${r.previews/top*100}%"></span></span></td><td class="n">${num(r.previews)}</td><td class="n">${total?pct(Math.round(r.previews/total*1000)/10):'—'}</td><td class="n">${num(r.full)}</td><td class="n">${num(r.people)}</td><td class="n">${num(r.failed)}</td></tr>`).join('')
+        :'<tr><td colspan="6" class="muted">Aucune génération sur cette période.</td></tr>'}</tbody></table></div>`;
   }
   function excerptTime(ms){
     const seconds=Math.floor(ms/1000);
@@ -670,7 +671,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
           <td><div class="email">${esc(r.account)}</div></td><td class="n">${num(r.count)}</td></tr>`).join('')
           :'<tr><td colspan="6" class="muted">Aucune écoute enregistrée sur cette période. Les écoutes sont comptées depuis la mise en ligne de ce suivi.</td></tr>'}
       </tbody></table></div></div>
-      <div class="panel" style="margin-top:14px"><h2>Dernières générations</h2><p>Par instrument et par extrait demandé. Un début à 0:00 correspond au début du son ; « Non renseigné » signifie qu’aucune sélection n’a été enregistrée. Répartition sur toute la période.</p>${excerptBreakdown(data.excerpts)}${instruments(data.instruments||[])}<div id="generations-table">${generations(data.generations||[])}</div></div>`;
+      <div class="panel" style="margin-top:14px"><h2>Dernières générations</h2><p>Par instrument et par extrait demandé. Un début à 0:00 correspond au début du son ; « Non renseigné » signifie qu’aucune sélection n’a été enregistrée. Répartition sur toute la période. Les pourcentages utilisent uniquement les aperçus, pour ne pas compter deux fois un morceau débloqué. « Guitare (ancien choix) » indique que la distinction acoustique/classique n'était pas enregistrée.</p>${excerptBreakdown(data.excerpts)}${instruments(data.instruments||[])}<div id="generations-table">${generations(data.generations||[])}</div></div>`;
   }
 
   function links(){

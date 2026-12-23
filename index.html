@@ -1479,6 +1479,28 @@
     <button type="button" class="unlock-back" id="unlock-back" hidden>← Retour</button>
   </div>
 </dialog>
+<dialog id="paywall-survey" class="unlock-dialog paywall-survey" aria-labelledby="paywall-survey-title">
+  <button type="button" class="unlock-close" id="paywall-survey-close" aria-label="Fermer">×</button>
+  <h2 id="paywall-survey-title">Qu’est-ce qui t’empêche de débloquer ton morceau ?</h2>
+  <p class="unlock-track" id="paywall-survey-help">Ton retour nous aide à améliorer Tablurio. Une seule réponse suffit.</p>
+  <form id="paywall-survey-form">
+    <fieldset id="paywall-survey-options" aria-labelledby="paywall-survey-title"></fieldset>
+    <p id="paywall-survey-error" role="alert" hidden></p>
+    <button class="unlock-primary" id="paywall-survey-submit" type="submit" disabled>Envoyer mon retour</button>
+    <button class="unlock-later" id="paywall-survey-skip" type="button">Plus tard</button>
+  </form>
+</dialog>
+<style>
+.paywall-survey{width:min(490px,calc(100% - 28px))}
+.paywall-survey h2{font-size:clamp(21px,4vw,27px);line-height:1.24}
+.paywall-survey fieldset{margin:0;padding:0;border:0;min-width:0;display:grid;gap:7px}
+.paywall-survey label{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid #55466d;background:#ffffff09;border-radius:10px;font-size:13px;line-height:1.35;cursor:pointer}
+.paywall-survey label:has(input:checked){border-color:#b294ff;background:#7549eb26}
+.paywall-survey input{accent-color:#9c79fa;flex:0 0 16px;width:16px;height:16px;margin:0}
+.paywall-survey .unlock-primary{margin-top:14px;cursor:pointer}
+.paywall-survey .unlock-primary:disabled{opacity:.45;cursor:default}
+#paywall-survey-error{color:#ffbfc4;font-size:13px;margin:9px 0 0}
+</style>
 <script>
 /* Paiements et transcription restent simulés. Comptes et bibliothèque : vrais endpoints serveur. */
 (()=>{
@@ -2222,6 +2244,7 @@
     if(intent?.plan&&Date.now()-intent.at<30*60*1000)startCheckout(intent.plan,intent.period,intent.fallback);
   }
   async function checkoutClick(link){
+    if(link.closest('#unlock-dialog'))paywallSurveyContext=null;
     const plan=CHECKOUT_PLANS[link.dataset.planCheckout];
     if(!plan)return;
     const period=cycleOf(link);
@@ -2585,6 +2608,28 @@
 
   let unlockTrigger;
   let previewPromptTimer=null;
+  let paywallSurveyContext=null,paywallSurveyEpoch=0;
+  const surveyReasons=[["quality","La transcription n’est pas assez fidèle","The transcription is not accurate enough"],["price","Le prix est trop élevé","The price is too high"],["subscription","Je ne veux pas d’abonnement","I don't want a subscription"],["trust","Je doute de la qualité du morceau complet","I'm unsure about the quality of the full song"],["free","L’extrait gratuit me suffit","The free preview is enough"],["curiosity","Je voulais simplement tester l’outil","I was just trying the tool"],["other","Autre raison","Another reason"]];
+  const surveyShown=new Map();
+  const surveyKey=id=>'tb_paywall_survey_v1_'+id;
+  function markSurvey(id){const at=Date.now();surveyShown.set(id,at);try{localStorage.setItem(surveyKey(id),String(at));}catch{}}
+  function surveyRecent(id){let last=surveyShown.get(id)||0;try{last=Math.max(last,Number(localStorage.getItem(surveyKey(id)))||0);}catch{}return Date.now()-last<7*86400000;}
+  async function maybePaywallSurvey(ctx,epoch){
+    if(!ctx||surveyRecent(ctx.userId))return;
+    const valid=()=>paywallSurveyEpoch===epoch&&state.user?.id===ctx.userId&&(state.user.plan||'free')==='free'&&state.activePage==='result'&&state.resultId===ctx.jobId&&!state.currentTrack?.song_purchase&&!document.querySelector('dialog[open]');
+    if(!valid())return;
+    try{const status=await api('/api/health?route=paywall-feedback');if(status.answered){markSurvey(ctx.userId);return;}}catch{return;}
+    if(!valid()||surveyRecent(ctx.userId))return;
+    const dlg=$('paywall-survey');
+    $('paywall-survey-title').textContent=L('Qu’est-ce qui t’empêche de débloquer ton morceau ?','What is stopping you from unlocking your song?');
+    $('paywall-survey-help').textContent=L('Ton retour nous aide à améliorer Tablurio. Une seule réponse suffit.','Your feedback helps us improve Tablurio. Just one answer.');
+    $('paywall-survey-options').innerHTML=surveyReasons.map(([key,fr,en])=>`<label><input type="radio" name="reason" value="${key}" required><span>${safe(L(fr,en))}</span></label>`).join('');
+    $('paywall-survey-submit').textContent=L('Envoyer mon retour','Send feedback');
+    $('paywall-survey-skip').textContent=L('Plus tard','Maybe later');
+    $('paywall-survey-close').setAttribute('aria-label',L('Fermer','Close'));
+    $('paywall-survey-error').hidden=true;$('paywall-survey-submit').disabled=true;
+    dlg.dataset.account=ctx.userId;dlg.showModal();markSurvey(ctx.userId);
+  }
   function showUnlockStep(offers){
     const dialog=$('unlock-dialog');
     dialog.classList.toggle('has-offers',offers);
@@ -2625,6 +2670,7 @@
     previewPromptTimer=null;
     const dialog=$('unlock-dialog');
     if(dialog.open)return;
+    paywallSurveyEpoch++;paywallSurveyContext=null;
     const previewJob=trigger.closest('#result-page')&&state.currentTrack?.preview_limit&&state.currentTrack.id===state.resultId;
     const bought=Boolean(previewJob&&state.currentTrack.song_purchase);
     const paid=(state.user?.plan||'free')!=='free'||bought;
@@ -2749,6 +2795,7 @@
     renderSongOffer(dialog);
     showUnlockStep(true);
     if(dialog.open){
+      if(state.user?.id&&(state.user.plan||'free')==='free'&&state.activePage==='result'&&state.currentTrack?.preview_limit&&!state.currentTrack.song_purchase&&state.currentTrack.id===state.resultId)paywallSurveyContext={userId:state.user.id,jobId:state.resultId};
       window.tbTrack?.('pricing'); // les prix sont réellement affichés après une action volontaire
       fillUnlockStats(); // attribution A/B uniquement à ce stade
     }
@@ -2807,6 +2854,7 @@
     }catch{}
   }
   async function songCheckout(link){
+    paywallSurveyContext=null;
     const preview=state.songOffer?.preview||state.currentTrack?.id;
     if(!preview)return;
     link.setAttribute('aria-busy','true');
@@ -3813,8 +3861,31 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
       if(cycle)syncPricing(cycle.dataset.cycle,unlockDialog);
     });
     unlockDialog.addEventListener('close',()=>{
-      if(!unlockDialog.open&&unlockTrigger?.isConnected)unlockTrigger.focus({preventScroll:true});
+      if(unlockDialog.open)return;
+      if(unlockTrigger?.isConnected)unlockTrigger.focus({preventScroll:true});
+      const ctx=unlockDialog.classList.contains('has-offers')?paywallSurveyContext:null;
+      paywallSurveyContext=null;
+      const epoch=++paywallSurveyEpoch;
+      if(ctx)setTimeout(()=>maybePaywallSurvey(ctx,epoch),250);
     });
+    const survey=$('paywall-survey'),surveyForm=$('paywall-survey-form'),surveySubmit=$('paywall-survey-submit');
+    $('paywall-survey-close').onclick=$('paywall-survey-skip').onclick=()=>survey.close();
+    surveyForm.addEventListener('change',()=>{surveySubmit.disabled=false;});
+    surveyForm.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const reason=new FormData(surveyForm).get('reason');
+      if(!reason||surveySubmit.disabled||survey.dataset.account!==state.user?.id)return;
+      surveySubmit.disabled=true;$('paywall-survey-error').hidden=true;
+      try{
+        const result=await post('/api/health?route=paywall-feedback',{reason});
+        if(!result.ok)throw Error('not saved');
+        survey.close();toast(L('Merci pour ton retour !','Thanks for your feedback!'));
+      }catch{
+        $('paywall-survey-error').textContent=L('Impossible d’enregistrer ton retour. Réessaie ou ferme la fenêtre.','Could not save your feedback. Try again or close this window.');
+        $('paywall-survey-error').hidden=false;surveySubmit.disabled=false;
+      }
+    });
+    survey.addEventListener('close',()=>{if(unlockTrigger?.isConnected)unlockTrigger.focus({preventScroll:true});});
     document.addEventListener('click',async(e)=>{
       const song=e.target.closest('[data-song-checkout]');
       if(song){e.preventDefault();if(song.getAttribute('aria-busy')!=='true')await songCheckout(song);return;}

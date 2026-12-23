@@ -7,6 +7,8 @@ const {serial}=require('../../lib/generations');
 const {serialTrack,JOB_FIELDS,PREVIEW_SECONDS}=require('../../lib/track-jobs');
 const {previewEta}=require('../../lib/track-eta');
 const {purchaseOf}=require('../../lib/song-purchase');
+const {previewLocked}=require('../../lib/free-previews');
+const {recommendedVariant}=require('../../lib/full-song');
 module.exports=async(req,res)=>{
   if(req.method!=='GET'&&req.method!=='POST'){res.setHeader('Allow','GET, POST');return json(res,405,{detail:'Méthode non autorisée.'});}
   if(!method(req,res,req.method))return;
@@ -28,7 +30,10 @@ module.exports=async(req,res)=>{
           await db.collection('track_jobs').updateOne({_id:track._id},{$set:{watched_at:new Date()}}).catch(()=>null);
         // A song bought once for this preview: « Générer la suite » instead of the offers.
         const bought=track.preview_limit&&!track.variant?await purchaseOf(db,user._id,track._id):null;
-        return json(res,200,{...serialTrack(track),eta:await previewEta(db,track),...(bought?{song_purchase:{variant:bought.variant||null}}:{})});
+        const locked=previewLocked(user,track,bought);
+        return json(res,200,{...serialTrack(track),preview_locked:locked,
+          ...(locked?{downloads:[],unlock_variant:recommendedVariant(track)}:{}),
+          eta:await previewEta(db,track),...(bought?{song_purchase:{variant:bought.variant||null}}:{})});
       }
     }
     if(!job)return json(res,404,{detail:'Création introuvable.'});

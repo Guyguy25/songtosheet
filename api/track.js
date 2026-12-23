@@ -3,9 +3,9 @@ const {createHash,createHmac,randomBytes,randomUUID,timingSafeEqual}=require('no
 const {teaserMusicXml,teaserSource,TEASER_FILES}=require('../lib/teaser');
 const {coveredRecommendation}=require('../lib/score-coverage');
 const {previewEta}=require('../lib/track-eta');
-const {freePreviewsLeft,FREE_LIMIT_MESSAGE}=require('../lib/free-previews');
+const {freePreviewsLeft,FREE_LIMIT_MESSAGE,previewLocked}=require('../lib/free-previews');
 const {unlockStats}=require('../lib/unlock-stats');
-const {offer:songOffer}=require('../lib/song-purchase');
+const {offer:songOffer,purchaseOf}=require('../lib/song-purchase');
 const {youtubeTooLong,TOO_LONG_MESSAGE}=require('../lib/audio-limit');
 const {compareGuitar,sourceKey,candidates,GUITAR_CRITERIA}=require('../lib/guitar-comparison');
 const {ObjectId}=require('mongodb');
@@ -81,15 +81,15 @@ async function guestStatus(db,req,res,guest){
 }
 
 // Opening bars of the visitor's own finished preview, to show that it is ready before sign-up.
-async function guestTeaser(db,req,res,guest){
+async function guestTeaser(db,req,res,guest,{locked=false}={}){
   const {id}=req.query;
   if(!guest||!isId(id))return json(res,404,{detail:'Aperçu introuvable ou expiré.'});
-  const job=await db.collection('track_jobs').findOne({...trackFilter(id,guest),status:'completed'},
+  const job=await db.collection('track_jobs').findOne({...trackFilter(id,guest),status:'completed',...(locked?{preview_locked:true}:{})},
     {projection:{format:1,instrument:1,downloads:1,engine:1,solo_engine:1,preview_limit:1,auto_recommendation:1,
       ...Object.fromEntries(TEASER_FILES.map(key=>['exports.'+key,1]))}});
   // Guitar: the version the AI recommends is the one shown first in the studio, so tease that one.
   const recommended=job?.instrument==='guitare'&&candidates(job).find(v=>v.key===job.auto_recommendation?.recommended);
-  const xml=job&&teaserMusicXml(teaserSource(job,recommended?[recommended.score]:[]));
+  const xml=job&&teaserMusicXml(teaserSource(job,recommended?[recommended.score]:[]),locked?1:undefined);
   if(!xml)return json(res,404,{detail:'Aperçu introuvable.'});
   res.setHeader('Content-Type','application/vnd.recordare.musicxml+xml');
   res.setHeader('Cache-Control','private, no-store');
@@ -99,17 +99,18 @@ async function guestTeaser(db,req,res,guest){
 async function claimGuestTrack(db,res,user,guest,id){
   if(!isId(id))return json(res,404,{detail:'Aperçu introuvable ou expiré.'});
   const jobs=db.collection('track_jobs');
-  // A free account that used its previews cannot top up through previews made signed out.
-  if(guest&&await freePreviewsLeft(db,user)===0){
-    return json(res,402,{detail:FREE_LIMIT_MESSAGE,reason:'free_limit'});
-  }
+  // Save the completed guest result even if the free allowance is exhausted.
+  const owned=await jobs.findOne({...trackFilter(id,user),status:'completed'},{projection:{_id:1,preview_locked:1}});
+  if(owned)return json(res,200,{id,locked:previewLocked(user,owned)});
   if(guest){
+    const locked=await freePreviewsLeft(db,user)===0;
     const claimed=await jobs.updateOne({...trackFilter(id,guest),status:'completed',active:false},
-      {$set:{user_id:user._id},$unset:{guest_expires_at:''}});
-    if(claimed.matchedCount)return json(res,200,{id});
+      {$set:{user_id:user._id,...(locked?{preview_locked:true}:{})},$unset:{guest_expires_at:''}});
+    if(claimed.matchedCount)return json(res,200,{id,locked});
+    const claimedAlready=await jobs.findOne({...trackFilter(id,user),status:'completed'},{projection:{_id:1,preview_locked:1}});
+    if(claimedAlready)return json(res,200,{id,locked:previewLocked(user,claimedAlready)});
   }
-  const owned=await jobs.findOne({...trackFilter(id,user),status:'completed'},{projection:{_id:1}});
-  return owned?json(res,200,{id}):json(res,404,{detail:'Aperçu introuvable ou expiré.'});
+  return json(res,404,{detail:'Aperçu introuvable ou expiré.'});
 }
 
 function validExports(exports){
@@ -515,7 +516,9 @@ async function download(db,req,res,user){
   const access=user.role==='admin'?{}:{$and:[{$or:[{preview_limit:PREVIEW_SECONDS},{variant:{$exists:true}}]}]};
   const job=await db.collection('track_jobs').findOne({...trackFilter(id,user),...access,
     $or:[{status:{$in:['processing','completed']}},{status:'failed',downloads:{$all:['mid','musicxml']}}]},
-    {projection:{[`exports.${format}`]:1,preview_limit:1,solo_engine:1}});
+    {projection:{[`exports.${format}`]:1,preview_limit:1,solo_engine:1,preview_locked:1}});
+  if(previewLocked(user,job)&&!await purchaseOf(db,user._id,job._id))
+    return json(res,402,{detail:FREE_LIMIT_MESSAGE,reason:'free_limit'});
   if(job&&SOLO_FORMATS.has(format)&&!showSolo(job))return json(res,404,{detail:'Export introuvable.'});
   const data=job?.exports?.[format];
   if(!data)return json(res,404,{detail:'Export introuvable.'});
@@ -575,6 +578,9 @@ module.exports=async(req,res)=>{
     if(req.method==='GET'&&req.query.guest==='1'){
       if(req.query.teaser==='1')return await guestTeaser(await database(),req,res,guestSession(req,res));
       return await guestStatus(await database(),req,res,guestSession(req,res));
+    }
+    if(req.method==='GET'&&req.query.locked_teaser==='1'&&user){
+      return await guestTeaser(await database(),req,res,user,{locked:true});
     }
     if(req.method==='POST'&&body.action==='claim_guest'&&user){
       return await claimGuestTrack(await database(),res,user,guestSession(req,res),body.id);

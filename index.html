@@ -14,7 +14,7 @@
   <link rel="alternate" hreflang="fr" href="https://tablurio.com/" data-home-alt />
   <link rel="alternate" hreflang="en" href="https://tablurio.com/en" data-home-alt />
   <link rel="alternate" hreflang="x-default" href="https://tablurio.com/" data-home-alt />
-  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=15"><\/script>')})();</script>
+  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=16"><\/script>')})();</script>
   <script src="/assets/i18n.js?v=5"></script>
   <script>(function(){var p=location.pathname.replace(/\/+$/,'')||'/';var pub={'/':1,'/fonctionnalites':1,'/resultats':1,'/tarifs':1,'/faq':1,'/legal':1};var l=document.getElementById('canonical-link');if(l){if(pub[p])l.href='https://tablurio.com'+p;else l.remove();}if(p!=='/')document.querySelectorAll('[data-home-alt]').forEach(function(e){e.remove()});})();</script>
   <meta property="og:type" content="website" />
@@ -789,7 +789,7 @@
 </style>
 
 
-<link rel="stylesheet" href="/assets/upgrade.css?v=11">
+<link rel="stylesheet" href="/assets/upgrade.css?v=12">
 <style id="lp2-style">
 .lp2{--bg:#07050f;--line:rgba(170,150,255,.18);--v:#7549eb;--v2:#a78bfa;--lilac:#c9bcff;--grad:linear-gradient(90deg,#6d4cf5,#3b82f6);--mute:#b4aecb;--ink:#211c35;--ink-mute:#6b6780;--soft:#f6f3ff;--ok:#5eead4;color:#fff;line-height:1.55}
 .lp2 section{padding:104px 0;margin:0}
@@ -1237,9 +1237,10 @@
       </div>
       <p id="upgrade-cycle-status" class="upgrade-sr" role="status"></p>
       <div class="upgrade-grid">
-        <article class="upgrade-card" aria-labelledby="upgrade-essential">
+        <article class="upgrade-card upgrade-featured" aria-labelledby="upgrade-essential">
+          <span class="upgrade-card-badge">Usage régulier</span>
           <div class="upgrade-plan-heading"><h2 id="upgrade-essential">Starter</h2></div>
-          <p class="upgrade-description">Pour travailler un morceau à la fois.</p>
+          <p class="upgrade-description">Pour apprendre régulièrement de nouveaux morceaux.</p>
           <div class="upgrade-price"><strong data-plan-price="essential">10 €</strong><span>/ mois</span></div>
           <p class="upgrade-charge" data-plan-billed="essential">10 € facturés chaque mois</p>
           <p class="upgrade-saving" data-plan-saved="essential" hidden></p>
@@ -1253,10 +1254,9 @@
           </ul>
           <a class="upgrade-plan-action" href="https://whop.com/checkout/plan_IDC4CtmdcNpi7" data-plan-checkout="essential">Choisir Starter</a>
         </article>
-        <article class="upgrade-card upgrade-featured" aria-labelledby="upgrade-unlimited">
-          <span class="upgrade-card-badge">Populaire</span>
+        <article class="upgrade-card" aria-labelledby="upgrade-unlimited">
           <div class="upgrade-plan-heading"><h2 id="upgrade-unlimited">Pro</h2></div>
-          <p class="upgrade-description">Pour jouer de nouveaux morceaux plus souvent.</p>
+          <p class="upgrade-description">Pour transcrire plusieurs morceaux par jour.</p>
           <div class="upgrade-price"><strong data-plan-price="unlimited">19 €</strong><span>/ mois</span></div>
           <p class="upgrade-charge" data-plan-billed="unlimited">19 € facturés chaque mois</p>
           <p class="upgrade-saving" data-plan-saved="unlimited" hidden></p>
@@ -2812,11 +2812,10 @@
   function songCard(){
     const price=euros(state.songOffer?.song?.price||4.99);
     return `<article class="upgrade-card upgrade-song" aria-labelledby="unlock-upgrade-song">
-      <span class="upgrade-card-badge upgrade-song-badge">Sans abonnement</span>
       <div class="upgrade-plan-heading"><h2 id="unlock-upgrade-song">Ce morceau uniquement</h2></div>
       <p class="upgrade-description">Pour jouer ce titre, sans t’engager.</p>
       <div class="upgrade-price"><strong>${price}</strong><span>une fois</span></div>
-      <p class="upgrade-charge">Paiement unique · aucun abonnement</p>
+      <p class="upgrade-charge">${L("Paiement unique · sans abonnement","One-time payment · no subscription")}</p>
       <p class="upgrade-limit">Le morceau entier, pour la version choisie</p>
       <ul class="upgrade-features">
         <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Tout le morceau, de la première à la dernière note</span></li>

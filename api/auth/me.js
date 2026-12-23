@@ -9,6 +9,7 @@ const {langOf,countryOf}=require('../../lib/email');
 const {recordSeen}=require('../../lib/ratings');
 const {normalizePhone}=require('../../lib/phone');
 const {available}=require('../../lib/oauth');
+const {freePreviewsLeft}=require('../../lib/free-previews');
 module.exports=async(req,res)=>{
   if(!['GET','PATCH','DELETE'].includes(req.method)){
     res.setHeader('Allow','GET, PATCH, DELETE');
@@ -37,7 +38,8 @@ module.exports=async(req,res)=>{
       const until=publicUser(user).plan==='starter'?await starterUntil(await database(),user._id).catch(()=>null):null;
       // Fournisseurs de connexion aussi pour un compte connecté : après une déconnexion sans rechargement,
       // la page de connexion doit toujours proposer « Continuer avec Google ».
-      return json(res,200,{user:{...publicUser(user),...(until?{starter_until:until}:{})},oauth:available()});
+      const previews=await freePreviewsLeft(await database(),user).catch(()=>null);
+      return json(res,200,{user:{...publicUser(user),free_previews_left:previews,...(until?{starter_until:until}:{})},oauth:available()});
     }
     if(!user)return json(res,401,{detail:'Connexion requise.'});
     // Account made with Google / Apple: the phone number (and SMS consent) asked at sign-up, given once.

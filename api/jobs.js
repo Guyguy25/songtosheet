@@ -5,6 +5,7 @@ const {method,fail}=require('../lib/authorization');
 const {serial,addGeneration}=require('../lib/generations');
 const {serialTrack,JOB_FIELDS,PREVIEW_SECONDS}=require('../lib/track-jobs');
 const {learnRoute}=require('../lib/learn');
+const {previewLocked}=require('../lib/free-previews');
 module.exports=async(req,res)=>{
   // /api/learn (mode Apprentissage) partage cette fonction : la limite Vercel est atteinte.
   if(req.query?.route==='learn')return learnRoute(req,res);
@@ -21,7 +22,13 @@ module.exports=async(req,res)=>{
       const tracks=db.collection('track_jobs').find({...query,...access,status:{$ne:'uploading'}},
         {projection:JOB_FIELDS}).sort({created_at:-1}).limit(100).toArray();
       const [demoJobs,trackJobs]=await Promise.all([demos,tracks]);
-      const jobs=[...demoJobs.map(serial),...trackJobs.map(serialTrack)].sort((a,b)=>b.created_at-a.created_at);
+      const lockedIds=trackJobs.filter(job=>previewLocked(user,job)).map(job=>job._id);
+      const purchased=lockedIds.length?await db.collection('song_purchases').find({user_id:user._id,preview_id:{$in:lockedIds},active:true},{projection:{preview_id:1}}).toArray():[];
+      const paidIds=new Set(purchased.map(row=>String(row.preview_id)));
+      const jobs=[...demoJobs.map(serial),...trackJobs.map(job=>{
+        const locked=previewLocked(user,job,paidIds.has(String(job._id)));
+        return {...serialTrack(job),preview_locked:locked,...(locked?{downloads:[]}:{})};
+      })].sort((a,b)=>b.created_at-a.created_at);
       return json(res,200,{jobs:jobs.slice(0,100)});
     }
     const generation=req.body?.generation||req.body;

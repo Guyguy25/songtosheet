@@ -2,16 +2,19 @@
 .score-player [hidden]{display:none!important}
 .sp-toolbar,.sp-controls{display:flex;align-items:center;gap:10px;padding:10px 13px;background:#211a2d}
 .sp-toolbar{justify-content:space-between;flex-wrap:wrap}
-.sp-tabs,.sp-tools,.sp-zoom{display:flex;align-items:center;gap:5px}
+.sp-tabs,.sp-tools{display:flex;align-items:center;gap:5px}
 .sp-tabs{padding:3px;background:#15101d;border-radius:9px}
 .score-player button,.score-player select{color:inherit;background:transparent;border:1px solid transparent;border-radius:7px;min-height:32px;padding:4px 9px;font:inherit;font-size:12px;font-weight:700}
 .score-player button:hover,.score-player select{border-color:#514363}
 .score-player button:focus-visible,.score-player select:focus-visible,.score-player input:focus-visible{outline:2px solid #c39cff;outline-offset:2px}
 .sp-tabs button[aria-pressed="true"]{background:#f5efff;color:#211531}
 .score-player select option{background:#211a2d;color:#f5efff}
-.sp-zoom button,.score-player .sp-full{font-size:16px;padding-inline:8px}
+.score-player .sp-full{font-size:16px;padding-inline:8px}
+.sp-zoom-row{padding:10px 12px 0;background:#fff}
+.sp-zoom{display:flex;align-items:center;width:fit-content;padding:2px;border:1px solid #e2dcec;border-radius:11px;color:#3c3550}
 .sp-zoom span{font-size:12.5px;font-weight:650}
-.sp-zoom svg{display:block}
+.sp-body .sp-zoom button{display:grid;place-items:center;width:40px;height:36px;padding:0;border:0;border-radius:8px;color:#5a36c4;cursor:pointer}
+.sp-body .sp-zoom button:hover{background:#f3eeff}
 .sp-sheet{min-height:160px;overflow-x:auto;background:#fff;color:#221b2b;position:relative;overscroll-behavior-inline:contain}
 .sp-sheet>p,.sp-roll-scroll>p{margin:0;padding:18px;font-size:13px}
 .sp-engraving{position:relative;min-width:0;padding:10px 8px}
@@ -151,15 +154,6 @@
 @keyframes sp-song-bar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){.sp-song-spinner,.sp-song-bar i{animation-duration:3s}}
 
-/* Notation: meter and written note values (the sound does not change) */
+/* Notation: meter (the sound does not change) */
 .sp-meter select{max-width:150px}
 .sp-tools{flex-wrap:wrap;min-width:0;max-width:100%}
-.sp-tempo{display:flex;align-items:center;gap:7px;flex:none}
-.sp-tempo-label{font-size:11px;font-weight:650;white-space:nowrap;color:inherit}
-/* Same segments in the comparison and the full-song player. Stable width, no disabled in-between state. */
-.notation-tempo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;width:120px;flex:none;gap:2px;padding:2px;border:1px solid #e3dfee;border-radius:9px;background:#f4f2f8;box-sizing:border-box}
-.score-tools .notation-tempo>button,.score-player .notation-tempo>button{display:grid;place-items:center;box-sizing:border-box;width:100%;min-width:0;height:28px;min-height:28px;margin:0;padding:0;border:1px solid transparent;border-radius:6px;background:transparent;color:#625b73;font:inherit;font-size:12px;font-weight:650;line-height:1;white-space:nowrap;cursor:pointer}
-.score-tools .notation-tempo>button:hover,.score-player .notation-tempo>button:hover{background:#eae5f5;color:#4b3482}
-.score-tools .notation-tempo>button[aria-pressed="true"],.score-player .notation-tempo>button[aria-pressed="true"]{background:#fff;border-color:#ddd2f7;color:#6136d0;box-shadow:0 1px 2px #24133d12;font-weight:750}
-.notation-tempo>button:focus-visible{outline:2px solid #7549eb;outline-offset:1px;z-index:1}
-@media(max-width:720px){.notation-tempo{width:144px}.score-tools .notation-tempo>button,.score-player .notation-tempo>button{height:36px;min-height:36px;font-size:13px}}

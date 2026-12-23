@@ -339,23 +339,6 @@
           }
         };
       }
-      // Le zoom se trouve là où on regarde : juste au-dessus de la partition, à gauche.
-      const zoom = add(root, 'div', 'score-zoom');
-      root.insertBefore(zoom, grid);
-      zoom.setAttribute('role', 'group');
-      zoom.setAttribute('aria-label', piano ? 'Taille de la partition' : 'Taille de la tablature');
-      for (const [step, label, plus] of [[-1, piano ? 'Réduire la partition' : 'Réduire la tablature', ''],
-        [1, piano ? 'Agrandir la partition' : 'Agrandir la tablature', 'M10.5 7.8v5.4']]) {
-        if (step === 1) add(zoom, 'span', '', 'Zoom');
-        const button = add(zoom, 'button', '');
-        button.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.3 15.3 20.5 20.5M7.8 10.5h5.4${plus}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
-        button.type = 'button';
-        button.setAttribute('aria-label', label);
-        button.title = label;
-        button.onclick = () => {
-          for (const card of cards) card.element.querySelector(`[data-zoom="${step}"]`)?.click();
-        };
-      }
       if (!piano && window.SongToSheetMeter) {
         // Notation only: the bar lines and the note values written, the sound stays the same.
         const meterChoice = add(row('Mesure'), 'select', 'score-meter');
@@ -369,30 +352,6 @@
           const meter = meterChoice.value === 'auto' ? null : meterChoice.value.split('/').map(Number);
           for (const card of cards) card.player?.setNotation?.({meter});
         };
-        const tempoRow = row('Tempo écrit');
-        tempoRow.classList.add('cmp-row-tempo');
-        const written = add(tempoRow, 'div', 'notation-tempo');
-        written.setAttribute('role', 'group');
-        written.setAttribute('aria-label', 'Tempo écrit (sans modifier la vitesse de lecture)');
-        let scale = 1;
-        const buttons = [[.5, '×0.5', 'Demi-tempo'], [1, '×1', 'Tempo original'], [2, '×2', 'Double tempo']]
-          .map(([value, label, description]) => {
-            const button = add(written, 'button', '', label);
-            button.type = 'button';
-            button.setAttribute('aria-label', description);
-            button.title = description + ' · Modifie la notation, pas la vitesse de lecture';
-            button.onclick = () => {
-              if (scale === value) return;
-              scale = value;
-              refresh();
-              for (const card of cards) card.player?.setNotation?.({scale});
-            };
-            return [value, button];
-          });
-        const refresh = () => {
-          for (const [value, button] of buttons) button.setAttribute('aria-pressed', String(scale === value));
-        };
-        refresh();
       }
       const back = add(tools, 'button', 'guitar-comparison-back', 'Comparer les versions');
       back.type = 'button';
@@ -402,7 +361,7 @@
 
       // Lecture sur mobile : la version ouverte en haut, le lecteur et Apprendre en bas, les réglages à part.
       const chosen = add(root, 'div', 'cmp-chosen');
-      root.insertBefore(chosen, chords || zoom);
+      root.insertBefore(chosen, chords || grid);
       const chosenName = add(chosen, 'span', 'cmp-chosen-name', '');
       const change = add(chosen, 'button', 'cmp-change', 'Comparer les versions');
       change.type = 'button';

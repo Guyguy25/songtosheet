@@ -136,11 +136,6 @@
           <button type="button" data-view="score" aria-pressed="false">Partition</button>
           <button type="button" data-view="roll" aria-pressed="false">Piano roll</button>
         </div>`:''}
-        <div class="sp-zoom" role="group" aria-label="Zoom de la partition">
-          <button type="button" data-zoom="-1" aria-label="Réduire la partition" title="Réduire la partition"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.3 15.3 20.5 20.5M7.8 10.5h5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-          <span>Zoom</span>
-          <button type="button" data-zoom="1" aria-label="Agrandir la partition" title="Agrandir la partition"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.3 15.3 20.5 20.5M7.8 10.5h5.4M10.5 7.8v5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-        </div>
         <div class="sp-tools">
           <span class="sp-instrument" hidden></span>
           ${tabUrl?'<label class="sp-kind"><span class="sp-sr">Notation</span><select><option value="score">Partition</option><option value="tab">Tablature</option></select></label>':''}
@@ -149,14 +144,6 @@
             <input class="sp-voice-volume" type="range" min="0" max="100" step="1" value="65" aria-label="Volume de la voix · 65 %">
           </div>`:''}
           <label class="sp-meter" hidden><span class="sp-sr">Mesure de la notation</span><select title="Mesure de la notation (sans changer le son)"></select></label>
-          <div class="sp-tempo" hidden>
-            <span class="sp-tempo-label">Tempo écrit</span>
-            <div class="notation-tempo" role="group" aria-label="Tempo écrit (sans modifier la vitesse de lecture)">
-              <button type="button" data-tempo-scale="0.5" aria-pressed="false" aria-label="Demi-tempo" title="Demi-tempo · Modifie la notation, pas la vitesse de lecture">×0.5</button>
-              <button type="button" data-tempo-scale="1" aria-pressed="true" aria-label="Tempo original" title="Tempo original">×1</button>
-              <button type="button" data-tempo-scale="2" aria-pressed="false" aria-label="Double tempo" title="Double tempo · Modifie la notation, pas la vitesse de lecture">×2</button>
-            </div>
-          </div>
           <button type="button" class="sp-full" aria-label="Plein écran" title="Plein écran">⛶</button>
         </div>
       </div>
@@ -165,6 +152,13 @@
         <span class="sp-lock-strip-text"><strong></strong><span class="sp-lock-strip-progress" aria-hidden="true"><span></span></span></span>
       </div>
       <div class="sp-body">
+        <div class="sp-zoom-row">
+          <div class="sp-zoom" role="group" aria-label="Taille de la ${guitar?'tablature':'partition'}">
+            <button type="button" data-zoom="-1" aria-label="Réduire la ${guitar?'tablature':'partition'}" title="Réduire la ${guitar?'tablature':'partition'}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.3 15.3 20.5 20.5M7.8 10.5h5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <span>Zoom</span>
+            <button type="button" data-zoom="1" aria-label="Agrandir la ${guitar?'tablature':'partition'}" title="Agrandir la ${guitar?'tablature':'partition'}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.3 15.3 20.5 20.5M7.8 10.5h5.4M10.5 7.8v5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+        </div>
         <div class="sp-sheet" tabindex="0" aria-label="Notation musicale"><p>Chargement de la partition…</p><div class="sp-engraving"></div>
           <div class="sp-continuation" hidden><div class="sp-continuation-notation" aria-hidden="true"></div><div class="sp-continuation-marks" aria-hidden="true"></div>
           <div class="sp-continuation-label"><span class="sp-lock-badge"><span aria-hidden="true">🔒</span> Suite masquée</span>
@@ -200,12 +194,9 @@
     const keyboard=get('.sp-keyboard');
     const speed=get('.sp-speed select'),restart=get('.sp-restart'),kind=get('.sp-kind select');
     const zoomButtons=[...root.querySelectorAll('[data-zoom]')];
-    const meterLabel=get('.sp-meter'),meterSelect=get('.sp-meter select'),tempoGroup=get('.sp-tempo');
-    const tempoLabel=get('.sp-tempo-label'),tempoButtons=[...root.querySelectorAll('[data-tempo-scale]')];
-    // Notation only (the sound and the cursor timing stay the same): meter and written note values.
-    let notationMeter=null,notationScale=1,shownScale=1;
-    const syncTempoButtons=()=>tempoButtons.forEach(button=>
-      button.setAttribute('aria-pressed',String(Number(button.dataset.tempoScale)===notationScale)));
+    const meterLabel=get('.sp-meter'),meterSelect=get('.sp-meter select');
+    // Notation only (the sound and the cursor timing stay the same): the meter written.
+    let notationMeter=null;
     const full=get('.sp-full');
     const instrumentBadge=get('.sp-instrument'),audioCredit=get('.sp-audio-credit');
     const profile=guitar&&guitarSound==='nylon'?nylonProfile:soundProfiles[instrument];
@@ -314,7 +305,6 @@
       const bounds=engraving.getBoundingClientRect();
       const scale=10*display.Zoom;
       const seconds=value=>{
-        value/=shownScale;
         return midi?midi.header.ticksToSeconds(value*4*midi.header.ppq):value*2;
       };
       for(const row of display.GraphicSheet.MeasureList){
@@ -605,21 +595,14 @@
     let tabMidi;
     function writtenNotation(source){
       const tool=window.SongToSheetMeter,info=tool?.inspect(source);
-      meterLabel.hidden=tempoGroup.hidden=!info;
-      shownScale=1;
+      meterLabel.hidden=!info;
       if(!info)return source;
       const auto=info.meter.join('/');
       meterSelect.replaceChildren(...[['auto',`Mesure auto · ${auto}`],...tool.METERS.map(meter=>[meter.join('/'),meter.join('/')])]
         .map(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;return option;}));
       meterSelect.value=notationMeter?notationMeter.join('/'):'auto';
-      tempoLabel.title=info.bpm?`Tempo écrit : ♩ = ${Math.round(info.bpm*notationScale)} BPM`:'Tempo de la notation, sans modifier la vitesse de lecture';
-      syncTempoButtons();
-      if(!notationMeter&&notationScale===1)return source;
-      const meter=notationMeter||info.meter;
-      const written=tool.transform(source,{meter,scale:notationScale});
-      if(!written)return source;
-      shownScale=notationScale;
-      return written;
+      if(!notationMeter)return source;
+      return tool.transform(source,{meter:notationMeter,scale:1})||source;
     }
     function loadXml(url){
       if(!xml.has(url))xml.set(url,read(url,signal).catch(error=>{xml.delete(url);throw error;}));
@@ -852,13 +835,6 @@
       notationMeter=meterSelect.value==='auto'?null:meterSelect.value.split('/').map(Number);
       drawSheet();
     };
-    for(const button of tempoButtons)button.onclick=()=>{
-      const next=Number(button.dataset.tempoScale);
-      if(![.5,1,2].includes(next)||next===notationScale)return;
-      notationScale=next;
-      syncTempoButtons();
-      drawSheet();
-    };
     full.onclick=()=>{const action=document.fullscreenElement===root?document.exitFullscreen():root.requestFullscreen();action.catch(()=>{});};
     let width=0,rollWidth=0;
     const observer=new ResizeObserver(()=>{
@@ -912,13 +888,11 @@
     dispose.pause=pause;
     dispose.playing=()=>playing;
     dispose.setVocals=setVocals;
-    dispose.setNotation=({meter,scale}={})=>{
+    dispose.setNotation=({meter}={})=>{
       if(meter!==undefined)notationMeter=meter;
-      if([.5,1,2].includes(scale))notationScale=scale;
-      syncTempoButtons();
       drawSheet();
     };
-    dispose.notation=()=>({meter:notationMeter,scale:notationScale});
+    dispose.notation=()=>({meter:notationMeter});
     dispose.setZoom=value=>{
       const next=Math.min(1.7,Math.max(.65,value));
       if(next===zoom)return;

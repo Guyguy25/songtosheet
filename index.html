@@ -953,6 +953,15 @@
       <div class="quota-dialog-actions"><button type="button" class="btn btn-outline" data-quota-close>J’attends</button><a class="btn btn-primary" href="/upgrade" data-quota-upgrade>Passer au Pro ↗</a></div>
     </div>
   </dialog>
+  <dialog id="free-limit-dialog" class="welcome-dialog code-dialog" aria-labelledby="free-limit-title">
+    <div class="welcome-inner">
+      <button type="button" class="quota-dialog-close" data-free-limit-close aria-label="Fermer">×</button>
+      <div class="welcome-mark" aria-hidden="true">♫</div>
+      <h2 id="free-limit-title" tabindex="-1">Tes 3 aperçus gratuits sont utilisés</h2>
+      <p class="welcome-text" id="free-limit-text">Tu peux toujours retrouver tes morceaux dans ta bibliothèque. Pour générer de nouveaux morceaux, choisis une formule.</p>
+      <div class="quota-dialog-actions"><button type="button" class="btn btn-outline" data-free-limit-close id="free-limit-later">Plus tard</button><button type="button" class="btn btn-primary" id="free-limit-offers">Voir les offres</button></div>
+    </div>
+  </dialog>
   <dialog id="code-dialog" class="welcome-dialog code-dialog" aria-labelledby="code-title">
     <form class="welcome-inner" id="code-form" novalidate>
       <button type="button" class="quota-dialog-close" data-code-close aria-label="Fermer">×</button>
@@ -1915,7 +1924,7 @@
       const format=j.downloads?.includes('tab')?'Partition + tablature':j.format==='tablature'?'Tablature':'Partition';
       const details=safe(j.instrument)+' · '+format+' · '+(j.duration_verified===false?'Durée non vérifiée':timeFmt(j.duration))+' · '+dateFmt(j.created_at);
       if(j.track){
-        const status=j.full_jobs?'Morceau entier':j.status==='completed'?'Prête':statusText[j.status]||'Import en cours';
+        const status=j.full_jobs?'Morceau entier':j.preview_locked?L('À débloquer','Locked'):j.status==='completed'?'Prête':statusText[j.status]||'Import en cours';
         return `<div class="job-row demo-job-row"><a class="demo-job-details" href="${appPath('result',entryTarget(j))}" data-job="${safe(entryTarget(j))}"><span class="job-row-icon">${instrumentIcon[j.instrument]||'♫'}</span><span class="job-row-info"><b>${safe(j.title)}</b><small>${details}</small></span><span class="job-status">${status}</span></a></div>`;
       }
       const label=state.user.role==='admin'?'Transcrire l’audio':j.preview_revealed?'Voir mon aperçu':'Générer mon aperçu';
@@ -1984,6 +1993,7 @@
     try{
       const job=await api(`/api/jobs/${encodeURIComponent(id)}`);
       if(!job.track||job.status!=='completed')throw new Error('Ce son n’est pas encore prêt.');
+      if(job.preview_locked)throw new Error(L('Débloque ce morceau pour accéder au mode Apprendre.','Unlock this song to access Learn mode.'));
       for(const file of ['learn-core.js','learn-audio.js','learn-mode.js'])await learnScript(file);
       if(learnOpen!==key)return;
       const root=document.createElement('div');
@@ -2033,6 +2043,7 @@
     }
   }
   function showAppPage(page,{replace=false}={}){if(!canOpenStudio(page))return go('/inscription');
+    if(page==='create'&&freeLimitReached()&&location.pathname!=='/app/new'){setSidebar(false);showFreeLimit();return;}
     if(page!=='result')stopPlayer();
     if(page!=='create')trackWizard?.pause();
     state.activePage=page;
@@ -2068,6 +2079,7 @@
         const audioUrl=rememberedTrackLink();
         if(audioUrl)trackWizard.prefill({audioUrl},{focus:false});
       }
+      if(freeLimitReached())showFreeLimit();
     }
     if(page==='result'&&state.resultId)loadResult(state.resultId);
     document.querySelector('.app-scroll').scrollTo({top:0,behavior:'smooth'});
@@ -2086,6 +2098,7 @@
     }catch(e){toast(e.message||'Impossible de sauvegarder ta création.',true);}
   };
   function startApp(page='create'){
+    if(page==='create'&&freeLimitReached()){setSidebar(false);showFreeLimit();return;}
     if(!canOpenStudio(page)){state.activePage=page;go('/inscription');return;}
     if(!isAppPath(location.pathname)){state.activePage=page;go(appPath(page,state.resultId));}
     else showAppPage(page);
@@ -2584,6 +2597,7 @@
   function fullVariantFor(trigger){
     const j=state.currentTrack;
     if(trigger.dataset.variant)return trigger.dataset.variant;
+    if(j?.unlock_variant)return j.unlock_variant;
     if(j?.piano_versions?.length)return j.piano_choice||j.piano_versions.find(v=>v.recommended)?.key||j.piano_versions[0].key;
     if(j?.guitar_compare)return 'original-v1';
     return 'default';
@@ -2625,13 +2639,13 @@
     unlockTrigger=trigger;
     const format=trigger.dataset.unlock==='tablature'?'tablature':'partition';
     const track=$('unlock-track');
-    track.textContent=trigger.closest('#result-page')?.querySelector('.score-bar-title h1')?.textContent.trim()
+    track.textContent=trigger.closest('#result-page')?.querySelector('.score-bar-title h1,.guest-ready-title')?.textContent.trim()
       ||trigger.closest('#flow-preview')?.querySelector('#flow-preview-source')?.textContent.trim()||'';
     track.hidden=!track.textContent;
     $('unlock-ended').hidden=!ended;
     // What was heard against the whole song (real durations of this preview).
     const current=trigger.closest('#result-page')&&state.currentTrack?.id===state.resultId?state.currentTrack:null;
-    const heard=current?.preview_limit&&current.duration>(current.preview_duration||0)+1?current:null;
+    const heard=current?.preview_limit&&!current.preview_locked&&current.duration>(current.preview_duration||0)+1?current:null;
     $('unlock-heard').hidden=!heard;
     if(heard){
       $('unlock-heard-text').textContent=`${timeFmt(Math.round(heard.preview_duration||heard.preview_limit))} ${L('sur','of')} ${timeFmt(Math.round(heard.duration))}`;
@@ -2906,6 +2920,8 @@
     // Retour visuel immédiat : le bouton montre qu'il travaille (recherche Spotify/Deezer, session…).
     button.disabled=true;button.setAttribute('aria-busy','true');
     try{
+      await sessionReady;
+      if(freeLimitReached()){showFreeLimit();return;}
       if(state.heroMode==='link'){
         const value=$('hero-link').value.trim();if(!value)throw new Error('Colle un lien musical ou importe un audio.');
         const audioSource=window.SongToSheetAudioSource;
@@ -2939,6 +2955,7 @@
     catch(e){toast(e.message||'Import impossible.',true);}
   }
   function openTrackDraft(draft){
+    if(freeLimitReached()){showFreeLimit();return;}
     if(!state.user)state.guestStudio=true;
     startApp('create');
     trackWizard.prefill(draft);
@@ -2954,6 +2971,7 @@
   }
   function adminDirect(){try{return localStorage.getItem('tb-admin-direct')==='1';}catch{return false;}}
   async function submitTrack({file,audioUrl,title,instrument,format,source,capo,guitarGoal,guitarPresence,excerpt,authorized},setStatus){
+    if(freeLimitReached()){showFreeLimit();return;}
     setStatus(audioUrl?'Mise en file du lien audio…':'Préparation de l’envoi…');
     let id,queued=false;
     try{
@@ -3073,10 +3091,17 @@
       toast('Un nouveau code vient d’être envoyé.');
     }catch(error){codeError(error.message||'Impossible d’envoyer le code.');}
   }
-  // Free previews used up: the offers page, with the reason.
-  function showFreeLimit(message){
-    state.upgradeNotice={message:`${window.TablurioI18n?window.TablurioI18n.t(message):message} ${L('Choisis une offre pour générer tes morceaux en entier, dès 10 € par mois.','Choose a plan to generate your songs in full, from €10 a month.')}`};
-    go('/upgrade');
+  // No automatic redirect or new transcription when the free allowance is used up.
+  function freeLimitReached(){return state.user?.role!=='admin'&&state.user?.plan==='free'&&state.user?.free_previews_left===0;}
+  function showFreeLimit(){
+    if(state.user?.plan==='free')state.user.free_previews_left=0;
+    const dialog=$('free-limit-dialog');
+    $('free-limit-title').textContent=L('Tes 3 aperçus gratuits sont utilisés','You have used your 3 free previews');
+    $('free-limit-text').textContent=L('Tu peux toujours retrouver tes morceaux dans ta bibliothèque. Pour générer de nouveaux morceaux, choisis une formule.','Your songs are still in your library. Choose a plan to generate new songs.');
+    $('free-limit-later').textContent=L('Plus tard','Not now');
+    $('free-limit-offers').textContent=L('Voir les offres','View plans');
+    if(!dialog.open)dialog.showModal();
+    $('free-limit-title').focus({preventScroll:true});
   }
   async function revealDemo(id){
     if(!state.user){go('/inscription');return;}
@@ -3323,6 +3348,29 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
     watchGuestCta();
     if(job.teaser)renderTeaser(id);
   }
+  // An existing free account keeps the generated guest result, with only one opening measure visible.
+  function showAccountLockedTrack(job,id){
+    stopPlayer();$('result-page').classList.remove('is-score');
+    state.currentTrack=job;window.SongToSheetSongBought=false;
+    const tab=job.format==='tablature',kind=tab?'tablature':'partition',kindEn=tab?'tab':'sheet music';
+    const notation=window.SongToSheetFlow?.placeholderNotation(job.instrument,tab)||'';
+    $('result-content').innerHTML=`<div class="result-hero guest-ready-hero">
+      <span class="guest-ready-badge"><span aria-hidden="true">✓</span> ${L(`Ta ${kind} est prête`,`Your ${kindEn} is ready`)}</span>
+      <h1 class="guest-ready-title" title="${safe(job.title)}">${safe(job.title)}</h1>
+      <p class="result-meta">${instrumentIcon[job.instrument]||'♫'} ${safe(job.instrument)} · ${L('Aperçu verrouillé','Locked preview')}</p>
+    </div><section class="guest-teaser" aria-label="${L('Aperçu verrouillé','Locked preview')}">
+      <div class="guest-teaser-sheet" aria-hidden="true" inert><div id="guest-teaser-score" class="guest-teaser-score"><div class="guest-teaser-fallback" style="filter:blur(7px)">${notation}</div></div></div>
+      <div class="guest-teaser-veil"><div class="guest-teaser-card">
+        <span class="guest-ready-badge" style="background:#f1ebff;color:#4a24b8">🔒 ${L('Aperçus gratuits utilisés','Free previews used')}</span>
+        <h2>${L(`Débloque ta ${kind}`,`Unlock your ${kindEn}`)}</h2>
+        <p>${L('Ton morceau a bien été généré et enregistré dans ta bibliothèque. Tu as utilisé tes 3 aperçus gratuits. Débloque-le pour jouer la suite.','Your song has been generated and saved to your library. You have used your 3 free previews. Unlock it to keep playing.')}</p>
+        ${job.provider!=='YouTube'?`<p>${L('Pour générer le morceau entier, le fichier audio devra être importé à nouveau.','To generate the full song, you will need to import the audio again.')}</p>`:''}
+        <button type="button" class="btn btn-primary guest-teaser-cta" data-unlock="${kind}" data-variant="${safe(job.unlock_variant||'default')}">${L(`Débloquer ma ${kind}`,`Unlock my ${kindEn}`)} ↗</button>
+        <a class="guest-teaser-login" href="/app/bibliotheque" data-nav>${L('Retour à ma bibliothèque','Back to my library')}</a>
+      </div></div>
+    </section>`;
+    renderTeaser(id,true);
+  }
   // Keeps the sign-up action in reach: a bar slides up whenever the card's button is off screen.
   function watchGuestCta(){
     const cta=document.querySelector('.guest-teaser-cta'),bar=$('guest-sticky-cta');
@@ -3348,13 +3396,13 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
       document.head.append(script);
     });
   }
-  async function renderTeaser(id){
+  async function renderTeaser(id,locked=false){
     const box=$('guest-teaser-score');
     if(!box||!id)return;
     let engraving;
     try{
       const [xml]=await Promise.all([
-        fetch(`/api/track?guest=1&teaser=1&id=${encodeURIComponent(id)}`,{credentials:'same-origin'})
+        fetch(`/api/track?${locked?'locked_teaser=1':'guest=1&teaser=1'}&id=${encodeURIComponent(id)}`,{credentials:'same-origin'})
           .then(r=>r.ok?r.text():Promise.reject(new Error('Aperçu indisponible.'))),
         loadOsmd()]);
       if(!box.isConnected)return;
@@ -3439,6 +3487,10 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
         trackMotion.stop();
         showLockedTrack(j,id);
         return;
+      }
+      if(!guest&&j.preview_locked&&j.status==='completed'){
+        clearInterval(state.poll);state.poll=null;cancelAnimationFrame(trackProgressFrame);trackMotion.stop();
+        showAccountLockedTrack(j,id);return;
       }
       if(guest&&j.status==='failed'){if(guestWaiting.delete(id))window.tbTrack?.('preview_failed');rememberGuestTrack(null);}
       if(j.track){
@@ -3691,7 +3743,6 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
         await refresh();
         return;
       }catch(error){
-        if(error.status===402&&error.body?.reason==='free_limit'){rememberGuestTrack(null);await refresh();showFreeLimit(error.message);return;}
         if(error.status!==404)throw error;
         rememberGuestTrack(null);
         toast(error.message,true);
@@ -3848,6 +3899,8 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
     $('auth-code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)submitVerifyStep();});
     $('auth-resend').addEventListener('click',()=>resendVerifyCode());
     $('auth-change').addEventListener('click',()=>logout().then(()=>go('/inscription')));
+    $('free-limit-dialog').addEventListener('click',e=>{if(e.target.closest('[data-free-limit-close]'))$('free-limit-dialog').close();});
+    $('free-limit-offers').addEventListener('click',()=>{$('free-limit-dialog').close();go('/upgrade');});
     $('code-form').addEventListener('submit',submitCode);
     $('code-secondary').addEventListener('click',codeSecondary);
     $('code-dialog').addEventListener('click',e=>{if(e.target.closest('[data-code-close]')||(codeState.mode!=='forgot'&&e.target===$('code-dialog')))$('code-dialog').close();});

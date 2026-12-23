@@ -3850,7 +3850,8 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
     $('auth-change').addEventListener('click',()=>logout().then(()=>go('/inscription')));
     $('code-form').addEventListener('submit',submitCode);
     $('code-secondary').addEventListener('click',codeSecondary);
-    $('code-dialog').addEventListener('click',e=>{if(e.target.closest('[data-code-close]')||e.target===$('code-dialog'))$('code-dialog').close();});
+    $('code-dialog').addEventListener('click',e=>{if(e.target.closest('[data-code-close]')||(codeState.mode!=='forgot'&&e.target===$('code-dialog')))$('code-dialog').close();});
+    $('code-dialog').addEventListener('cancel',e=>{if(codeState.mode==='forgot')e.preventDefault();});
     $('auth-forgot').addEventListener('click',()=>openCodeDialog('forgot'));
     $('code-input').addEventListener('paste',e=>{
       const pasted=e.clipboardData?.getData('text/plain');

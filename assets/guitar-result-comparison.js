@@ -141,6 +141,15 @@
     return item;
   }
 
+  // La version ouverte d'office : celle que la personne a déjà choisie, sinon celle de l'IA,
+  // sinon la mieux notée par la communauté, sinon le relevé d'origine.
+  function defaultVersion({versions = [], selected = null}) {
+    return (versions.find(version => version.key === selected) ||
+      versions.find(version => version.recommended && version.recommendation_source === 'ai') ||
+      versions.find(version => version.recommended) ||
+      versions.find(version => version.key === 'original-v1') || versions[0])?.key ?? null;
+  }
+
   function mount(root, job, {api, post, fullStatus = () => 'completed'}) {
     // Versions whose whole song was generated (failed ones can be generated again).
     const owned = Object.fromEntries(Object.entries(job.full_jobs || {})
@@ -158,7 +167,7 @@
     // The page header offers a slot for the playback controls; fall back to the comparison itself.
     const bar = document.getElementById('score-bar-controls');
     const versionLinks = document.getElementById('score-download-version');
-    let active, frame, position = 0, token, saving = false;
+    let active, focused, frame, position = 0, token, saving = false;
     let showPlay = () => {}, showVoice = () => {}, syncPicker = () => {}, justVoted = false;
     let voiceEnabled = false, voiceRequest, voiceVolume = .4;
     const loadVocals = job.downloads?.includes('vocals') ? () => {
@@ -196,12 +205,19 @@
           card.vote.classList.remove('is-chosen');
           card.vote.hidden = false;
           card.vote.disabled = saving;
-        }
+        } else if (card === focused || cards.length === 1) card.vote.hidden = true; // Déjà ouverte : rien à valider.
         card.vote.disabled = chosen ? saving : (!piano && !data.token) || saving || card.listen.disabled;
       }
-      const info = !data.selected && !data.votingUnavailable && !['close', 'uncertain'].includes(data.recommendationStatus);
+      showStatus(data);
+      syncPicker();
+    }
+
+    function showStatus(data) {
+      // Les conseils pour choisir n'ont de sens que dans la comparaison, pas sur la version ouverte.
+      const comparing = !focused && cards.length > 1;
+      const info = comparing && !data.selected && !data.votingUnavailable && !['close', 'uncertain'].includes(data.recommendationStatus);
       status.classList.toggle('is-info', info);
-      status.textContent = data.selected ? (justVoted ? 'Ton choix a été enregistré.' : '') :
+      status.textContent = data.selected ? (justVoted ? 'Ton choix a été enregistré.' : '') : !comparing ? '' :
         data.votingUnavailable ? 'Le vote est momentanément indisponible. Tu peux écouter les versions.' :
         data.recommendationStatus === 'close' ? (data.versions.some(version => version.recommended) ?
           'Versions très proches selon l’analyse audio : l’IA penche pour celle qui porte le badge. Écoute aussi l’autre.' :
@@ -210,7 +226,6 @@
         piano && data.versions.some(version => version.recommended) ?
           (data.summary ? 'L’IA a écouté le morceau et comparé chaque version : la plus fidèle et jouable porte le badge.' :
             'Le badge indique la version qui se rapproche le plus du morceau selon l’analyse audio.') : '';
-      syncPicker();
     }
 
     function display(data) {
@@ -228,22 +243,13 @@
         add(chords, 'h3', '', 'Accords de cette tablature');
       }
       const diagrams = chords && add(chords, 'ul', 'guitar-chord-list');
-      let focused;
       const showChords = () => {
         if (!chords) return;
         const shapes = (focused || (single ? cards[0] : null))?.chords || [];
         diagrams.replaceChildren(...shapes.map(chordDiagram));
         chords.hidden = !shapes.length;
       };
-      // Étape 1 sur mobile : où on en est, combien de versions, et un onglet par version.
-      const steps = add(root, 'ol', 'cmp-steps');
-      steps.setAttribute('aria-label', 'Étapes');
-      for (const [number, text] of [['1', 'Choisis ta version'], ['2', 'Joue ta partition']]) {
-        const step = add(steps, 'li', number === '1' ? 'is-on' : '');
-        add(step, 'span', '', number);
-        step.append(text);
-      }
-      root.insertBefore(steps, heading);
+      // Comparaison sur mobile : combien de versions, et un onglet par version.
       const intro = add(root, 'div', 'cmp-intro');
       add(intro, 'h2', '', `On a préparé ${data.versions.length} versions de ton morceau`);
       add(intro, 'p', '', 'Compare-les, écoute-les, puis garde celle qui te convient.');
@@ -333,11 +339,16 @@
           }
         };
       }
-      const zoom = add(row(piano ? 'Taille de la partition' : 'Taille de la tablature'), 'div', 'score-zoom');
+      // Le zoom se trouve là où on regarde : juste au-dessus de la partition, à gauche.
+      const zoom = add(root, 'div', 'score-zoom');
+      root.insertBefore(zoom, grid);
       zoom.setAttribute('role', 'group');
       zoom.setAttribute('aria-label', piano ? 'Taille de la partition' : 'Taille de la tablature');
-      for (const [step, label, text] of [[-1, 'Réduire', '−'], [1, 'Agrandir', '+']]) {
-        const button = add(zoom, 'button', '', text);
+      for (const [step, label, plus] of [[-1, piano ? 'Réduire la partition' : 'Réduire la tablature', ''],
+        [1, piano ? 'Agrandir la partition' : 'Agrandir la tablature', 'M10.5 7.8v5.4']]) {
+        if (step === 1) add(zoom, 'span', '', 'Zoom');
+        const button = add(zoom, 'button', '');
+        button.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.3 15.3 20.5 20.5M7.8 10.5h5.4${plus}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
         button.type = 'button';
         button.setAttribute('aria-label', label);
         button.title = label;
@@ -389,11 +400,11 @@
       const closeSettings = add(tools, 'button', 'btn btn-primary cmp-sheet-close', 'Fermer');
       closeSettings.type = 'button';
 
-      // Étape 2 sur mobile : la version choisie en haut, le lecteur et Apprendre en bas, les réglages à part.
+      // Lecture sur mobile : la version ouverte en haut, le lecteur et Apprendre en bas, les réglages à part.
       const chosen = add(root, 'div', 'cmp-chosen');
-      root.insertBefore(chosen, chords || grid);
+      root.insertBefore(chosen, chords || zoom);
       const chosenName = add(chosen, 'span', 'cmp-chosen-name', '');
-      const change = add(chosen, 'button', 'cmp-change', 'Changer de version');
+      const change = add(chosen, 'button', 'cmp-change', 'Comparer les versions');
       change.type = 'button';
       change.onclick = () => back.onclick();
       const dock = add(root, 'div', 'cmp-dock');
@@ -508,7 +519,8 @@
         document.body.classList.toggle('cmp-playing', !picking);
         document.body.classList.remove('cmp-settings-open');
         const current = item || (single ? cards[0] : null);
-        chosenName.textContent = current ? `${current.title} ✓` : '';
+        chosenName.textContent = !current ? '' : data.selected === current.key ? `${current.title} ✓` :
+          current.badge.hidden ? current.title : piano ? `${current.title} · ${current.badge.textContent}` : current.badge.textContent;
         chosen.hidden = !current;
         change.hidden = !item || single;
         const learnLink = document.querySelector('.score-bar .score-learn');
@@ -520,7 +532,7 @@
           dockLearn.append(link);
         }
         placeKeyboard();
-        syncPicker();
+        decorate(data);
         if (!piano) for (const card of cards) card.player?.setZoom((item || single) && matchMedia('(min-width: 900px)').matches ? 1.3 : 1);
         showChords();
         showDownloads();
@@ -530,7 +542,7 @@
           root.closest('.app-scroll')?.scrollTo({top:0});
         }
       }
-      back.onclick = () => {justVoted = false;status.textContent = '';focusOption(null);heading.tabIndex = -1;heading.focus({preventScroll:true});};
+      back.onclick = () => {justVoted = false;focusOption(null);heading.tabIndex = -1;heading.focus({preventScroll:true});};
 
       function update(value, source) {
         position = value;
@@ -766,9 +778,9 @@
       };
       update(0);
       decorate(data);
-      const selected = cards.find(card => card.key === data.selected);
+      const opened = cards.find(card => card.key === defaultVersion(data));
       // Once a whole song exists, this page is the overview: every version, the paid one marked.
-      focusOption(Object.keys(owned).length ? null : selected || null);
+      focusOption(Object.keys(owned).length ? null : opened || null);
     }
 
     if (piano) display({
@@ -791,5 +803,5 @@
     };
   }
 
-  window.SongToSheetGuitarComparison = {mount};
+  window.SongToSheetGuitarComparison = {mount, defaultVersion};
 })();

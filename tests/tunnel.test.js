@@ -198,3 +198,16 @@ test('diagnostic : blocage au choix de version (guitare comparée, piano à vers
   assert.equal(by.played,1,'a choisi puis écouté sans aller au bout');
   assert.equal(by.not_played,1,'piano choisi, jamais écouté');
 });
+
+test('diagnostic : la version de l’IA s’ouvre directement, plus personne n’est « au choix de version »',()=>{
+  const {tunnel}=require('../lib/tunnel');
+  const t0=new Date('2026-12-24T10:00:00Z');
+  const users=['a','b'].map(id=>({_id:id,created_at:t0}));
+  const j=o=>({created_at:t0,finished_at:new Date(t0.getTime()+30000),status:'completed',instrument:'guitare',guitar_compare:true,...o});
+  const jobsOf=new Map([['a',[j({user_id:'a'})]],['b',[j({user_id:'b',plays:2})]]]);
+  const visitors=users.map(u=>({_id:'v'+u._id,first_seen:t0,source:'tiktok',landing:'/',human:true,user_id:u._id,steps:{}}));
+  const res=tunnel(visitors,{userById:new Map(users.map(u=>[u._id,u])),jobsOf,paying:()=>false},{channelOf:()=>'social',users,now:t0});
+  const by=Object.fromEntries(res.diagnosis.stages.map(s=>[s.key,s.count]));
+  assert.equal(by.choice_silent+by.choice_listened,0);
+  assert.equal(by.not_played,1);assert.equal(by.played,1);
+});

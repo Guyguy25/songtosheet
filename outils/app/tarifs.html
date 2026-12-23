@@ -11,7 +11,7 @@
   <meta name="description" content="Tarifs Tablurio : 3 aperçus gratuits de 30 s, achat d’un seul morceau à 4,99 €, ou abonnement Starter et Pro sans engagement. Prix TTC en euros." />
   <title>Tarifs et abonnements — Tablurio.com</title>
   <link rel="canonical" href="https://tablurio.com/tarifs" id="canonical-link" />
-  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=14"><\/script>')})();</script>
+  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=17"><\/script>')})();</script>
   <script src="/assets/i18n.js?v=5"></script>
   <script>(function(){var p=location.pathname.replace(/\/+$/,'')||'/';var pub={'/':1,'/fonctionnalites':1,'/resultats':1,'/tarifs':1,'/faq':1,'/legal':1};var l=document.getElementById('canonical-link');if(l){if(pub[p])l.href='https://tablurio.com'+p;else l.remove();}if(p!=='/')document.querySelectorAll('[data-home-alt]').forEach(function(e){e.remove()});})();</script>
   <meta property="og:type" content="website" />
@@ -83,15 +83,15 @@
   <link rel="stylesheet" href="/assets/conversion-flow.css?v=10" />
   <link rel="stylesheet" href="/assets/site-ui.css?v=7" />
   <link rel="stylesheet" href="/assets/account.css?v=10" />
-  <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=18" />
+  <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=19" />
   <script src="/assets/audio-source.js?v=7" defer></script>
-  <script src="/backend/web/track-onboarding.js?v=35" defer></script>
-  <link rel="stylesheet" href="/backend/web/score-player.css?v=28" />
+  <script src="/backend/web/track-onboarding.js?v=36" defer></script>
+  <link rel="stylesheet" href="/backend/web/score-player.css?v=30" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
   <script src="/backend/web/score-meter.js?v=1" defer></script>
-  <script src="/backend/web/score-player.js?v=35" defer></script>
-  <link rel="stylesheet" href="/assets/guitar-comparison.css?v=16" />
-  <script src="/assets/guitar-result-comparison.js?v=27" defer></script>
+  <script src="/backend/web/score-player.js?v=39" defer></script>
+  <link rel="stylesheet" href="/assets/guitar-comparison.css?v=17" />
+  <script src="/assets/guitar-result-comparison.js?v=32" defer></script>
   <script src="/assets/wait-survey.js?v=3" defer></script>
   <link rel="stylesheet" href="/assets/rating-prompt.css?v=2" />
   <script src="/assets/rating-prompt.js?v=2" defer></script>
@@ -671,6 +671,67 @@
 #track-audio-review select{max-width:100%;padding:8px 10px;border:1px solid #ded7ed;border-radius:9px;background:#fff;color:var(--ink)}
 #track-audio-review audio{display:block;width:100%;margin:12px 0}
 .result-hero.track-result-waiting{padding:16px 20px;margin-bottom:12px}
+/* Premium transcription motion — stage is driven by actual worker status. */
+#track-result-summary.track-result-waiting,#track-progress{width:min(100%,880px)}
+#track-result-summary.track-result-waiting{border-radius:18px;padding:19px 24px}
+#track-progress{padding:24px clamp(13px,3vw,26px) 20px;border-radius:24px;border-color:#e8e2ef;box-shadow:0 24px 70px -35px #4c2b8a35,0 3px 8px #3b1b6007}
+#track-progress .track-progress-heading{grid-template-columns: minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:16px;text-align:left}
+#track-progress .track-progress-spinner{display:none}
+#track-progress .track-progress-title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;grid-column:1/-1}
+#track-progress .track-progress-title h2{font-size:clamp(20px,3.8vw,28px);letter-spacing:-.7px;line-height:1.15;font-weight:780}
+#track-progress .track-progress-percent{grid-column:2;grid-row:2;font-size:12px}
+#track-progress .track-motion{position:relative;height:clamp(240px,30vw,320px);margin:0 0 15px;border:1px solid #eee8f7;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 56%,#eee5ff 0%,#f8f4ff 46%,#fdfcff 82%);isolation:isolate}
+#track-progress .track-motion:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#9b78e20c 1px,transparent 1px),linear-gradient(90deg,#9b78e20c 1px,transparent 1px);background-size:27px 27px;mask-image:radial-gradient(ellipse,#000 15%,transparent 90%);z-index:-1}
+.track-motion canvas{width:100%;height:100%;display:block}
+.track-motion-label,.track-motion-hint{position:absolute;color:#8b779f;font-size:11px;font-weight:550;pointer-events:none}
+.track-motion-label{left:16px;top:15px;display:flex;align-items:center;gap:7px}.track-motion-label:before{content:"";width:6px;height:6px;border-radius:50%;background:#a484e5}
+.track-motion-hint{bottom:12px;left:8px;right:8px;text-align:center;font-size:10px}
+#track-progress>p{font-size:13px;text-align:left;margin:0 0 6px;line-height:1.5}
+#track-progress .track-progress-timeline{margin-top:17px}
+#track-progress .track-progress-line{position:relative;inset:auto;height:6px;border-radius:9px;overflow:hidden;background:#f0ecf7;margin-bottom:19px}
+#track-progress .track-progress-line>span{border-radius:9px;background:linear-gradient(90deg,#ac87fa,#7950e7,#b78ffa);box-shadow:0 0 12px #9f71ff90}
+#track-progress .track-progress-line:not([aria-valuenow])>span{width:30%!important;animation:tb-motion-indeterminate 1.8s ease-in-out infinite}
+@keyframes tb-motion-indeterminate{0%{transform:translateX(-100%)}100%{transform:translateX(335%)}}
+#track-progress .track-progress-steps li{gap:7px;font-size:12px;font-weight:650}
+#track-progress .track-progress-steps li>span{width:34px;height:34px;border-radius:10px;color:#a89bb8;background:#faf8fd;border-color:#e9e3f0}
+#track-progress .track-progress-steps li[aria-current]>span{background:#f1eaff;color:#7848e0;border-color:#d6c5fc;box-shadow:0 0 0 4px #f4effe}
+#track-progress .track-progress-steps li.is-done>span{background:#eee7fc;color:#8050df;border-color:transparent}
+#track-progress .track-progress-steps svg{width:17px;height:17px;stroke-width:1.7}
+#track-progress .track-activity{gap:7px;margin-top:18px;padding-top:13px}
+#track-progress .track-activity li{font-size:12px}
+@media(max-width:600px){#track-progress{border-radius:18px;padding-top:17px}#track-progress .track-motion{height:250px;border-radius:14px}#track-progress .track-progress-title{align-items:flex-start;flex-wrap:wrap}#track-progress .track-progress-steps li{font-size:11px}.track-motion-label,.track-motion-hint{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#track-progress .track-progress-line:not([aria-valuenow])>span{animation:none}}
+
+/* Clear, responsive loading status */
+#track-progress .track-loading-status{display:flex;align-items:center;gap:8px;color:#7149c2;font-weight:700;font-size:12px;line-height:1.35;margin:0 0 12px}
+#track-progress .track-loading-dot{position:relative;display:inline-block;width:8px;height:8px;border-radius:50%;background:#8855e9;flex:none}
+#track-progress .track-loading-dot:after{position:absolute;content:"";inset:-4px;border:1.5px solid #a68af0;border-radius:50%;animation:tb-loading-pulse 2.4s ease-out infinite}
+@keyframes tb-loading-pulse{0%{transform:scale(.75);opacity:1}90%,100%{transform:scale(1.7);opacity:0}}
+#track-progress .track-progress-heading{display:block;margin:0 0 16px}
+#track-progress .track-progress-title{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px 12px}
+#track-progress .track-progress-title h2{flex:1 1 270px;min-width:0;overflow-wrap:anywhere}
+#track-progress .track-eta{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#track-progress .track-progress-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 7px;font-size:11px;color:#70657f;line-height:1.4}
+#track-progress .track-progress-percent{font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+#track-progress .track-progress-line{margin-bottom:18px}
+#track-progress .track-motion-hint{color:#76668c;line-height:1.35}
+#track-progress .track-progress-steps li{min-width:0;overflow-wrap:anywhere}
+#track-progress .track-eta[hidden],#track-progress .track-progress-percent[hidden],#track-progress .track-motion[hidden]{display:none!important}
+@media(max-width:600px){
+  #track-result-summary.track-result-waiting{padding:15px 16px}
+  #track-progress{padding:16px 12px 18px;overflow:hidden}
+  #track-progress .track-progress-title h2{flex:1 1 100%;font-size:clamp(18px,5.3vw,23px)}
+  #track-progress .track-motion{height:clamp(208px,65vw,250px);margin-bottom:12px}
+  #track-progress .track-progress-steps li{font-size:10px;padding-inline:0;gap:6px}
+  #track-progress .track-progress-steps li>span{width:32px;height:32px}
+  #track-progress .track-loading-status{font-size:11px;margin-bottom:10px}
+  #track-progress .track-progress-meta{font-size:10px}
+  #track-progress .track-motion-label{left:10px;top:11px}
+  #track-progress .track-motion-hint{bottom:9px}
+}
+@media(prefers-reduced-motion:reduce){#track-progress .track-loading-dot:after{animation:none}}
+
+
 .track-result-waiting h1{font-size:clamp(20px,4vw,27px);margin:5px 0 6px;overflow-wrap:anywhere}
 .track-result-waiting .result-meta{margin-block:3px}
 .wait-survey{width:min(100%,540px);margin:16px auto 24px;color:#32264a;text-align:left}
@@ -725,7 +786,7 @@
 </style>
 
 
-<link rel="stylesheet" href="/assets/upgrade.css?v=11">
+<link rel="stylesheet" href="/assets/upgrade.css?v=12">
 <style id="lp2-style">
 .lp2{--bg:#07050f;--line:rgba(170,150,255,.18);--v:#7549eb;--v2:#a78bfa;--lilac:#c9bcff;--grad:linear-gradient(90deg,#6d4cf5,#3b82f6);--mute:#b4aecb;--ink:#211c35;--ink-mute:#6b6780;--soft:#f6f3ff;--ok:#5eead4;color:#fff;line-height:1.55}
 .lp2 section{padding:104px 0;margin:0}
@@ -867,7 +928,7 @@
 .track-guest-lock-content{display:grid;justify-items:center;gap:14px;padding:24px;text-align:center}
 .track-guest-lock-content .btn{white-space:normal}
 </style>
-<link rel="stylesheet" href="/assets/score-view.css?v=9" />
+<link rel="stylesheet" href="/assets/score-view.css?v=12" />
 <link rel="stylesheet" href="/assets/practice.css?v=1" />
 <link rel="stylesheet" href="/assets/app-mobile.css?v=6" />
 <style id="viral-radar-styles">
@@ -887,6 +948,15 @@
       <p class="quota-dialog-text">Avec Starter, tu génères <b>1 morceau entier toutes les 24 h</b>. Le prochain sera disponible <b id="quota-dialog-at"></b>. En attendant, tes aperçus de 30 s restent disponibles.</p>
       <div class="quota-dialog-pro"><b>Pas envie d’attendre ?</b><span>Le Pro génère tes morceaux entiers sans limite quotidienne. Ton Starter s’arrête tout seul à la fin de la période déjà payée : jamais deux abonnements.</span></div>
       <div class="quota-dialog-actions"><button type="button" class="btn btn-outline" data-quota-close>J’attends</button><a class="btn btn-primary" href="/upgrade" data-quota-upgrade>Passer au Pro ↗</a></div>
+    </div>
+  </dialog>
+  <dialog id="free-limit-dialog" class="welcome-dialog code-dialog" aria-labelledby="free-limit-title">
+    <div class="welcome-inner">
+      <button type="button" class="quota-dialog-close" data-free-limit-close aria-label="Fermer">×</button>
+      <div class="welcome-mark" aria-hidden="true">♫</div>
+      <h2 id="free-limit-title" tabindex="-1">Tes 3 aperçus gratuits sont utilisés</h2>
+      <p class="welcome-text" id="free-limit-text">Tu peux toujours retrouver tes morceaux dans ta bibliothèque. Pour générer de nouveaux morceaux, choisis une formule.</p>
+      <div class="quota-dialog-actions"><button type="button" class="btn btn-outline" data-free-limit-close id="free-limit-later">Plus tard</button><button type="button" class="btn btn-primary" id="free-limit-offers">Voir les offres</button></div>
     </div>
   </dialog>
   <dialog id="code-dialog" class="welcome-dialog code-dialog" aria-labelledby="code-title">
@@ -1164,9 +1234,10 @@
       </div>
       <p id="upgrade-cycle-status" class="upgrade-sr" role="status"></p>
       <div class="upgrade-grid">
-        <article class="upgrade-card" aria-labelledby="upgrade-essential">
+        <article class="upgrade-card upgrade-featured" aria-labelledby="upgrade-essential">
+          <span class="upgrade-card-badge">Usage régulier</span>
           <div class="upgrade-plan-heading"><h2 id="upgrade-essential">Starter</h2></div>
-          <p class="upgrade-description">Pour travailler un morceau à la fois.</p>
+          <p class="upgrade-description">Pour apprendre régulièrement de nouveaux morceaux.</p>
           <div class="upgrade-price"><strong data-plan-price="essential">10 €</strong><span>/ mois</span></div>
           <p class="upgrade-charge" data-plan-billed="essential">10 € facturés chaque mois</p>
           <p class="upgrade-saving" data-plan-saved="essential" hidden></p>
@@ -1180,10 +1251,9 @@
           </ul>
           <a class="upgrade-plan-action" href="https://whop.com/checkout/plan_IDC4CtmdcNpi7" data-plan-checkout="essential">Choisir Starter</a>
         </article>
-        <article class="upgrade-card upgrade-featured" aria-labelledby="upgrade-unlimited">
-          <span class="upgrade-card-badge">Populaire</span>
+        <article class="upgrade-card" aria-labelledby="upgrade-unlimited">
           <div class="upgrade-plan-heading"><h2 id="upgrade-unlimited">Pro</h2></div>
-          <p class="upgrade-description">Pour jouer de nouveaux morceaux plus souvent.</p>
+          <p class="upgrade-description">Pour transcrire plusieurs morceaux par jour.</p>
           <div class="upgrade-price"><strong data-plan-price="unlimited">19 €</strong><span>/ mois</span></div>
           <p class="upgrade-charge" data-plan-billed="unlimited">19 € facturés chaque mois</p>
           <p class="upgrade-saving" data-plan-saved="unlimited" hidden></p>
@@ -1393,7 +1463,7 @@
     </div>
     <p class="unlock-proof" id="unlock-proof" hidden></p>
     <button type="button" id="unlock-continue" class="unlock-primary">Débloquer la partition complète</button>
-    <p class="unlock-reassure">Accès immédiat après le paiement · morceau entier prêt en général en moins d’une minute</p><button type="button" class="unlock-later" data-unlock-later>Plus tard</button>
+    <p class="unlock-reassure" id="unlock-reassure">Tu peux consulter les offres sans engagement.</p><button type="button" class="unlock-later" data-unlock-later>Plus tard</button>
     <p class="unlock-left" id="unlock-left" hidden></p>
   </div>
   <div id="unlock-offers" hidden>
@@ -1406,6 +1476,28 @@
     <button type="button" class="unlock-back" id="unlock-back" hidden>← Retour</button>
   </div>
 </dialog>
+<dialog id="paywall-survey" class="unlock-dialog paywall-survey" aria-labelledby="paywall-survey-title">
+  <button type="button" class="unlock-close" id="paywall-survey-close" aria-label="Fermer">×</button>
+  <h2 id="paywall-survey-title">Qu’est-ce qui t’empêche de débloquer ton morceau ?</h2>
+  <p class="unlock-track" id="paywall-survey-help">Ton retour nous aide à améliorer Tablurio. Une seule réponse suffit.</p>
+  <form id="paywall-survey-form">
+    <fieldset id="paywall-survey-options" aria-labelledby="paywall-survey-title"></fieldset>
+    <p id="paywall-survey-error" role="alert" hidden></p>
+    <button class="unlock-primary" id="paywall-survey-submit" type="submit" disabled>Envoyer mon retour</button>
+    <button class="unlock-later" id="paywall-survey-skip" type="button">Plus tard</button>
+  </form>
+</dialog>
+<style>
+.paywall-survey{width:min(490px,calc(100% - 28px))}
+.paywall-survey h2{font-size:clamp(21px,4vw,27px);line-height:1.24}
+.paywall-survey fieldset{margin:0;padding:0;border:0;min-width:0;display:grid;gap:7px}
+.paywall-survey label{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid #55466d;background:#ffffff09;border-radius:10px;font-size:13px;line-height:1.35;cursor:pointer}
+.paywall-survey label:has(input:checked){border-color:#b294ff;background:#7549eb26}
+.paywall-survey input{accent-color:#9c79fa;flex:0 0 16px;width:16px;height:16px;margin:0}
+.paywall-survey .unlock-primary{margin-top:14px;cursor:pointer}
+.paywall-survey .unlock-primary:disabled{opacity:.45;cursor:default}
+#paywall-survey-error{color:#ffbfc4;font-size:13px;margin:9px 0 0}
+</style>
 <script>
 /* Paiements et transcription restent simulés. Comptes et bibliothèque : vrais endpoints serveur. */
 (()=>{
@@ -1851,7 +1943,7 @@
       const format=j.downloads?.includes('tab')?'Partition + tablature':j.format==='tablature'?'Tablature':'Partition';
       const details=safe(j.instrument)+' · '+format+' · '+(j.duration_verified===false?'Durée non vérifiée':timeFmt(j.duration))+' · '+dateFmt(j.created_at);
       if(j.track){
-        const status=j.full_jobs?'Morceau entier':j.status==='completed'?'Prête':statusText[j.status]||'Import en cours';
+        const status=j.full_jobs?'Morceau entier':j.preview_locked?L('À débloquer','Locked'):j.status==='completed'?'Prête':statusText[j.status]||'Import en cours';
         return `<div class="job-row demo-job-row"><a class="demo-job-details" href="${appPath('result',entryTarget(j))}" data-job="${safe(entryTarget(j))}"><span class="job-row-icon">${instrumentIcon[j.instrument]||'♫'}</span><span class="job-row-info"><b>${safe(j.title)}</b><small>${details}</small></span><span class="job-status">${status}</span></a></div>`;
       }
       const label=state.user.role==='admin'?'Transcrire l’audio':j.preview_revealed?'Voir mon aperçu':'Générer mon aperçu';
@@ -1899,7 +1991,7 @@
   function learnScript(file){
     if(!learnScripts.has(file))learnScripts.set(file,new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='/backend/web/'+file+'?v=2';script.onload=resolve;
+      script.src='/backend/web/'+file+'?v=3';script.onload=resolve;
       script.onerror=()=>{learnScripts.delete(file);script.remove();reject(new Error('Jeu indisponible.'));};
       document.head.append(script);
     }));
@@ -1920,6 +2012,7 @@
     try{
       const job=await api(`/api/jobs/${encodeURIComponent(id)}`);
       if(!job.track||job.status!=='completed')throw new Error('Ce son n’est pas encore prêt.');
+      if(job.preview_locked)throw new Error(L('Débloque ce morceau pour accéder au mode Apprendre.','Unlock this song to access Learn mode.'));
       for(const file of ['learn-core.js','learn-audio.js','learn-mode.js'])await learnScript(file);
       if(learnOpen!==key)return;
       const root=document.createElement('div');
@@ -1969,6 +2062,7 @@
     }
   }
   function showAppPage(page,{replace=false}={}){if(!canOpenStudio(page))return go('/inscription');
+    if(page==='create'&&freeLimitReached()&&location.pathname!=='/app/new'){setSidebar(false);showFreeLimit();return;}
     if(page!=='result')stopPlayer();
     if(page!=='create')trackWizard?.pause();
     state.activePage=page;
@@ -2004,6 +2098,7 @@
         const audioUrl=rememberedTrackLink();
         if(audioUrl)trackWizard.prefill({audioUrl},{focus:false});
       }
+      if(freeLimitReached())showFreeLimit();
     }
     if(page==='result'&&state.resultId)loadResult(state.resultId);
     document.querySelector('.app-scroll').scrollTo({top:0,behavior:'smooth'});
@@ -2022,6 +2117,7 @@
     }catch(e){toast(e.message||'Impossible de sauvegarder ta création.',true);}
   };
   function startApp(page='create'){
+    if(page==='create'&&freeLimitReached()){setSidebar(false);showFreeLimit();return;}
     if(!canOpenStudio(page)){state.activePage=page;go('/inscription');return;}
     if(!isAppPath(location.pathname)){state.activePage=page;go(appPath(page,state.resultId));}
     else showAppPage(page);
@@ -2145,6 +2241,7 @@
     if(intent?.plan&&Date.now()-intent.at<30*60*1000)startCheckout(intent.plan,intent.period,intent.fallback);
   }
   async function checkoutClick(link){
+    if(link.closest('#unlock-dialog'))paywallSurveyContext=null;
     const plan=CHECKOUT_PLANS[link.dataset.planCheckout];
     if(!plan)return;
     const period=cycleOf(link);
@@ -2366,7 +2463,7 @@
     clearInterval(quotaDialogClock);
     if(at)quotaDialogClock=runClocks(dialog,()=>{clearInterval(quotaDialogClock);dialog.close();toast('Ton morceau complet est de nouveau disponible.');});
     if(!dialog.open)dialog.showModal();
-    window.tbTrack?.('offer_open'); // fenêtre Starter « morceau du jour utilisé » : pas de liste d'offres
+    // La fenêtre de quota Starter n’est ni l’invitation de fin d’aperçu ni le paywall.
   }
 
   // ---- Profil et paramètres ----
@@ -2507,12 +2604,35 @@
   }
 
   let unlockTrigger;
+  let previewPromptTimer=null;
+  let paywallSurveyContext=null,paywallSurveyEpoch=0;
+  const surveyReasons=[["quality","La transcription n’est pas assez fidèle","The transcription is not accurate enough"],["price","Le prix est trop élevé","The price is too high"],["subscription","Je ne veux pas d’abonnement","I don't want a subscription"],["trust","Je doute de la qualité du morceau complet","I'm unsure about the quality of the full song"],["free","L’extrait gratuit me suffit","The free preview is enough"],["curiosity","Je voulais simplement tester l’outil","I was just trying the tool"],["other","Autre raison","Another reason"]];
+  const surveyShown=new Map();
+  const surveyKey=id=>'tb_paywall_survey_v1_'+id;
+  function markSurvey(id){const at=Date.now();surveyShown.set(id,at);try{localStorage.setItem(surveyKey(id),String(at));}catch{}}
+  function surveyRecent(id){let last=surveyShown.get(id)||0;try{last=Math.max(last,Number(localStorage.getItem(surveyKey(id)))||0);}catch{}return Date.now()-last<7*86400000;}
+  async function maybePaywallSurvey(ctx,epoch){
+    if(!ctx||surveyRecent(ctx.userId))return;
+    const valid=()=>paywallSurveyEpoch===epoch&&state.user?.id===ctx.userId&&(state.user.plan||'free')==='free'&&state.activePage==='result'&&state.resultId===ctx.jobId&&!state.currentTrack?.song_purchase&&!document.querySelector('dialog[open]');
+    if(!valid())return;
+    try{const status=await api('/api/health?route=paywall-feedback');if(status.answered){markSurvey(ctx.userId);return;}}catch{return;}
+    if(!valid()||surveyRecent(ctx.userId))return;
+    const dlg=$('paywall-survey');
+    $('paywall-survey-title').textContent=L('Qu’est-ce qui t’empêche de débloquer ton morceau ?','What is stopping you from unlocking your song?');
+    $('paywall-survey-help').textContent=L('Ton retour nous aide à améliorer Tablurio. Une seule réponse suffit.','Your feedback helps us improve Tablurio. Just one answer.');
+    $('paywall-survey-options').innerHTML=surveyReasons.map(([key,fr,en])=>`<label><input type="radio" name="reason" value="${key}" required><span>${safe(L(fr,en))}</span></label>`).join('');
+    $('paywall-survey-submit').textContent=L('Envoyer mon retour','Send feedback');
+    $('paywall-survey-skip').textContent=L('Plus tard','Maybe later');
+    $('paywall-survey-close').setAttribute('aria-label',L('Fermer','Close'));
+    $('paywall-survey-error').hidden=true;$('paywall-survey-submit').disabled=true;
+    dlg.dataset.account=ctx.userId;dlg.showModal();markSurvey(ctx.userId);
+  }
   function showUnlockStep(offers){
     const dialog=$('unlock-dialog');
     dialog.classList.toggle('has-offers',offers);
     $('unlock-intro').hidden=offers;
     $('unlock-offers').hidden=!offers;
-    $('unlock-dialog-title').textContent=offers?'Débloquer le relevé complet':'Tu veux jouer la suite ?';
+    $('unlock-dialog-title').textContent=offers?L('Débloquer le relevé complet','Unlock the full transcription'):L('Tu veux jouer le morceau entier ?','Want to play the full song?');
     dialog.scrollTop=0;
     if(dialog.open)$('unlock-dialog-title').focus({preventScroll:true});
   }
@@ -2520,6 +2640,7 @@
   function fullVariantFor(trigger){
     const j=state.currentTrack;
     if(trigger.dataset.variant)return trigger.dataset.variant;
+    if(j?.unlock_variant)return j.unlock_variant;
     if(j?.piano_versions?.length)return j.piano_choice||j.piano_versions.find(v=>v.recommended)?.key||j.piano_versions[0].key;
     if(j?.guitar_compare)return 'original-v1';
     return 'default';
@@ -2542,8 +2663,11 @@
     }
   }
   async function openUnlock(trigger,{ended=false}={}){
+    clearTimeout(previewPromptTimer);
+    previewPromptTimer=null;
     const dialog=$('unlock-dialog');
     if(dialog.open)return;
+    paywallSurveyEpoch++;paywallSurveyContext=null;
     const previewJob=trigger.closest('#result-page')&&state.currentTrack?.preview_limit&&state.currentTrack.id===state.resultId;
     const bought=Boolean(previewJob&&state.currentTrack.song_purchase);
     const paid=(state.user?.plan||'free')!=='free'||bought;
@@ -2561,66 +2685,74 @@
     unlockTrigger=trigger;
     const format=trigger.dataset.unlock==='tablature'?'tablature':'partition';
     const track=$('unlock-track');
-    track.textContent=trigger.closest('#result-page')?.querySelector('.score-bar-title h1')?.textContent.trim()
+    track.textContent=trigger.closest('#result-page')?.querySelector('.score-bar-title h1,.guest-ready-title')?.textContent.trim()
       ||trigger.closest('#flow-preview')?.querySelector('#flow-preview-source')?.textContent.trim()||'';
     track.hidden=!track.textContent;
     $('unlock-ended').hidden=!ended;
     // What was heard against the whole song (real durations of this preview).
     const current=trigger.closest('#result-page')&&state.currentTrack?.id===state.resultId?state.currentTrack:null;
-    const heard=current?.preview_limit&&current.duration>(current.preview_duration||0)+1?current:null;
+    const heard=current?.preview_limit&&!current.preview_locked&&current.duration>(current.preview_duration||0)+1?current:null;
     $('unlock-heard').hidden=!heard;
     if(heard){
       $('unlock-heard-text').textContent=`${timeFmt(Math.round(heard.preview_duration||heard.preview_limit))} ${L('sur','of')} ${timeFmt(Math.round(heard.duration))}`;
       $('unlock-heard-bar').style.width=Math.max(4,Math.min(100,(heard.preview_duration||heard.preview_limit)/heard.duration*100))+'%';
     }
-    fillUnlockStats();
-    $('unlock-notation').textContent='Ta '+format+' complète';
-    $('unlock-continue').textContent='Débloquer la '+format+' complète';
-    // Plus d'écran intermédiaire (21/12/2026) : la fenêtre s'ouvre directement sur les offres, avec un rappel d'une ligne.
+    // Ne pas demander les statistiques ici : /api/track?unlock=1 inscrit au test tarifaire.
+    // L'inscription au test ne doit avoir lieu qu'à l'affichage volontaire des offres.
+    $('unlock-proof').hidden=$('unlock-left').hidden=true;
+    $('unlock-ended').textContent=L('Ton aperçu gratuit est terminé.','Your free preview has ended.');
+    $('unlock-notation').textContent=L('Ta '+format+' complète',format==='tablature'?'Your full guitar tab':'Your full sheet music');
+    $('unlock-continue').textContent=L('Voir les offres de déblocage','See unlock options');
+    $('unlock-reassure').textContent=L('Tu peux consulter les offres sans engagement.','See the options with no commitment.');
+    dialog.querySelector('[data-unlock-later]').textContent=L('Plus tard','Maybe later');
     const recap=$('unlock-offers-recap');
-    recap.textContent=[ended?L('Ton aperçu de 30 s est terminé.','Your 30-second preview has ended.'):'',track.textContent?`« ${track.textContent} »`:'',
+    recap.textContent=[ended?L('Ton aperçu gratuit est terminé.','Your free preview has ended.'):'',track.textContent?`« ${track.textContent} »`:'',
       heard?`${L('Tu as écouté','You heard')} ${$('unlock-heard-text').textContent}.`:''].filter(Boolean).join(' ');
     recap.hidden=!recap.textContent;
-    showUnlockOffers(); // enregistre « paywall vu » (liste des offres à l'écran)
+    // Après la lecture : question sans prix. Un clic manuel sur le CTA va directement aux offres.
+    showUnlockStep(false);
     dialog.showModal();
-    window.tbTrack?.('offer_open'); // fenêtre « Débloquer » ouverte (désormais directement sur les offres)
+    if(ended)window.tbTrack?.('offer_open');
+    else showUnlockOffers();
     $('unlock-dialog-title').focus({preventScroll:true});
+    return true;
   }
-  // A free account's preview played to its end: counted once, and the offer opens by itself,
-  // once per song, right when the music stops (no need to scroll to the button).
-  // Règles (comme Spotify / Duolingo : l'offre arrive au bon moment, sans harceler) :
-  // - jamais pendant la comparaison des versions : on écoute pour choisir, pas pour acheter ;
-  // - au plus une ouverture automatique par jour ; les fois suivantes, la page descend
-  //   simplement jusqu'au message « Débloquer la suite » sous la partition.
+  // Fin de lecture : invitation non tarifaire après 1 seconde, une fois par morceau.
+  // Une pause volontaire ne déclenche jamais de fenêtre. La comparaison reste libre.
   const previewEndSeen=new Set();
-  const autoPaywallKey='tb_paywall_auto_day';
+  const previewPromptSeen=new Set();
+  const autoPaywallKey='tb_paywall_auto_song:';
+  function promptAlreadyShown(jobId){
+    if(previewPromptSeen.has(jobId))return true;
+    try{return localStorage.getItem(autoPaywallKey+jobId)==='1';}catch{return false;}
+  }
   function previewEnded(jobId,cta){
-    // Moment de valeur : la demande de note s'affiche dans la page, sous le lecteur.
     window.TablurioRating?.moment(jobId,'listen_end',cta);
-    if(!state.user||(state.user.plan||'free')!=='free'||previewEndSeen.has(jobId))return;
+    if(!state.user||(state.user.plan||'free')!=='free'||!jobId)return;
     if(cta?.closest('.guitar-comparison.is-picking'))return;
-    previewEndSeen.add(jobId);
-    window.tbTrack?.('preview_end');
-    if(!cta?.isConnected)return;
-    const today=new Date().toDateString();
-    let shown=null;try{shown=localStorage.getItem(autoPaywallKey);}catch{}
-    if(shown===today){cta.scrollIntoView({behavior:'smooth',block:'center'});return;}
-    try{localStorage.setItem(autoPaywallKey,today);}catch{}
-    openUnlock(cta,{ended:true});
+    if(!previewEndSeen.has(jobId)){
+      previewEndSeen.add(jobId);
+      window.tbTrack?.('preview_end');
+    }
+    if(!cta?.isConnected||promptAlreadyShown(jobId))return;
+    clearTimeout(previewPromptTimer);
+    previewPromptTimer=setTimeout(async()=>{
+      previewPromptTimer=null;
+      // Ne pas interrompre une nouvelle lecture, un changement de morceau ou une autre fenêtre.
+      if(promptAlreadyShown(jobId)||!cta.isConnected||state.activePage!=='result'||state.resultId!==jobId||
+        state.currentTrack?.id!==jobId||state.currentTrack.song_purchase||
+        !state.user||(state.user.plan||'free')!=='free'||
+        cta.closest('.guitar-comparison.is-picking')||document.querySelector('dialog[open]')||
+        $('result-page').querySelector('.sp-play[aria-label="Mettre en pause"],.sp-play.is-loading,.cmp-listen-ico.is-playing'))return;
+      if(await openUnlock(cta,{ended:true})){
+        previewPromptSeen.add(jobId);
+        try{localStorage.setItem(autoPaywallKey+jobId,'1');}catch{}
+      }
+    },1000);
   }
   window.SongToSheetPreviewEnded=previewEnded;
-  // Pause volontaire pendant l'aperçu (21/12/2026) : 3 comptes sur 4 n'écoutent pas jusqu'au bout et ne voyaient jamais
-  // l'offre. Mêmes règles qu'en fin d'aperçu : comptes gratuits, jamais pendant le choix d'une version, une ouverture
-  // automatique par jour (partagée avec la fin d'aperçu) ; sinon on ne fait rien (pas de défilement sur une simple pause).
-  function previewPaused(jobId,cta){
-    if(!state.user||(state.user.plan||'free')!=='free'||!cta?.isConnected)return;
-    if(cta.closest('.guitar-comparison.is-picking')||cta.closest('.sp-continuation')?.hidden)return;
-    const today=new Date().toDateString();
-    let shown=null;try{shown=localStorage.getItem(autoPaywallKey);}catch{}
-    if(shown===today)return;
-    try{localStorage.setItem(autoPaywallKey,today);}catch{}
-    openUnlock(cta,{ended:false});
-  }
+  // Les lecteurs existants peuvent encore appeler ce hook : une pause n'affiche plus d'offre.
+  function previewPaused(){}
   window.SongToSheetPreviewPaused=previewPaused;
   // Real figures only: songs transcribed this week (shown above a threshold) and free previews left.
   async function fillUnlockStats(){
@@ -2664,7 +2796,11 @@
     syncPricing('annual',dialog);
     renderSongOffer(dialog);
     showUnlockStep(true);
-    window.tbTrack?.('pricing'); // paywall vu : la liste des offres est à l'écran
+    if(dialog.open){
+      if(state.user?.id&&(state.user.plan||'free')==='free'&&state.activePage==='result'&&state.currentTrack?.preview_limit&&!state.currentTrack.song_purchase&&state.currentTrack.id===state.resultId)paywallSurveyContext={userId:state.user.id,jobId:state.resultId};
+      window.tbTrack?.('pricing'); // les prix sont réellement affichés après une action volontaire
+      fillUnlockStats(); // attribution A/B uniquement à ce stade
+    }
   }
 
   // ---- Test « Ce morceau uniquement » à 4,99 € (lib/song-purchase.js) ----
@@ -2673,11 +2809,10 @@
   function songCard(){
     const price=euros(state.songOffer?.song?.price||4.99);
     return `<article class="upgrade-card upgrade-song" aria-labelledby="unlock-upgrade-song">
-      <span class="upgrade-card-badge upgrade-song-badge">Sans abonnement</span>
       <div class="upgrade-plan-heading"><h2 id="unlock-upgrade-song">Ce morceau uniquement</h2></div>
       <p class="upgrade-description">Pour jouer ce titre, sans t’engager.</p>
       <div class="upgrade-price"><strong>${price}</strong><span>une fois</span></div>
-      <p class="upgrade-charge">Paiement unique · aucun abonnement</p>
+      <p class="upgrade-charge">${L("Paiement unique · sans abonnement","One-time payment · no subscription")}</p>
       <p class="upgrade-limit">Le morceau entier, pour la version choisie</p>
       <ul class="upgrade-features">
         <li><span class="upgrade-feature-mark" aria-hidden="true">✓</span><span class="upgrade-sr">Inclus – </span><span>Tout le morceau, de la première à la dernière note</span></li>
@@ -2720,6 +2855,7 @@
     }catch{}
   }
   async function songCheckout(link){
+    paywallSurveyContext=null;
     const preview=state.songOffer?.preview||state.currentTrack?.id;
     if(!preview)return;
     link.setAttribute('aria-busy','true');
@@ -2842,6 +2978,8 @@
     // Retour visuel immédiat : le bouton montre qu'il travaille (recherche Spotify/Deezer, session…).
     button.disabled=true;button.setAttribute('aria-busy','true');
     try{
+      await sessionReady;
+      if(freeLimitReached()){showFreeLimit();return;}
       if(state.heroMode==='link'){
         const value=$('hero-link').value.trim();if(!value)throw new Error('Colle un lien musical ou importe un audio.');
         const audioSource=window.SongToSheetAudioSource;
@@ -2875,6 +3013,7 @@
     catch(e){toast(e.message||'Import impossible.',true);}
   }
   function openTrackDraft(draft){
+    if(freeLimitReached()){showFreeLimit();return;}
     if(!state.user)state.guestStudio=true;
     startApp('create');
     trackWizard.prefill(draft);
@@ -2889,7 +3028,8 @@
     });
   }
   function adminDirect(){try{return localStorage.getItem('tb-admin-direct')==='1';}catch{return false;}}
-  async function submitTrack({file,audioUrl,title,instrument,format,source,capo,guitarGoal,guitarPresence,excerpt,authorized},setStatus){
+  async function submitTrack({file,audioUrl,title,instrument,format,source,capo,guitarGoal,guitarPresence,guitarSound,excerpt,authorized},setStatus){
+    if(freeLimitReached()){showFreeLimit();return;}
     setStatus(audioUrl?'Mise en file du lien audio…':'Préparation de l’envoi…');
     let id,queued=false;
     try{
@@ -2897,7 +3037,7 @@
       const guidance=guitarGoal?{guitar_goal:guitarGoal,guitar_presence:guitarPresence}:{};
       // Admin: whole song straight away only when "Morceau entier direct" is ticked.
       const direct=state.user?.role==='admin'&&adminDirect()?{direct:true}:{};
-      const result=await post('/api/track',{action:'begin',title,authorized,instrument,format,source,capo,excerpt,...guidance,...input,...direct});
+      const result=await post('/api/track',{action:'begin',title,authorized,instrument,format,source,capo,excerpt,...(instrument==='guitare'?{guitar_sound:guitarSound||'studio'}:{}),...guidance,...input,...direct});
       id=result.id;
       window.tbTrack?.('preview');
       if(!audioUrl){
@@ -3009,10 +3149,17 @@
       toast('Un nouveau code vient d’être envoyé.');
     }catch(error){codeError(error.message||'Impossible d’envoyer le code.');}
   }
-  // Free previews used up: the offers page, with the reason.
-  function showFreeLimit(message){
-    state.upgradeNotice={message:`${window.TablurioI18n?window.TablurioI18n.t(message):message} ${L('Choisis une offre pour générer tes morceaux en entier, dès 10 € par mois.','Choose a plan to generate your songs in full, from €10 a month.')}`};
-    go('/upgrade');
+  // No automatic redirect or new transcription when the free allowance is used up.
+  function freeLimitReached(){return state.user?.role!=='admin'&&state.user?.plan==='free'&&state.user?.free_previews_left===0;}
+  function showFreeLimit(){
+    if(state.user?.plan==='free')state.user.free_previews_left=0;
+    const dialog=$('free-limit-dialog');
+    $('free-limit-title').textContent=L('Tes 3 aperçus gratuits sont utilisés','You have used your 3 free previews');
+    $('free-limit-text').textContent=L('Tu peux toujours retrouver tes morceaux dans ta bibliothèque. Pour générer de nouveaux morceaux, choisis une formule.','Your songs are still in your library. Choose a plan to generate new songs.');
+    $('free-limit-later').textContent=L('Plus tard','Not now');
+    $('free-limit-offers').textContent=L('Voir les offres','View plans');
+    if(!dialog.open)dialog.showModal();
+    $('free-limit-title').focus({preventScroll:true});
   }
   async function revealDemo(id){
     if(!state.user){go('/inscription');return;}
@@ -3024,7 +3171,7 @@
         state.file=null;$('workspace-file').value='';
         $('workspace-file-name').textContent='Glisse un fichier ici, ou clique pour choisir';
         startApp('create');
-        trackWizard.prefill({instrument:job.instrument,name:job.title,file:null});
+        trackWizard.prefill({instrument:job.instrument,guitarSound:job.guitar_sound,name:job.title,file:null});
         rememberTrackLink();
         toast('Importe l’audio original pour lancer la transcription réelle.');
         return;
@@ -3070,11 +3217,11 @@
   }
   const trackStages={
     queue:['En file d’attente','Ton morceau sera traité dès que le moteur sera disponible.',-1,0],
-    audio:['Récupération de l’audio','',0,8],
-    decode:['Préparation de l’audio','',1,20],
-    isolate:['Séparation des pistes','',1,32],
-    detect:['Détection des notes','',2,58],
-    arrange:['Écriture du relevé','',3,78],
+    audio:['Récupération de l’audio','Le moteur récupère le morceau pour préparer l’analyse.',0,8],
+    decode:['Préparation de l’audio','Le signal audio est préparé pour la transcription.',1,20],
+    isolate:['Séparation des pistes','Le moteur isole les différents éléments du morceau.',1,32],
+    detect:['Détection des notes','L’IA identifie les hauteurs, attaques et durées des notes.',2,58],
+    arrange:['Écriture du relevé','Les notes sont arrangées dans le format musical choisi.',3,78],
     judge:['Comparaison des versions','Le juge compare les notes de chaque version au morceau.',3,89],
     cached:['Relevé déjà calculé','',3,88],
     pdf:['Préparation du PDF','Le relevé est disponible à l’écoute.',3,94],
@@ -3097,6 +3244,40 @@
     finalize:['Finalisation de l’aperçu'],
     processing:['Analyse du morceau']
   };
+
+  const trackMotionIcons=['<path d="M10 13a5 5 0 0 0 7 .3l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.3l-3 3a5 5 0 0 0 7 7l2-2"/>','<path d="M3 12v2m4-7v12m5-16v20m5-15v10m4-6v2"/>','<path d="M4 20V4m4 12V9m4 9V6m4 8V3m4 17V9"/>','<path d="M4 5h16M4 9h16M4 13h16M4 17h16M4 21h16"/><path d="M9 5v8m6 0v8" stroke-width="3"/>'];
+  const trackMotionIcon=(i,done)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(done?'<path d="m5 12 4 4L19 6"/>':trackMotionIcons[i])+'</svg>';
+  const trackMotion=(()=>{
+    let root=null,c=null,ctx=null,W=0,H=0,dpr=1,raf=0,mode='queue',previous='queue',started=0,last=0,format='tablature',instrument='guitare',observer=null;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=x=>1-Math.pow(1-clamp(x),3),smooth=x=>clamp(x)*clamp(x)*(3-2*clamp(x));const mix=(a,b,t)=>a+(b-a)*t;const TAU=Math.PI*2;
+const rand=i=>{let v=Math.sin(i*12.9898+78.233)*43758.5453;return v-Math.floor(v)};
+const violet='#8959e9',dark='#6c42c7';
+function line(x1,y1,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function rr(x,y,w,h,r,fill,stroke){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function txt(s,x,y,size,color,align='left',weight=500){ctx.font=weight+' '+size+'px Inter,Segoe UI,sans-serif';ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,x,y)}
+function dot(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=fill;ctx.fill()}
+function glow(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#a780ff00');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
+function scan(x,y1,y2){ctx.shadowBlur=14;ctx.shadowColor='#9b6aff';line(x,y1,x,y2,'#aa7bff',1.5);ctx.shadowBlur=0;dot(x,y1,3,'#b68bff');dot(x,y2,3,'#b68bff')}
+function wave(t,p){const base=ctx.globalAlpha;const cy=H*.49,w=Math.min(W*.79,660),x=(W-w)/2,n=Math.min(86,Math.floor(w/5));glow(W/2,cy,145,'#b58cff35');line(x,cy,x+w,cy,'#d7c6f3');for(let i=0;i<n;i++){const u=i/(n-1),env=Math.pow(Math.sin(Math.PI*u),.58),v=(.19+.45*rand(i+8)+.22*Math.sin(i*.47)**2)*env;const motion=.76+.24*Math.sin(t*5+i*.53);const h=6+v*Math.min(158,H*.60)*motion;const a=.28+.70*smooth((p*1.12-u+.08)*8);ctx.globalAlpha=base*a;const g=ctx.createLinearGradient(0,cy-h/2,0,cy+h/2);g.addColorStop(0,'#c7a8ff');g.addColorStop(.5,'#8554e8');g.addColorStop(1,'#b18af6');rr(x+i*w/(n-1)-2,cy-h/2,4,h,2,g)}ctx.globalAlpha=base;scan(x+w*clamp(p),cy-78,cy+78);for(let i=0;i<5;i++){const u=i/4;txt(['Début','','','','Fin'][i],x+w*u,cy+Math.min(100,H*.32),10,'#a396b4','center')}}
+const pitches=[7,10,14,10,8,12,16,12,7,10,15,12,9,13,16,10,8,12,14,11,7,10,13,9];
+function spectrum(t,p){const x=W*(W<420?.18:.12),w=W*(W<420?.70:.76),y=H*.22,h=H*.52,cols=54,rows=24;glow(W*.5,H*.5,190,'#b991ff29');rr(x-3,y-3,w+6,h+6,10,'#fdfbff','#e4d8f6');for(let r=0;r<rows;r++){for(let j=0;j<cols;j++){const u=j/(cols-1),note=pitches[Math.floor(u*23)],r1=rows-1-note;let intensity=Math.exp(-Math.abs(r-r1)*.52)*.85+Math.exp(-Math.abs(r-r1+6)*.8)*.45+rand(j*rows+r)*.16;intensity*=.75+.25*Math.sin(j*.7)**2;const a=.12+.88*smooth((p*1.15-u+.1)*10);ctx.fillStyle='rgba('+Math.round(mix(191,103,intensity))+','+Math.round(mix(158,55,intensity))+','+Math.round(mix(249,202,intensity))+','+(intensity*a)+')';ctx.fillRect(x+j*w/cols,y+r*h/rows,w/cols-.5,h/rows-.5)}}for(let i=0;i<4;i++){const yy=y+i*h/3;txt(['Aigus','', '', 'Graves'][i],x-8,yy,9,'#a99ab9','right')}scan(x+w*p,y-7,y+h+7)}
+function notes(t,p){const base=ctx.globalAlpha;const x=W*(W<420?.17:.12),y=H*.22,w=W*(W<420?.71:.76),h=H*.52;rr(x-8,y-7,w+16,h+14,12,'#fcfaff','#e9dff5');for(let r=0;r<13;r++){let yy=y+r*h/12;line(x,yy,x+w,yy,r%4===0?'#d8c8ed':'#ede7f4');if(r%4===0)txt(['Mi','Do','Sol','Mi'][r/4],x-14,yy,10,'#a495b5','right')}for(let j=0;j<13;j++)line(x+j*w/12,y,x+j*w/12,y+h,'#ece5f5');for(let i=0;i<24;i++){let u=i/24,px=x+u*w,py=y+h-(pitches[i]-5)/13*h;let a=ease((p*1.12-u+.10)*9);if(a<=0)continue;ctx.globalAlpha=base*a;let ww=w/24*(.55+rand(i)*.56);ctx.shadowBlur=9;ctx.shadowColor='#ac82f777';rr(px,py-5,ww,10,4,i%4===0?'#6e46d7':'#a984f3');ctx.shadowBlur=0;ctx.globalAlpha=base}scan(x+w*p,y-7,y+h+7)}
+const frets=[0,2,3,2,0,3,5,3,0,2,5,3,1,3,5,2,0,3,4,2,0,2,3,1],strings=[4,3,2,3,4,2,1,2,4,3,1,2,3,2,1,3,4,2,1,3,4,3,2,3];
+function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.83,690),x=(W-w)/2,y=H*.5-45,space=Math.min(20,H*.075);ctx.shadowColor='#7653b225';ctx.shadowBlur=22;ctx.shadowOffsetY=10;rr(x-13,y-35,w+26,6*space+65,14,'#fff','#e8dff3');ctx.shadowBlur=0;ctx.shadowOffsetY=0;txt('TABLATURE',x+3,y-21,10,'#9b86be','left',700);txt('GUITARE · 6 CORDES',x+w-3,y-21,9,'#b4a6c4','right',600);for(let i=0;i<6;i++){let yy=y+i*space;txt(['e','B','G','D','A','E'][i],x+4,yy,11,'#92849f','left',650);line(x+19,yy,x+w-5,yy,'#d9d2e3',1)}const pad=27,usable=w-pad-12;for(let i=0;i<4;i++)line(x+pad+i*usable/3,y,x+pad+i*usable/3,y+5*space,'#d1c6df',1);for(let i=0;i<24;i++){if(W<310&&i%3||W>=310&&W<480&&i%2)continue;let u=i/24,a=ease((p*1.14-u+.06)*12);if(!a)continue;const px=x+pad+7+u*(usable-12),py=y+strings[i]*space;ctx.globalAlpha=base*a;rr(px-7,py-8,14,16,3,complete?'#fff':i===Math.floor(p*24)?'#eee4ff':'#fff');txt(String(frets[i]),px,py,12,complete?'#3e2d56':'#7547d1','center',700);ctx.globalAlpha=base}if(!complete)scan(x+pad+usable*p,y-7,y+5*space+7)}
+
+    function queue(t){let x=W/2,y=H/2,r=38;glow(x,y,120,'#bf9aff38');for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x,y,r+i*13,0,TAU);ctx.strokeStyle='rgba(137,89,233,'+(.22-i*.05)+')';ctx.lineWidth=1;ctx.stroke()}for(let i=0;i<3;i++){const a=t*.8+i*TAU/3;dot(x+Math.cos(a)*(r+13),y+Math.sin(a)*(r+13),3,'#9b69f2')}for(let i=0;i<5;i++){const h=12+17*Math.sin((i+1)*1.3)**2;rr(x-23+i*10,y-h/2,6,h,3,'#a576ed')}}
+    function isolate(t,p){const w=W*.72,x=(W-w)/2;for(let lane=0;lane<3;lane++){let cy=H*.30+lane*H*.20;rr(x-8,cy-19,w+16,38,9,'#ffffffaa','#e4d8f6');for(let i=0;i<50;i++){let u=i/49,h=4+24*(.32+.68*rand(i+lane*77))*Math.pow(Math.sin(Math.PI*u),.6)*(.85+.15*Math.sin(t*4+i*.4));rr(x+i*w/49-1.6,cy-h/2,3.2,h,1.6,['#9b72ec','#b59aee','#8050d8'][lane])}}scan(x+w*p,H*.20,H*.80)}
+    function score(t,p){const w=W*.78,x=(W-w)/2,y=H*.48-24,space=12;rr(x-13,y-35,w+26,112,12,'#fff','#e8dff3');txt('PARTITION',x,y-19,10,'#9b86be','left',700);for(let r=0;r<5;r++)line(x,y+r*space,x+w,y+r*space,'#d9d2e3');for(let i=0;i<16;i++){const u=i/16,px=x+15+u*(w-22),py=y+space*(4-(pitches[i]-7)/3);const a=ease((p*1.14-u+.06)*12);if(!a)continue;ctx.save();ctx.globalAlpha*=a;ctx.beginPath();ctx.ellipse(px,py,5,3.5,-.35,0,TAU);ctx.fillStyle='#7046c4';ctx.fill();line(px+4,py,px+4,py-22,'#7046c4',1.4);ctx.restore()}scan(x+w*p,y-7,y+space*4+7)}
+    const labels={queue:'En attente du moteur',audio:'Signal audio',decode:'Analyse fréquentielle',isolate:'Séparation des pistes',detect:'Détection des notes',arrange:'Construction du relevé',judge:'Comparaison des versions',cached:'Relevé existant',pdf:'Mise en page',solo:'Arrangement',finalize:'Finalisation',processing:'Analyse en cours'};
+    function render(m,t,p){if(m==='queue')queue(t);else if(m==='audio')wave(t,p);else if(m==='isolate')isolate(t,p);else if(m==='detect')notes(t,p);else if(['arrange','judge','cached','pdf','solo','finalize'].includes(m)){if(format==='tablature'&&instrument==='guitare')tab(t,p);else score(t,p)}else spectrum(t,p)}
+    function resize(){if(!c||!ctx)return;let r=c.getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,1.75);c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+    function stop(){cancelAnimationFrame(raf);raf=0;observer?.disconnect();observer=null;root=c=ctx=null}
+    function frame(now){raf=0;if(!root?.isConnected||root.closest('.hidden')||document.getElementById('result-page')?.classList.contains('hidden')){stop();return}if(!document.hidden&&W&&H&&now-last>39){last=now;ctx.clearRect(0,0,W,H);const t=(now-started)/1000,p=reduced.matches ? .72 : .22+.77*(t%4.7/4.7);const fade=reduced.matches?1:smooth(t/.65);if(fade<1&&previous!==mode){ctx.save();ctx.globalAlpha=1-fade;render(previous,t,.95);ctx.restore()}ctx.save();ctx.globalAlpha=fade;render(mode,reduced.matches?0:t,p);ctx.restore()}raf=requestAnimationFrame(frame)}
+    function set(progress,stage,job){const node=progress.querySelector('.track-motion');if(!node)return;format=job.format;instrument=job.instrument;if(root!==node){stop();root=node;c=node.querySelector('canvas');ctx=c.getContext('2d');if(!ctx){node.hidden=true;return}mode=previous=stage;started=performance.now();last=0;resize();if(typeof ResizeObserver==='function'){observer=new ResizeObserver(resize);observer.observe(c)}raf=requestAnimationFrame(frame)}else if(stage!==mode){previous=mode;mode=stage;started=performance.now()}node.querySelector('.track-motion-label').textContent=labels[stage]||labels.processing;}
+    return {set,stop};
+  })();
+
   let trackSummaryMarkup,trackProgressMarkup,trackProgressFrame;
   function updateTrackActivity(list,stage,reported){
     const history=Array.isArray(reported)?reported:[];
@@ -3225,6 +3406,29 @@
     watchGuestCta();
     if(job.teaser)renderTeaser(id);
   }
+  // An existing free account keeps the generated guest result, with only one opening measure visible.
+  function showAccountLockedTrack(job,id){
+    stopPlayer();$('result-page').classList.remove('is-score');
+    state.currentTrack=job;window.SongToSheetSongBought=false;
+    const tab=job.format==='tablature',kind=tab?'tablature':'partition',kindEn=tab?'tab':'sheet music';
+    const notation=window.SongToSheetFlow?.placeholderNotation(job.instrument,tab)||'';
+    $('result-content').innerHTML=`<div class="result-hero guest-ready-hero">
+      <span class="guest-ready-badge"><span aria-hidden="true">✓</span> ${L(`Ta ${kind} est prête`,`Your ${kindEn} is ready`)}</span>
+      <h1 class="guest-ready-title" title="${safe(job.title)}">${safe(job.title)}</h1>
+      <p class="result-meta">${instrumentIcon[job.instrument]||'♫'} ${safe(job.instrument)} · ${L('Aperçu verrouillé','Locked preview')}</p>
+    </div><section class="guest-teaser" aria-label="${L('Aperçu verrouillé','Locked preview')}">
+      <div class="guest-teaser-sheet" aria-hidden="true" inert><div id="guest-teaser-score" class="guest-teaser-score"><div class="guest-teaser-fallback" style="filter:blur(7px)">${notation}</div></div></div>
+      <div class="guest-teaser-veil"><div class="guest-teaser-card">
+        <span class="guest-ready-badge" style="background:#f1ebff;color:#4a24b8">🔒 ${L('Aperçus gratuits utilisés','Free previews used')}</span>
+        <h2>${L(`Débloque ta ${kind}`,`Unlock your ${kindEn}`)}</h2>
+        <p>${L('Ton morceau a bien été généré et enregistré dans ta bibliothèque. Tu as utilisé tes 3 aperçus gratuits. Débloque-le pour jouer la suite.','Your song has been generated and saved to your library. You have used your 3 free previews. Unlock it to keep playing.')}</p>
+        ${job.provider!=='YouTube'?`<p>${L('Pour générer le morceau entier, le fichier audio devra être importé à nouveau.','To generate the full song, you will need to import the audio again.')}</p>`:''}
+        <button type="button" class="btn btn-primary guest-teaser-cta" data-unlock="${kind}" data-variant="${safe(job.unlock_variant||'default')}">${L(`Débloquer ma ${kind}`,`Unlock my ${kindEn}`)} ↗</button>
+        <a class="guest-teaser-login" href="/app/bibliotheque" data-nav>${L('Retour à ma bibliothèque','Back to my library')}</a>
+      </div></div>
+    </section>`;
+    renderTeaser(id,true);
+  }
   // Keeps the sign-up action in reach: a bar slides up whenever the card's button is off screen.
   function watchGuestCta(){
     const cta=document.querySelector('.guest-teaser-cta'),bar=$('guest-sticky-cta');
@@ -3250,13 +3454,13 @@
       document.head.append(script);
     });
   }
-  async function renderTeaser(id){
+  async function renderTeaser(id,locked=false){
     const box=$('guest-teaser-score');
     if(!box||!id)return;
     let engraving;
     try{
       const [xml]=await Promise.all([
-        fetch(`/api/track?guest=1&teaser=1&id=${encodeURIComponent(id)}`,{credentials:'same-origin'})
+        fetch(`/api/track?${locked?'locked_teaser=1':'guest=1&teaser=1'}&id=${encodeURIComponent(id)}`,{credentials:'same-origin'})
           .then(r=>r.ok?r.text():Promise.reject(new Error('Aperçu indisponible.'))),
         loadOsmd()]);
       if(!box.isConnected)return;
@@ -3338,8 +3542,13 @@
         }
         clearTimeout(state.poll);state.poll=null;
         cancelAnimationFrame(trackProgressFrame);
+        trackMotion.stop();
         showLockedTrack(j,id);
         return;
+      }
+      if(!guest&&j.preview_locked&&j.status==='completed'){
+        clearInterval(state.poll);state.poll=null;cancelAnimationFrame(trackProgressFrame);trackMotion.stop();
+        showAccountLockedTrack(j,id);return;
       }
       if(guest&&j.status==='failed'){if(guestWaiting.delete(id))window.tbTrack?.('preview_failed');rememberGuestTrack(null);}
       if(j.track){
@@ -3368,14 +3577,16 @@
         if($('track-result-summary')?.dataset.job!==id){
           $('result-content').innerHTML=`<div id="track-result-summary" class="result-hero"></div>
             <section id="track-progress" class="track-progress hidden" aria-label="Progression du relevé">
+              <div class="track-loading-status"><span class="track-loading-dot" aria-hidden="true"></span><span class="track-loading-text">Transcription en cours</span></div>
               <div class="track-progress-heading">
                 <span class="track-progress-spinner" aria-hidden="true"></span>
                 <div class="track-progress-title"><h2 aria-live="polite"></h2>
                   <div class="track-eta" hidden><span class="track-eta-dot" aria-hidden="true"></span><span class="track-eta-text"></span></div></div>
-                <span class="track-progress-percent" aria-hidden="true" hidden></span>
               </div>
+              <div class="track-motion" aria-hidden="true"><canvas></canvas><span class="track-motion-label"></span><span class="track-motion-hint">Visualisation illustrative · Ton relevé s’affichera automatiquement</span></div>
               <p hidden></p>
               <div class="track-progress-timeline">
+                <div class="track-progress-meta"><span>Progression estimée</span><span class="track-progress-percent" aria-hidden="true" hidden></span></div>
                 <div class="track-progress-line" role="progressbar" aria-label="Progression estimée" aria-valuemin="0" aria-valuemax="100"><span></span></div>
                 <ol class="track-progress-steps" aria-label="Étapes du traitement">
                   ${trackMilestones.map(item=>`<li><span aria-hidden="true">·</span>${item}</li>`).join('')}
@@ -3388,7 +3599,9 @@
           $('track-result-summary').dataset.job=id;
           trackSummaryMarkup=trackProgressMarkup=undefined;
         }
-        const access=j.preview_limit?'Aperçu gratuit · 30 s':j.variant?'Morceau entier':'Accès admin';
+        const clipClock=ms=>`${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}`;
+        const optimized=j.preview_limit&&j.effective_excerpt;
+        const access=j.preview_limit?(optimized?`Aperçu gratuit · ${clipClock(optimized.start_ms)}–${clipClock(optimized.end_ms)}`:'Aperçu gratuit · 30 s'):j.variant?'Morceau entier':'Accès admin';
         const meta=`${safe(j.instrument)}${j.capo?` · ${L(`Capo ${j.auto_capo?'conseillé case':'case'} ${j.capo}`,`Capo ${j.auto_capo?'suggested, fret':'fret'} ${j.capo}`)}`:''} · ${access}`;
         const notice=ready?`${fallback}${soloFallback}${j.status==='failed'&&j.error_message?' '+j.error_message:''}`.trim():'';
         const hints={pdf:'À lire et imprimer',musicxml:'Pour un éditeur de partitions',tab:'Pour un éditeur de partitions',mid:'Pour un logiciel de musique'};
@@ -3433,16 +3646,17 @@
         $('track-result-summary').classList.toggle('track-result-waiting',waiting&&!ready);
         if(completed&&state.user?.role==='admin')addAudioReview(j);
         show('track-progress',waiting);
-        if(!waiting)cancelAnimationFrame(trackProgressFrame);
+        if(!waiting){cancelAnimationFrame(trackProgressFrame);trackMotion.stop();}
         if(waiting&&j.preview_limit)runCountdown($('track-progress'),j.eta,j.status==='queued',id,j.queued_seconds);
         else if(!waiting){clearInterval(countdownTimer);countdownTimer=null;etaEnd=null;}
         window.SongToSheetWaitSurvey?.mount($('track-wait-survey'),state.user?.id,waiting&&!ready,id);
         const stage=ready?(j.preview_limit?(j.instrument==='guitare'&&!['chords','original'].includes(j.guitar_goal)?'solo':'finalize'):'pdf'):
           j.status==='queued'?'queue':Object.hasOwn(trackStages,j.stage)?j.stage:'processing';
-        if(waiting)updateTrackActivity($('track-progress').querySelector('.track-activity'),stage,j.stages);
+        if(waiting){updateTrackActivity($('track-progress').querySelector('.track-activity'),stage,j.stages);trackMotion.set($('track-progress'),stage,j);}
         if(waiting&&trackProgressMarkup!==stage){
           const progress=$('track-progress');
           const [label,description,current,percent]=trackStages[stage];
+          progress.querySelector('.track-loading-text').textContent=stage==='queue'?'En attente · Le traitement démarrera automatiquement':'Transcription en cours';
           progress.querySelector('h2').textContent=label;
           const descriptionNode=progress.querySelector('p');
           descriptionNode.textContent=description;
@@ -3452,7 +3666,7 @@
             step.classList.toggle('is-done',index<current);
             if(index===current)step.setAttribute('aria-current','step');
             else step.removeAttribute('aria-current');
-            step.firstElementChild.textContent=index<current?'✓':index===current?'…':'·';
+            step.firstElementChild.innerHTML=trackMotionIcon(index,index<current);
           });
           trackProgressMarkup=stage;
         }
@@ -3483,7 +3697,7 @@
             closePlayer=window.SongToSheetPlayer.mount(root,{
               scoreUrl:rhythm?exportUrl('rhythmtab'):solo?tabUrl:exportUrl('musicxml'),
               midiUrl:exportUrl(rhythm?'rhythmmid':solo?'solomid':'mid'),
-              instrument:j.instrument,sourceDuration:j.duration,previewDuration:j.preview_duration,excerpt:Boolean(j.preview_limit&&j.excerpt),startAt,tabUrl:solo||chords?null:tabUrl,
+              instrument:j.instrument,guitarSound:j.guitar_sound,sourceDuration:j.duration,previewDuration:j.preview_duration,excerpt:Boolean(j.preview_limit&&j.excerpt),startAt,tabUrl:solo||chords?null:tabUrl,
               tabMidiUrl:!solo&&!chords&&j.downloads.includes('tabmid')?exportUrl('tabmid'):null,
                 preferTab:chords||solo||tab,findEntry:j.instrument==='guitare'&&!chords,
                 entryMidiUrl:solo?exportUrl('mid'):null,soloSustain:solo,accompaniment:chords,
@@ -3587,7 +3801,6 @@
         await refresh();
         return;
       }catch(error){
-        if(error.status===402&&error.body?.reason==='free_limit'){rememberGuestTrack(null);await refresh();showFreeLimit(error.message);return;}
         if(error.status!==404)throw error;
         rememberGuestTrack(null);
         toast(error.message,true);
@@ -3649,8 +3862,31 @@
       if(cycle)syncPricing(cycle.dataset.cycle,unlockDialog);
     });
     unlockDialog.addEventListener('close',()=>{
-      if(!unlockDialog.open&&unlockTrigger?.isConnected)unlockTrigger.focus({preventScroll:true});
+      if(unlockDialog.open)return;
+      if(unlockTrigger?.isConnected)unlockTrigger.focus({preventScroll:true});
+      const ctx=unlockDialog.classList.contains('has-offers')?paywallSurveyContext:null;
+      paywallSurveyContext=null;
+      const epoch=++paywallSurveyEpoch;
+      if(ctx)setTimeout(()=>maybePaywallSurvey(ctx,epoch),250);
     });
+    const survey=$('paywall-survey'),surveyForm=$('paywall-survey-form'),surveySubmit=$('paywall-survey-submit');
+    $('paywall-survey-close').onclick=$('paywall-survey-skip').onclick=()=>survey.close();
+    surveyForm.addEventListener('change',()=>{surveySubmit.disabled=false;});
+    surveyForm.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const reason=new FormData(surveyForm).get('reason');
+      if(!reason||surveySubmit.disabled||survey.dataset.account!==state.user?.id)return;
+      surveySubmit.disabled=true;$('paywall-survey-error').hidden=true;
+      try{
+        const result=await post('/api/health?route=paywall-feedback',{reason});
+        if(!result.ok)throw Error('not saved');
+        survey.close();toast(L('Merci pour ton retour !','Thanks for your feedback!'));
+      }catch{
+        $('paywall-survey-error').textContent=L('Impossible d’enregistrer ton retour. Réessaie ou ferme la fenêtre.','Could not save your feedback. Try again or close this window.');
+        $('paywall-survey-error').hidden=false;surveySubmit.disabled=false;
+      }
+    });
+    survey.addEventListener('close',()=>{if(unlockTrigger?.isConnected)unlockTrigger.focus({preventScroll:true});});
     document.addEventListener('click',async(e)=>{
       const song=e.target.closest('[data-song-checkout]');
       if(song){e.preventDefault();if(song.getAttribute('aria-busy')!=='true')await songCheckout(song);return;}
@@ -3744,10 +3980,30 @@
     $('auth-code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)submitVerifyStep();});
     $('auth-resend').addEventListener('click',()=>resendVerifyCode());
     $('auth-change').addEventListener('click',()=>logout().then(()=>go('/inscription')));
+    $('free-limit-dialog').addEventListener('click',e=>{if(e.target.closest('[data-free-limit-close]'))$('free-limit-dialog').close();});
+    $('free-limit-offers').addEventListener('click',()=>{$('free-limit-dialog').close();go('/upgrade');});
     $('code-form').addEventListener('submit',submitCode);
     $('code-secondary').addEventListener('click',codeSecondary);
-    $('code-dialog').addEventListener('click',e=>{if(e.target.closest('[data-code-close]')||e.target===$('code-dialog'))$('code-dialog').close();});
+    $('code-dialog').addEventListener('click',e=>{if(e.target.closest('[data-code-close]')||(codeState.mode!=='forgot'&&e.target===$('code-dialog')))$('code-dialog').close();});
+    $('code-dialog').addEventListener('cancel',e=>{if(codeState.mode==='forgot')e.preventDefault();});
     $('auth-forgot').addEventListener('click',()=>openCodeDialog('forgot'));
+    $('code-input').addEventListener('paste',e=>{
+      const pasted=e.clipboardData?.getData('text/plain');
+      if(!pasted)return;
+      const digits=pasted.replace(/\D/g,'');
+      if(!digits)return;
+      e.preventDefault();
+      const field=e.target;
+      // Normalize before maxlength can truncate a code copied with spaces.
+      if(digits.length>=6){
+        field.value=digits.slice(0,6);
+      }else{
+        const start=field.selectionStart??field.value.length,end=field.selectionEnd??start;
+        const insert=digits.slice(0,Math.max(0,6-(field.value.length-(end-start))));
+        field.setRangeText(insert,start,end,'end');
+      }
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+    });
     $('code-input').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);});
     $('welcome-dialog').addEventListener('click',e=>{
       const dialog=$('welcome-dialog');

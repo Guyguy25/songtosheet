@@ -73,14 +73,9 @@
 
 /* ---------- Mobile : choisir sa version en une étape claire ----------
    Desktop inchangé : ces éléments n'existent visuellement que sous 720 px. */
-.cmp-steps,.cmp-intro,.cmp-tabs,.cmp-meters,.cmp-listen,.cmp-cta { display:none; }
+.cmp-intro,.cmp-tabs,.cmp-meters,.cmp-listen,.cmp-cta { display:none; }
 @media (max-width: 720px) {
   .guitar-comparison.is-picking { margin-top:0; }
-  .guitar-comparison.is-picking .cmp-steps { display:flex; gap:6px; margin:0 0 16px; padding:0; list-style:none; }
-  .cmp-steps li { flex:1; display:flex; align-items:center; gap:6px; padding-bottom:9px; border-bottom:3px solid #e8e3f3; color:#6f6880; font-size:12px; }
-  .cmp-steps li span { width:18px; height:18px; flex:none; display:grid; place-items:center; border-radius:50%; background:#e8e3f3; font-size:11px; font-weight:750; }
-  .cmp-steps li.is-on { border-color:#6d48d2; color:#1d1733; font-weight:650; }
-  .cmp-steps li.is-on span { background:#6d48d2; color:#fff; }
   .guitar-comparison.is-picking > h2 { display:none; }
   .guitar-comparison.is-picking .cmp-intro { display:block; }
   .cmp-intro h2 { margin:0 0 4px; text-align:left; font-size:20px; line-height:1.25; }

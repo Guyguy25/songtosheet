@@ -136,6 +136,11 @@
           <button type="button" data-view="score" aria-pressed="false">Partition</button>
           <button type="button" data-view="roll" aria-pressed="false">Piano roll</button>
         </div>`:''}
+        <div class="sp-zoom" role="group" aria-label="Zoom de la partition">
+          <button type="button" data-zoom="-1" aria-label="Réduire la partition" title="Réduire la partition"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.3 15.3 20.5 20.5M7.8 10.5h5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <span>Zoom</span>
+          <button type="button" data-zoom="1" aria-label="Agrandir la partition" title="Agrandir la partition"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.3 15.3 20.5 20.5M7.8 10.5h5.4M10.5 7.8v5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
         <div class="sp-tools">
           <span class="sp-instrument" hidden></span>
           ${tabUrl?'<label class="sp-kind"><span class="sp-sr">Notation</span><select><option value="score">Partition</option><option value="tab">Tablature</option></select></label>':''}
@@ -151,10 +156,6 @@
               <button type="button" data-tempo-scale="1" aria-pressed="true" aria-label="Tempo original" title="Tempo original">×1</button>
               <button type="button" data-tempo-scale="2" aria-pressed="false" aria-label="Double tempo" title="Double tempo · Modifie la notation, pas la vitesse de lecture">×2</button>
             </div>
-          </div>
-          <div class="sp-zoom" role="group" aria-label="Zoom de la partition">
-            <button type="button" data-zoom="-1" aria-label="Réduire la partition">−</button>
-            <button type="button" data-zoom="1" aria-label="Agrandir la partition">+</button>
           </div>
           <button type="button" class="sp-full" aria-label="Plein écran" title="Plein écran">⛶</button>
         </div>
@@ -776,7 +777,7 @@
           get('.sp-continuation-label p').textContent='Starter inclut 1 morceau entier toutes les 24 h. Passe au Pro pour ne pas attendre.';
         }else if(bought){
           get('.sp-continuation-label strong').textContent='Tu as débloqué ce morceau';
-          get('.sp-continuation-label p').textContent='Choisis ta version puis génère la suite : elle est prête en général en moins d’une minute.';
+          get('.sp-continuation-label p').textContent='Génère la suite quand tu veux : elle est prête en général en moins d’une minute.';
         }else if(paid){
           get('.sp-continuation-label strong').textContent='Le morceau entier est inclus dans ton abonnement';
           get('.sp-continuation-label p').textContent='Génère la suite quand tu veux : elle est prête en général en moins d’une minute.';

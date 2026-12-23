@@ -10,6 +10,8 @@
 .sp-tabs button[aria-pressed="true"]{background:#f5efff;color:#211531}
 .score-player select option{background:#211a2d;color:#f5efff}
 .sp-zoom button,.score-player .sp-full{font-size:16px;padding-inline:8px}
+.sp-zoom span{font-size:12.5px;font-weight:650}
+.sp-zoom svg{display:block}
 .sp-sheet{min-height:160px;overflow-x:auto;background:#fff;color:#221b2b;position:relative;overscroll-behavior-inline:contain}
 .sp-sheet>p,.sp-roll-scroll>p{margin:0;padding:18px;font-size:13px}
 .sp-engraving{position:relative;min-width:0;padding:10px 8px}

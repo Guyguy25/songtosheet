@@ -214,6 +214,8 @@ window.TABLURIO_EN={
 "Affichage": "Display",
 "Afficher le menu": "Show menu",
 "Agrandir la partition": "Enlarge the sheet music",
+"Agrandir la tablature": "Enlarge the tab",
+"Réduire la tablature": "Shrink the tab",
 "Ailleurs": "Elsewhere",
 "Ajoute le fichier audio du morceau.": "Add the song’s audio file.",
 "Ajoute ta musique.": "Add your music.",

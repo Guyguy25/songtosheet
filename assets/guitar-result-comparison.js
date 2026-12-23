@@ -339,20 +339,6 @@
           }
         };
       }
-      if (!piano && window.SongToSheetMeter) {
-        // Notation only: the bar lines and the note values written, the sound stays the same.
-        const meterChoice = add(row('Mesure'), 'select', 'score-meter');
-        meterChoice.setAttribute('aria-label', 'Mesure de la tablature');
-        for (const [value, label] of [['auto', 'Auto (détectée)'], ...window.SongToSheetMeter.METERS
-          .map(meter => [meter.join('/'), meter.join('/')])]) {
-          const option = add(meterChoice, 'option', '', label);
-          option.value = value;
-        }
-        meterChoice.onchange = () => {
-          const meter = meterChoice.value === 'auto' ? null : meterChoice.value.split('/').map(Number);
-          for (const card of cards) card.player?.setNotation?.({meter});
-        };
-      }
       const back = add(tools, 'button', 'guitar-comparison-back', 'Comparer les versions');
       back.type = 'button';
       back.hidden = true;

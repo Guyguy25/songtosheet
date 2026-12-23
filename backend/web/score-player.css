@@ -154,6 +154,4 @@
 @keyframes sp-song-bar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){.sp-song-spinner,.sp-song-bar i{animation-duration:3s}}
 
-/* Notation: meter (the sound does not change) */
-.sp-meter select{max-width:150px}
 .sp-tools{flex-wrap:wrap;min-width:0;max-width:100%}

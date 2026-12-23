@@ -143,7 +143,6 @@
             <button type="button" class="sp-voice-toggle" aria-pressed="true" title="Retirer la voix isolée pendant l’écoute">Voix</button>
             <input class="sp-voice-volume" type="range" min="0" max="100" step="1" value="65" aria-label="Volume de la voix · 65 %">
           </div>`:''}
-          <label class="sp-meter" hidden><span class="sp-sr">Mesure de la notation</span><select title="Mesure de la notation (sans changer le son)"></select></label>
           <button type="button" class="sp-full" aria-label="Plein écran" title="Plein écran">⛶</button>
         </div>
       </div>
@@ -194,9 +193,6 @@
     const keyboard=get('.sp-keyboard');
     const speed=get('.sp-speed select'),restart=get('.sp-restart'),kind=get('.sp-kind select');
     const zoomButtons=[...root.querySelectorAll('[data-zoom]')];
-    const meterLabel=get('.sp-meter'),meterSelect=get('.sp-meter select');
-    // Notation only (the sound and the cursor timing stay the same): the meter written.
-    let notationMeter=null;
     const full=get('.sp-full');
     const instrumentBadge=get('.sp-instrument'),audioCredit=get('.sp-audio-credit');
     const profile=guitar&&guitarSound==='nylon'?nylonProfile:soundProfiles[instrument];
@@ -593,17 +589,6 @@
 
     const xml=new Map();
     let tabMidi;
-    function writtenNotation(source){
-      const tool=window.SongToSheetMeter,info=tool?.inspect(source);
-      meterLabel.hidden=!info;
-      if(!info)return source;
-      const auto=info.meter.join('/');
-      meterSelect.replaceChildren(...[['auto',`Mesure auto · ${auto}`],...tool.METERS.map(meter=>[meter.join('/'),meter.join('/')])]
-        .map(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;return option;}));
-      meterSelect.value=notationMeter?notationMeter.join('/'):'auto';
-      if(!notationMeter)return source;
-      return tool.transform(source,{meter:notationMeter,scale:1})||source;
-    }
     function loadXml(url){
       if(!xml.has(url))xml.set(url,read(url,signal).catch(error=>{xml.delete(url);throw error;}));
       return xml.get(url);
@@ -796,14 +781,12 @@
         onNotation?.(source);
         scoreLine=null;
         engraving.replaceChildren();
-        const shown=writtenNotation(source);
         const display=new window.opensheetmusicdisplay.OpenSheetMusicDisplay(engraving,{
           backend:'svg',autoResize:false,drawTitle:false,drawSubtitle:false,drawComposer:false,drawCredits:false,
-          // A re-barred notation has lost its beams: let the engraver group the notes by beat.
-          autoBeam:shown!==source,
+          autoBeam:false,
           cursorsOptions:[{type:0,color:'#7549eb',alpha:.48,follow:false}]
         });
-        await display.load(guitar&&url===scoreUrl?guitarNotation(shown):shown);
+        await display.load(guitar&&url===scoreUrl?guitarNotation(source):source);
         if(current!==loadId||signal.aborted||sheet.hidden)return;
         score=display;score.Zoom=zoom;score.render();
         scoreSystems=mapScore(display);activeSystem=null;
@@ -831,10 +814,6 @@
       drawSheet();
     };
     if(kind)kind.onchange=()=>{drawSheet();selectSound();};
-    meterSelect.onchange=()=>{
-      notationMeter=meterSelect.value==='auto'?null:meterSelect.value.split('/').map(Number);
-      drawSheet();
-    };
     full.onclick=()=>{const action=document.fullscreenElement===root?document.exitFullscreen():root.requestFullscreen();action.catch(()=>{});};
     let width=0,rollWidth=0;
     const observer=new ResizeObserver(()=>{
@@ -888,11 +867,6 @@
     dispose.pause=pause;
     dispose.playing=()=>playing;
     dispose.setVocals=setVocals;
-    dispose.setNotation=({meter}={})=>{
-      if(meter!==undefined)notationMeter=meter;
-      drawSheet();
-    };
-    dispose.notation=()=>({meter:notationMeter});
     dispose.setZoom=value=>{
       const next=Math.min(1.7,Math.max(.65,value));
       if(next===zoom)return;

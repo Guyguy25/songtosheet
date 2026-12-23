@@ -705,6 +705,36 @@
 @media(max-width:600px){#track-progress{border-radius:18px;padding-top:17px}#track-progress .track-motion{height:250px;border-radius:14px}#track-progress .track-progress-title{align-items:flex-start;flex-wrap:wrap}#track-progress .track-progress-steps li{font-size:11px}.track-motion-label,.track-motion-hint{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#track-progress .track-progress-line:not([aria-valuenow])>span{animation:none}}
 
+/* Clear, responsive loading status */
+#track-progress .track-loading-status{display:flex;align-items:center;gap:8px;color:#7149c2;font-weight:700;font-size:12px;line-height:1.35;margin:0 0 12px}
+#track-progress .track-loading-dot{position:relative;display:inline-block;width:8px;height:8px;border-radius:50%;background:#8855e9;flex:none}
+#track-progress .track-loading-dot:after{position:absolute;content:"";inset:-4px;border:1.5px solid #a68af0;border-radius:50%;animation:tb-loading-pulse 2.4s ease-out infinite}
+@keyframes tb-loading-pulse{0%{transform:scale(.75);opacity:1}90%,100%{transform:scale(1.7);opacity:0}}
+#track-progress .track-progress-heading{display:block;margin:0 0 16px}
+#track-progress .track-progress-title{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px 12px}
+#track-progress .track-progress-title h2{flex:1 1 270px;min-width:0;overflow-wrap:anywhere}
+#track-progress .track-eta{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#track-progress .track-progress-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 7px;font-size:11px;color:#70657f;line-height:1.4}
+#track-progress .track-progress-percent{font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+#track-progress .track-progress-line{margin-bottom:18px}
+#track-progress .track-motion-hint{color:#76668c;line-height:1.35}
+#track-progress .track-progress-steps li{min-width:0;overflow-wrap:anywhere}
+#track-progress .track-eta[hidden],#track-progress .track-progress-percent[hidden],#track-progress .track-motion[hidden]{display:none!important}
+@media(max-width:600px){
+  #track-result-summary.track-result-waiting{padding:15px 16px}
+  #track-progress{padding:16px 12px 18px;overflow:hidden}
+  #track-progress .track-progress-title h2{flex:1 1 100%;font-size:clamp(18px,5.3vw,23px)}
+  #track-progress .track-motion{height:clamp(208px,65vw,250px);margin-bottom:12px}
+  #track-progress .track-progress-steps li{font-size:10px;padding-inline:0;gap:6px}
+  #track-progress .track-progress-steps li>span{width:32px;height:32px}
+  #track-progress .track-loading-status{font-size:11px;margin-bottom:10px}
+  #track-progress .track-progress-meta{font-size:10px}
+  #track-progress .track-motion-label{left:10px;top:11px}
+  #track-progress .track-motion-hint{bottom:9px}
+}
+@media(prefers-reduced-motion:reduce){#track-progress .track-loading-dot:after{animation:none}}
+
+
 .track-result-waiting h1{font-size:clamp(20px,4vw,27px);margin:5px 0 6px;overflow-wrap:anywhere}
 .track-result-waiting .result-meta{margin-block:3px}
 .wait-survey{width:min(100%,540px);margin:16px auto 24px;color:#32264a;text-align:left}
@@ -3148,10 +3178,10 @@ function glow(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addCo
 function scan(x,y1,y2){ctx.shadowBlur=14;ctx.shadowColor='#9b6aff';line(x,y1,x,y2,'#aa7bff',1.5);ctx.shadowBlur=0;dot(x,y1,3,'#b68bff');dot(x,y2,3,'#b68bff')}
 function wave(t,p){const base=ctx.globalAlpha;const cy=H*.49,w=Math.min(W*.79,660),x=(W-w)/2,n=Math.min(86,Math.floor(w/5));glow(W/2,cy,145,'#b58cff35');line(x,cy,x+w,cy,'#d7c6f3');for(let i=0;i<n;i++){const u=i/(n-1),env=Math.pow(Math.sin(Math.PI*u),.58),v=(.19+.45*rand(i+8)+.22*Math.sin(i*.47)**2)*env;const motion=.76+.24*Math.sin(t*5+i*.53);const h=6+v*Math.min(158,H*.60)*motion;const a=.28+.70*smooth((p*1.12-u+.08)*8);ctx.globalAlpha=base*a;const g=ctx.createLinearGradient(0,cy-h/2,0,cy+h/2);g.addColorStop(0,'#c7a8ff');g.addColorStop(.5,'#8554e8');g.addColorStop(1,'#b18af6');rr(x+i*w/(n-1)-2,cy-h/2,4,h,2,g)}ctx.globalAlpha=base;scan(x+w*clamp(p),cy-78,cy+78);for(let i=0;i<5;i++){const u=i/4;txt(['Début','','','','Fin'][i],x+w*u,cy+Math.min(100,H*.32),10,'#a396b4','center')}}
 const pitches=[7,10,14,10,8,12,16,12,7,10,15,12,9,13,16,10,8,12,14,11,7,10,13,9];
-function spectrum(t,p){const x=W*.12,w=W*.76,y=H*.22,h=H*.56,cols=54,rows=24;glow(W*.5,H*.5,190,'#b991ff29');rr(x-3,y-3,w+6,h+6,10,'#fdfbff','#e4d8f6');for(let r=0;r<rows;r++){for(let j=0;j<cols;j++){const u=j/(cols-1),note=pitches[Math.floor(u*23)],r1=rows-1-note;let intensity=Math.exp(-Math.abs(r-r1)*.52)*.85+Math.exp(-Math.abs(r-r1+6)*.8)*.45+rand(j*rows+r)*.16;intensity*=.75+.25*Math.sin(j*.7)**2;const a=.12+.88*smooth((p*1.15-u+.1)*10);ctx.fillStyle='rgba('+Math.round(mix(191,103,intensity))+','+Math.round(mix(158,55,intensity))+','+Math.round(mix(249,202,intensity))+','+(intensity*a)+')';ctx.fillRect(x+j*w/cols,y+r*h/rows,w/cols-.5,h/rows-.5)}}for(let i=0;i<4;i++){const yy=y+i*h/3;txt(['Aigus','', '', 'Graves'][i],x-8,yy,9,'#a99ab9','right')}scan(x+w*p,y-7,y+h+7)}
-function notes(t,p){const base=ctx.globalAlpha;const x=W*.12,y=H*.22,w=W*.76,h=H*.57;rr(x-8,y-7,w+16,h+14,12,'#fcfaff','#e9dff5');for(let r=0;r<13;r++){let yy=y+r*h/12;line(x,yy,x+w,yy,r%4===0?'#d8c8ed':'#ede7f4');if(r%4===0)txt(['Mi','Do','Sol','Mi'][r/4],x-14,yy,10,'#a495b5','right')}for(let j=0;j<13;j++)line(x+j*w/12,y,x+j*w/12,y+h,'#ece5f5');for(let i=0;i<24;i++){let u=i/24,px=x+u*w,py=y+h-(pitches[i]-5)/13*h;let a=ease((p*1.12-u+.10)*9);if(a<=0)continue;ctx.globalAlpha=base*a;let ww=w/24*(.55+rand(i)*.56);ctx.shadowBlur=9;ctx.shadowColor='#ac82f777';rr(px,py-5,ww,10,4,i%4===0?'#6e46d7':'#a984f3');ctx.shadowBlur=0;ctx.globalAlpha=base}scan(x+w*p,y-7,y+h+7)}
+function spectrum(t,p){const x=W*(W<420?.18:.12),w=W*(W<420?.70:.76),y=H*.22,h=H*.52,cols=54,rows=24;glow(W*.5,H*.5,190,'#b991ff29');rr(x-3,y-3,w+6,h+6,10,'#fdfbff','#e4d8f6');for(let r=0;r<rows;r++){for(let j=0;j<cols;j++){const u=j/(cols-1),note=pitches[Math.floor(u*23)],r1=rows-1-note;let intensity=Math.exp(-Math.abs(r-r1)*.52)*.85+Math.exp(-Math.abs(r-r1+6)*.8)*.45+rand(j*rows+r)*.16;intensity*=.75+.25*Math.sin(j*.7)**2;const a=.12+.88*smooth((p*1.15-u+.1)*10);ctx.fillStyle='rgba('+Math.round(mix(191,103,intensity))+','+Math.round(mix(158,55,intensity))+','+Math.round(mix(249,202,intensity))+','+(intensity*a)+')';ctx.fillRect(x+j*w/cols,y+r*h/rows,w/cols-.5,h/rows-.5)}}for(let i=0;i<4;i++){const yy=y+i*h/3;txt(['Aigus','', '', 'Graves'][i],x-8,yy,9,'#a99ab9','right')}scan(x+w*p,y-7,y+h+7)}
+function notes(t,p){const base=ctx.globalAlpha;const x=W*(W<420?.17:.12),y=H*.22,w=W*(W<420?.71:.76),h=H*.52;rr(x-8,y-7,w+16,h+14,12,'#fcfaff','#e9dff5');for(let r=0;r<13;r++){let yy=y+r*h/12;line(x,yy,x+w,yy,r%4===0?'#d8c8ed':'#ede7f4');if(r%4===0)txt(['Mi','Do','Sol','Mi'][r/4],x-14,yy,10,'#a495b5','right')}for(let j=0;j<13;j++)line(x+j*w/12,y,x+j*w/12,y+h,'#ece5f5');for(let i=0;i<24;i++){let u=i/24,px=x+u*w,py=y+h-(pitches[i]-5)/13*h;let a=ease((p*1.12-u+.10)*9);if(a<=0)continue;ctx.globalAlpha=base*a;let ww=w/24*(.55+rand(i)*.56);ctx.shadowBlur=9;ctx.shadowColor='#ac82f777';rr(px,py-5,ww,10,4,i%4===0?'#6e46d7':'#a984f3');ctx.shadowBlur=0;ctx.globalAlpha=base}scan(x+w*p,y-7,y+h+7)}
 const frets=[0,2,3,2,0,3,5,3,0,2,5,3,1,3,5,2,0,3,4,2,0,2,3,1],strings=[4,3,2,3,4,2,1,2,4,3,1,2,3,2,1,3,4,2,1,3,4,3,2,3];
-function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.83,690),x=(W-w)/2,y=H*.5-45,space=Math.min(20,H*.075);ctx.shadowColor='#7653b225';ctx.shadowBlur=22;ctx.shadowOffsetY=10;rr(x-13,y-35,w+26,6*space+65,14,'#fff','#e8dff3');ctx.shadowBlur=0;ctx.shadowOffsetY=0;txt('TABLATURE',x+3,y-21,10,'#9b86be','left',700);txt('GUITARE · 6 CORDES',x+w-3,y-21,9,'#b4a6c4','right',600);for(let i=0;i<6;i++){let yy=y+i*space;txt(['e','B','G','D','A','E'][i],x+4,yy,11,'#92849f','left',650);line(x+19,yy,x+w-5,yy,'#d9d2e3',1)}const pad=27,usable=w-pad-12;for(let i=0;i<4;i++)line(x+pad+i*usable/3,y,x+pad+i*usable/3,y+5*space,'#d1c6df',1);for(let i=0;i<24;i++){if(W<480&&i%2)continue;let u=i/24,a=ease((p*1.14-u+.06)*12);if(!a)continue;const px=x+pad+7+u*(usable-12),py=y+strings[i]*space;ctx.globalAlpha=base*a;rr(px-7,py-8,14,16,3,complete?'#fff':i===Math.floor(p*24)?'#eee4ff':'#fff');txt(String(frets[i]),px,py,12,complete?'#3e2d56':'#7547d1','center',700);ctx.globalAlpha=base}if(!complete)scan(x+pad+usable*p,y-7,y+5*space+7)}
+function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.83,690),x=(W-w)/2,y=H*.5-45,space=Math.min(20,H*.075);ctx.shadowColor='#7653b225';ctx.shadowBlur=22;ctx.shadowOffsetY=10;rr(x-13,y-35,w+26,6*space+65,14,'#fff','#e8dff3');ctx.shadowBlur=0;ctx.shadowOffsetY=0;txt('TABLATURE',x+3,y-21,10,'#9b86be','left',700);txt('GUITARE · 6 CORDES',x+w-3,y-21,9,'#b4a6c4','right',600);for(let i=0;i<6;i++){let yy=y+i*space;txt(['e','B','G','D','A','E'][i],x+4,yy,11,'#92849f','left',650);line(x+19,yy,x+w-5,yy,'#d9d2e3',1)}const pad=27,usable=w-pad-12;for(let i=0;i<4;i++)line(x+pad+i*usable/3,y,x+pad+i*usable/3,y+5*space,'#d1c6df',1);for(let i=0;i<24;i++){if(W<310&&i%3||W>=310&&W<480&&i%2)continue;let u=i/24,a=ease((p*1.14-u+.06)*12);if(!a)continue;const px=x+pad+7+u*(usable-12),py=y+strings[i]*space;ctx.globalAlpha=base*a;rr(px-7,py-8,14,16,3,complete?'#fff':i===Math.floor(p*24)?'#eee4ff':'#fff');txt(String(frets[i]),px,py,12,complete?'#3e2d56':'#7547d1','center',700);ctx.globalAlpha=base}if(!complete)scan(x+pad+usable*p,y-7,y+5*space+7)}
 
     function queue(t){let x=W/2,y=H/2,r=38;glow(x,y,120,'#bf9aff38');for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x,y,r+i*13,0,TAU);ctx.strokeStyle='rgba(137,89,233,'+(.22-i*.05)+')';ctx.lineWidth=1;ctx.stroke()}for(let i=0;i<3;i++){const a=t*.8+i*TAU/3;dot(x+Math.cos(a)*(r+13),y+Math.sin(a)*(r+13),3,'#9b69f2')}for(let i=0;i<5;i++){const h=12+17*Math.sin((i+1)*1.3)**2;rr(x-23+i*10,y-h/2,6,h,3,'#a576ed')}}
     function isolate(t,p){const w=W*.72,x=(W-w)/2;for(let lane=0;lane<3;lane++){let cy=H*.30+lane*H*.20;rr(x-8,cy-19,w+16,38,9,'#ffffffaa','#e4d8f6');for(let i=0;i<50;i++){let u=i/49,h=4+24*(.32+.68*rand(i+lane*77))*Math.pow(Math.sin(Math.PI*u),.6)*(.85+.15*Math.sin(t*4+i*.4));rr(x+i*w/49-1.6,cy-h/2,3.2,h,1.6,['#9b72ec','#b59aee','#8050d8'][lane])}}scan(x+w*p,H*.20,H*.80)}
@@ -3160,7 +3190,7 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
     function render(m,t,p){if(m==='queue')queue(t);else if(m==='audio')wave(t,p);else if(m==='isolate')isolate(t,p);else if(m==='detect')notes(t,p);else if(['arrange','judge','cached','pdf','solo','finalize'].includes(m)){if(format==='tablature'&&instrument==='guitare')tab(t,p);else score(t,p)}else spectrum(t,p)}
     function resize(){if(!c||!ctx)return;let r=c.getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,1.75);c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
     function stop(){cancelAnimationFrame(raf);raf=0;observer?.disconnect();observer=null;root=c=ctx=null}
-    function frame(now){raf=0;if(!root?.isConnected||root.closest('.hidden')||document.getElementById('result-page')?.classList.contains('hidden')){stop();return}if(!document.hidden&&W&&H&&now-last>39){last=now;ctx.clearRect(0,0,W,H);const t=(now-started)/1000,p=reduced.matches ? .72 : .22+.77*(t%3.8/3.8);const fade=reduced.matches?1:smooth(t/.65);if(fade<1&&previous!==mode){ctx.save();ctx.globalAlpha=1-fade;render(previous,t,.95);ctx.restore()}ctx.save();ctx.globalAlpha=fade;render(mode,reduced.matches?0:t,p);ctx.restore()}raf=requestAnimationFrame(frame)}
+    function frame(now){raf=0;if(!root?.isConnected||root.closest('.hidden')||document.getElementById('result-page')?.classList.contains('hidden')){stop();return}if(!document.hidden&&W&&H&&now-last>39){last=now;ctx.clearRect(0,0,W,H);const t=(now-started)/1000,p=reduced.matches ? .72 : .22+.77*(t%4.7/4.7);const fade=reduced.matches?1:smooth(t/.65);if(fade<1&&previous!==mode){ctx.save();ctx.globalAlpha=1-fade;render(previous,t,.95);ctx.restore()}ctx.save();ctx.globalAlpha=fade;render(mode,reduced.matches?0:t,p);ctx.restore()}raf=requestAnimationFrame(frame)}
     function set(progress,stage,job){const node=progress.querySelector('.track-motion');if(!node)return;format=job.format;instrument=job.instrument;if(root!==node){stop();root=node;c=node.querySelector('canvas');ctx=c.getContext('2d');if(!ctx){node.hidden=true;return}mode=previous=stage;started=performance.now();last=0;resize();if(typeof ResizeObserver==='function'){observer=new ResizeObserver(resize);observer.observe(c)}raf=requestAnimationFrame(frame)}else if(stage!==mode){previous=mode;mode=stage;started=performance.now()}node.querySelector('.track-motion-label').textContent=labels[stage]||labels.processing;}
     return {set,stop};
   })();
@@ -3437,15 +3467,16 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
         if($('track-result-summary')?.dataset.job!==id){
           $('result-content').innerHTML=`<div id="track-result-summary" class="result-hero"></div>
             <section id="track-progress" class="track-progress hidden" aria-label="Progression du relevé">
+              <div class="track-loading-status"><span class="track-loading-dot" aria-hidden="true"></span><span class="track-loading-text">Transcription en cours</span></div>
               <div class="track-progress-heading">
                 <span class="track-progress-spinner" aria-hidden="true"></span>
                 <div class="track-progress-title"><h2 aria-live="polite"></h2>
                   <div class="track-eta" hidden><span class="track-eta-dot" aria-hidden="true"></span><span class="track-eta-text"></span></div></div>
-                <span class="track-progress-percent" aria-hidden="true" hidden></span>
               </div>
-              <div class="track-motion" aria-hidden="true"><canvas></canvas><span class="track-motion-label"></span><span class="track-motion-hint">Illustration du traitement en cours</span></div>
+              <div class="track-motion" aria-hidden="true"><canvas></canvas><span class="track-motion-label"></span><span class="track-motion-hint">Visualisation illustrative · Ton relevé s’affichera automatiquement</span></div>
               <p hidden></p>
               <div class="track-progress-timeline">
+                <div class="track-progress-meta"><span>Progression estimée</span><span class="track-progress-percent" aria-hidden="true" hidden></span></div>
                 <div class="track-progress-line" role="progressbar" aria-label="Progression estimée" aria-valuemin="0" aria-valuemax="100"><span></span></div>
                 <ol class="track-progress-steps" aria-label="Étapes du traitement">
                   ${trackMilestones.map(item=>`<li><span aria-hidden="true">·</span>${item}</li>`).join('')}
@@ -3515,6 +3546,7 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
         if(waiting&&trackProgressMarkup!==stage){
           const progress=$('track-progress');
           const [label,description,current,percent]=trackStages[stage];
+          progress.querySelector('.track-loading-text').textContent=stage==='queue'?'En attente · Le traitement démarrera automatiquement':'Transcription en cours';
           progress.querySelector('h2').textContent=label;
           const descriptionNode=progress.querySelector('p');
           descriptionNode.textContent=description;

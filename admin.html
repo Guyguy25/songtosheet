@@ -388,6 +388,13 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
 
   // ---- Onglet Tunnel : Vidéos → Landing → A généré → Compte → Paywall → Paiement, puis rétention ----
   const tunnelSteps=()=>data.tunnel.all;
+  function paywallFeedbackPanel(){
+    const survey=data.paywall_feedback;
+    const labels={"quality":"La transcription n’est pas assez fidèle","price":"Le prix est trop élevé","subscription":"Je ne veux pas d’abonnement","trust":"Je doute de la qualité du morceau complet","free":"L’extrait gratuit me suffit","curiosity":"Je voulais simplement tester l’outil","other":"Autre raison"};
+    if(!survey)return '<div class="panel" style="margin-top:14px"><h2>Pourquoi ils n’achètent pas</h2><p>Statistiques indisponibles.</p></div>';
+    const rows=Object.entries(labels).map(([key,label])=>({label,count:Number(survey.reasons?.[key])||0})).sort((a,b)=>b.count-a.count);
+    return `<div class="panel" style="margin-top:14px"><h2>Pourquoi ils n’achètent pas</h2><p>${num(survey.count)} réponses volontaires au questionnaire après fermeture du paywall, une par compte. Les pourcentages concernent uniquement les répondants.</p>${survey.count?`<div class="table-wrap"><table><thead><tr><th>Motif</th><th class="n">Réponses</th><th class="n">Part</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.label)}</td><td class="n">${num(r.count)}</td><td class="n">${pct(r.count/survey.count*100)}</td></tr>`).join('')}</tbody></table></div>`:'<p>Aucune réponse sur cette période.</p>'}</div>`;
+  }
   function tunnelSection(){
     const t=data.tunnel;
     let videos='';try{videos=localStorage.getItem(videosKey())||'';}catch{}
@@ -410,6 +417,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
           <li>Articles « Apprendre » : <b>${num(pages.articles||0)}</b></li><li>Autres pages (app, tarifs, connexion…) : <b>${num(pages.autre||0)}</b></li>${pages.inconnue?`<li>Inconnue (navigateur qui bloque le suivi) : <b>${num(pages.inconnue)}</b></li>`:''}</ul></div>
         <div class="panel" id="tunnel-facts"></div>
       </div></div>
+      ${paywallFeedbackPanel()}
       <div class="panel" style="margin-top:14px"><h2>Par période</h2><p>Le même tunnel jour par jour, semaine par semaine (lundi → dimanche) ou mois par mois, sur la période choisie en haut (prends 90 j ou 1 an pour les mois). Sous chaque taux : l’écart avec la période d’avant. La période en cours est incomplète : compare surtout ses taux, pas ses volumes.</p>
         <div class="filters" id="period-unit"><button type="button" data-unit="day">Jour</button><button type="button" data-unit="week">Semaine</button><button type="button" data-unit="month">Mois</button></div>
         <div id="period-box"></div></div>

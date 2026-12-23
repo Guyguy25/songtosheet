@@ -283,10 +283,15 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
     piano_engine = piano_engine if instrument == "piano" else None
     guitar_solo = guitar_solo and instrument == "guitare"
     engine = YOURMT3_ENGINE if piano_engine else TSUMUGI_ENGINE if guitar_engine else "basic-pitch-0.4.0"
+    # Tsumugi should hear the original audio, including harmonics that source
+    # separation may remove. Demucs is still available for auxiliary tracks or fallback.
+    direct_guitar = guitar_engine is not None and not isolated
     config = {"engine": engine,
-              "separator": None if isolated or piano_engine else f"demucs-4.1.0:{separator}",
+              "separator": None if isolated or piano_engine or direct_guitar else f"demucs-4.1.0:{separator}",
               "instrument": instrument, "bpm": bpm,
-              "version": {"guitare": 15 if isolated else 17, "basse": 4, "piano": 3}.get(instrument, 1)}
+              "version": {"guitare": 18 if direct_guitar else 15 if isolated else 17, "basse": 4, "piano": 3}.get(instrument, 1)}
+    if direct_guitar:
+        config["guitar_input"] = "mix-first"
     if guitar_solo:
         if solo_engine:
             from guitararranger_engine import ENGINE as solo_engine_id
@@ -318,6 +323,9 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
         # background finishes (exits first) before the temporary folder is removed.
         work = Path(temporary)
         mix_future = None
+        mix_notes, mix_attacks = [], []
+        stems = None
+        guitar_input = "isolated" if isolated else "stem"
         original = wav = work / "input.wav"
         run(["ffmpeg", "-nostdin", "-v", "error", *input_options, "-map", "0:a:0",
              "-ar", "44100", "-ac", "2", "-fs", str(max_pcm_bytes), str(wav)], timeout=90)
@@ -327,17 +335,32 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
             if review_audio is not None:
                 review_audio(original, work)
         elif not isolated:
-            if guitar_solo and compare_solo and guitar_engine and not cached:
-                # The solo comparison also needs the guitar heard in the full mix: transcribe it
-                # while Demucs separates the stems instead of afterwards.
-                mix_future = background.submit(transcribe_mix, guitar_engine, original, work, duration)
-            report("isolate")
-            from stem_separation import separate
+            if direct_guitar:
+                # The same direct MIDI feeds the original tab and the solo arrangement.
+                # Run Demucs only when another feature actually needs its stems.
+                if not cached:
+                    report("detect")
+                    mix_future = background.submit(transcribe_mix, guitar_engine, original, work, duration)
+                if guitar_solo or review_audio is not None:
+                    try:
+                        from stem_separation import separate
 
-            timed_call("Demucs", separate)(separator, wav, work)
-            wav = work / separator / "input" / f"{stem}.wav"
-            if review_audio is not None:
-                review_audio(original, wav.parent)
+                        timed_call("Demucs pistes auxiliaires", separate)(separator, original, work)
+                        stems = work / separator / "input"
+                        if review_audio is not None:
+                            review_audio(original, stems)
+                    except (ValueError, OSError, subprocess.SubprocessError, RuntimeError) as error:
+                        # An auxiliary voice/bass failure must not discard the direct tab.
+                        print(f"Pistes auxiliaires indisponibles : {error}", file=sys.stderr, flush=True)
+            else:
+                report("isolate")
+                from stem_separation import separate
+
+                timed_call("Demucs", separate)(separator, wav, work)
+                wav = work / separator / "input" / f"{stem}.wav"
+                stems = wav.parent
+                if review_audio is not None:
+                    review_audio(original, stems)
         if cached:
             report("cached")
             if on_direct:
@@ -349,8 +372,30 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
             midi = piano_engine.transcribe(wav, work / "piano-source.mid")
             notes = piano_midi_events(midi, duration)
         elif guitar_engine:
-            midi = timed_call("Tsumugi guitare isolée", guitar_engine.transcribe)(wav, work / "guitar.mid")
-            notes = midi_events(midi, duration, guitar_only=True)
+            if direct_guitar:
+                mix_notes, mix_attacks = mix_future.result() if mix_future is not None else transcribe_mix(
+                    guitar_engine, original, work, duration)
+                tuning = TUNINGS["guitare"]
+                notes = [note for note in mix_notes if tuning[-1] <= note["pitch"] <= tuning[0] + 24]
+                if notes:
+                    guitar_input = "mix"
+                    print("Tsumugi: relevé direct du mix, sans séparation en entrée", flush=True)
+                else:
+                    # No playable direct notes (or inference failed): reuse or compute the isolated stem.
+                    print("Tsumugi: repli sur la piste guitare Demucs", flush=True)
+                    if stems is None or not (stems / "guitar.wav").is_file():
+                        from stem_separation import separate
+
+                        report("isolate")
+                        timed_call("Demucs repli", separate)(separator, original, work)
+                        stems = work / separator / "input"
+                    wav = stems / "guitar.wav"
+                    midi = timed_call("Tsumugi guitare isolée (repli)", guitar_engine.transcribe)(wav, work / "guitar.mid")
+                    notes = midi_events(midi, duration, guitar_only=True)
+                    guitar_input = "demucs-fallback"
+            else:
+                midi = timed_call("Tsumugi guitare isolée", guitar_engine.transcribe)(wav, work / "guitar.mid")
+                notes = midi_events(midi, duration, guitar_only=True)
         else:
             model, midi, _ = predict(wav, load_note_model())
             notes = midi_events(midi, math.inf)
@@ -376,7 +421,8 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
                 notes = clean
             if guitar_engine:
                 if bpm == 120 and not isolated:
-                    bpm = mixed_guitar_tempo(wav.with_name("drums.wav"), bpm)
+                    drums = stems / "drums.wav" if stems is not None else None
+                    bpm = mixed_guitar_tempo(drums if drums is not None and drums.is_file() else original, bpm)
                     tab_meter, bpm, meter_details = detect_meter(notes, bpm)
             elif isolated and (lead := guitar_lead(notes)):
                 filtered += len(notes) - len(lead)
@@ -472,6 +518,9 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
                       intro_count=intro_count, pull_offs=pull_offs, slides=slides, strummed=strummed,
                       until=duration)
         manifest = {**config, "notes": notes, "duration": duration, "tab": bool(tab)}
+        if direct_guitar:
+            manifest["guitar_input"] = guitar_input
+            manifest["separator"] = f"demucs-4.1.0:{separator}" if guitar_input == "demucs-fallback" else None
         if instrument == "piano":
             manifest.update(bpm=int(detected_bpm), meter=f"{beats}/4", intro=float(intro))
         if capo == "auto":
@@ -481,13 +530,13 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
             if meter_details:
                 manifest["meter_detection"] = meter_details
             manifest["diagnostic"] = guitar_diagnostic(notes, tab, transients, filtered)
-            if compare_solo:
+            if compare_solo and (not direct_guitar or (stems is not None and (stems / "guitar.wav").is_file())):
                 try:
                     import librosa
                     import numpy as np
 
                     reference, _ = librosa.load(original, sr=22050, mono=True)
-                    guitar_signal, _ = librosa.load(wav, sr=22050, mono=True)
+                    guitar_signal, _ = librosa.load(stems / "guitar.wav" if direct_guitar else wav, sr=22050, mono=True)
                     reference_power = np.mean(reference ** 2)
                     guitar_power = np.mean(guitar_signal ** 2)
                     matched = manifest["diagnostic"]["matched_attacks"] or 0
@@ -502,9 +551,9 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
         if on_direct:
             on_direct(result, manifest)
         vocals = []
-        if guitar_solo and has_voice and not isolated:
+        if guitar_solo and has_voice and not isolated and stems is not None and (stems / "vocals.wav").is_file():
             try:
-                _, voice, _ = timed_call("Basic Pitch voix", predict)(wav.with_name("vocals.wav"), load_note_model(),
+                _, voice, _ = timed_call("Basic Pitch voix", predict)(stems / "vocals.wav", load_note_model(),
                                       minimum_frequency=100, maximum_frequency=1000)
                 vocals = midi_events(voice, duration)
             except Exception as error:
@@ -518,15 +567,13 @@ def transcribe(source, instrument, output, *, isolated=False, bpm=120, title=Non
         if offer_solo:
             from guitar_solo import write_solo
 
-            mix_notes, mix_attacks = [], []
-            if mix_future is not None:
-                mix_notes, mix_attacks = mix_future.result()
-            elif guitar_engine and not isolated:
+            if not direct_guitar and guitar_engine and not isolated:
                 mix_notes, mix_attacks = transcribe_mix(guitar_engine, original, work, duration)
             try:
                 solo_result = work / "solo"
                 arrange_solo = timed_call("arrangement solo", solo_engine.write if solo_engine else write_solo)
-                if arrange_solo(original, None if isolated else wav.with_name("bass.wav"), notes, vocals,
+                bass = stems / "bass.wav" if stems is not None and (stems / "bass.wav").is_file() else None
+                if arrange_solo(original, bass, notes, vocals,
                               duration, solo_result, f"{score_title} – Guitare solo",
                               bpm, tab_meter, resolved_capo, mix=mix_notes, mix_attacks=mix_attacks):
                     solo_result.rename(result / "solo")

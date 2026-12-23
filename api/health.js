@@ -61,6 +61,31 @@ async function collectRoute(req,res){
   }
 }
 
+const PAYWALL_REASONS=new Set(["quality","price","subscription","trust","free","curiosity","other"]);
+async function paywallFeedbackRoute(req,res){
+  if(!['GET','POST'].includes(req.method)){res.setHeader('Allow','GET, POST');return json(res,405,{detail:'Méthode non autorisée.'});}
+  const user=await authenticated(req);
+  if(!user||user.guest)return json(res,401,{detail:'Connexion requise.'});
+  const db=await database(),users=db.collection('users');
+  if(req.method==='GET'){
+    const found=await users.findOne({_id:user._id},{projection:{paywall_feedback:1}});
+    return json(res,200,{answered:Boolean(found?.paywall_feedback)});
+  }
+  if(!method(req,res,'POST'))return;
+  let body=req.body;
+  if(typeof body==='string'){try{body=JSON.parse(body);}catch{body=null;}}
+  if(!PAYWALL_REASONS.has(body?.reason))return json(res,400,{detail:'Réponse invalide.'});
+  await users.updateOne({_id:user._id,paywall_feedback:{$exists:false}},{$set:{paywall_feedback:{reason:body.reason,at:new Date()}}});
+  return json(res,200,{ok:true});
+}
+async function paywallFeedbackStats(db,since){
+  const excluded=String(process.env.STATS_EXCLUDED_EMAILS||'').split(/[,;\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+  const rows=await db.collection('users').aggregate([
+    {$match:{role:{$ne:'admin'},...(excluded.length?{email:{$nin:excluded}}:{}),'paywall_feedback.at':{$gte:since},'paywall_feedback.reason':{$in:[...PAYWALL_REASONS]}}},
+    {$group:{_id:'$paywall_feedback.reason',count:{$sum:1}}}
+  ]).toArray();
+  return {count:rows.reduce((n,r)=>n+r.count,0),reasons:Object.fromEntries(rows.map(r=>[r._id,r.count]))};
+}
 async function statsRoute(req,res){
   if(!method(req,res,'GET'))return;
   const user=await authenticated(req);
@@ -75,6 +100,7 @@ async function statsRoute(req,res){
   data.ratings=await ratingStats(db,new Date(Date.now()-days*86400000),admins).catch(()=>null);
   // Écoutes (bouton lecture sur l'écran partition).
   data.plays=await playStats(db,new Date(Date.now()-days*86400000)).catch(()=>null);
+  data.paywall_feedback=await paywallFeedbackStats(db,new Date(Date.now()-days*86400000)).catch(()=>null);
   return json(res,200,data);
 }
 
@@ -127,6 +153,9 @@ module.exports=async(req,res)=>{
   const route=req.query?.route;
   if(route==='viral-radar')return require('../lib/viral-radar').adminHandler(req,res);
   if(route==='collect')return collectRoute(req,res);
+  if(route==='paywall-feedback'){
+    try{return await paywallFeedbackRoute(req,res);}catch(error){console.error('paywall feedback:',error.message);return json(res,503,{detail:'Service indisponible.'});}
+  }
   if(route==='unsubscribe'){
     try{return await unsubscribeRoute(req,res);}catch(error){console.error('désabonnement :',error.message);return json(res,500,{detail:'Erreur.'});}
   }

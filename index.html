@@ -2720,31 +2720,36 @@
     $('unlock-dialog-title').focus({preventScroll:true});
     return true;
   }
-  // Fin de lecture : invitation non tarifaire après 1 seconde, une fois par jour.
+  // Fin de lecture : invitation non tarifaire après 1 seconde, une fois par morceau.
   // Une pause volontaire ne déclenche jamais de fenêtre. La comparaison reste libre.
   const previewEndSeen=new Set();
-  const autoPaywallKey='tb_paywall_auto_day';
+  const previewPromptSeen=new Set();
+  const autoPaywallKey='tb_paywall_auto_song:';
+  function promptAlreadyShown(jobId){
+    if(previewPromptSeen.has(jobId))return true;
+    try{return localStorage.getItem(autoPaywallKey+jobId)==='1';}catch{return false;}
+  }
   function previewEnded(jobId,cta){
     window.TablurioRating?.moment(jobId,'listen_end',cta);
-    if(!state.user||(state.user.plan||'free')!=='free'||previewEndSeen.has(jobId))return;
+    if(!state.user||(state.user.plan||'free')!=='free'||!jobId)return;
     if(cta?.closest('.guitar-comparison.is-picking'))return;
-    previewEndSeen.add(jobId);
-    window.tbTrack?.('preview_end');
-    if(!cta?.isConnected)return;
-    const today=new Date().toDateString();
-    let shown=null;try{shown=localStorage.getItem(autoPaywallKey);}catch{}
-    if(shown===today){cta.scrollIntoView({behavior:'smooth',block:'center'});return;}
+    if(!previewEndSeen.has(jobId)){
+      previewEndSeen.add(jobId);
+      window.tbTrack?.('preview_end');
+    }
+    if(!cta?.isConnected||promptAlreadyShown(jobId))return;
     clearTimeout(previewPromptTimer);
     previewPromptTimer=setTimeout(async()=>{
       previewPromptTimer=null;
       // Ne pas interrompre une nouvelle lecture, un changement de morceau ou une autre fenêtre.
-      if(!cta.isConnected||state.activePage!=='result'||state.resultId!==jobId||
+      if(promptAlreadyShown(jobId)||!cta.isConnected||state.activePage!=='result'||state.resultId!==jobId||
         state.currentTrack?.id!==jobId||state.currentTrack.song_purchase||
         !state.user||(state.user.plan||'free')!=='free'||
         cta.closest('.guitar-comparison.is-picking')||document.querySelector('dialog[open]')||
         $('result-page').querySelector('.sp-play[aria-label="Mettre en pause"],.sp-play.is-loading,.cmp-listen-ico.is-playing'))return;
       if(await openUnlock(cta,{ended:true})){
-        try{localStorage.setItem(autoPaywallKey,today);}catch{}
+        previewPromptSeen.add(jobId);
+        try{localStorage.setItem(autoPaywallKey+jobId,'1');}catch{}
       }
     },1000);
   }

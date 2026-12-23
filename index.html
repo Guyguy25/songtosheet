@@ -1466,7 +1466,7 @@
     </div>
     <p class="unlock-proof" id="unlock-proof" hidden></p>
     <button type="button" id="unlock-continue" class="unlock-primary">Débloquer la partition complète</button>
-    <p class="unlock-reassure">Accès immédiat après le paiement · morceau entier prêt en général en moins d’une minute</p><button type="button" class="unlock-later" data-unlock-later>Plus tard</button>
+    <p class="unlock-reassure" id="unlock-reassure">Tu peux consulter les offres sans engagement.</p><button type="button" class="unlock-later" data-unlock-later>Plus tard</button>
     <p class="unlock-left" id="unlock-left" hidden></p>
   </div>
   <div id="unlock-offers" hidden>
@@ -2443,7 +2443,7 @@
     clearInterval(quotaDialogClock);
     if(at)quotaDialogClock=runClocks(dialog,()=>{clearInterval(quotaDialogClock);dialog.close();toast('Ton morceau complet est de nouveau disponible.');});
     if(!dialog.open)dialog.showModal();
-    window.tbTrack?.('offer_open'); // fenêtre Starter « morceau du jour utilisé » : pas de liste d'offres
+    // La fenêtre de quota Starter n’est ni l’invitation de fin d’aperçu ni le paywall.
   }
 
   // ---- Profil et paramètres ----
@@ -2584,12 +2584,13 @@
   }
 
   let unlockTrigger;
+  let previewPromptTimer=null;
   function showUnlockStep(offers){
     const dialog=$('unlock-dialog');
     dialog.classList.toggle('has-offers',offers);
     $('unlock-intro').hidden=offers;
     $('unlock-offers').hidden=!offers;
-    $('unlock-dialog-title').textContent=offers?'Débloquer le relevé complet':'Tu veux jouer la suite ?';
+    $('unlock-dialog-title').textContent=offers?L('Débloquer le relevé complet','Unlock the full transcription'):L('Tu veux jouer le morceau entier ?','Want to play the full song?');
     dialog.scrollTop=0;
     if(dialog.open)$('unlock-dialog-title').focus({preventScroll:true});
   }
@@ -2620,6 +2621,8 @@
     }
   }
   async function openUnlock(trigger,{ended=false}={}){
+    clearTimeout(previewPromptTimer);
+    previewPromptTimer=null;
     const dialog=$('unlock-dialog');
     if(dialog.open)return;
     const previewJob=trigger.closest('#result-page')&&state.currentTrack?.preview_limit&&state.currentTrack.id===state.resultId;
@@ -2651,29 +2654,31 @@
       $('unlock-heard-text').textContent=`${timeFmt(Math.round(heard.preview_duration||heard.preview_limit))} ${L('sur','of')} ${timeFmt(Math.round(heard.duration))}`;
       $('unlock-heard-bar').style.width=Math.max(4,Math.min(100,(heard.preview_duration||heard.preview_limit)/heard.duration*100))+'%';
     }
-    fillUnlockStats();
-    $('unlock-notation').textContent='Ta '+format+' complète';
-    $('unlock-continue').textContent='Débloquer la '+format+' complète';
-    // Plus d'écran intermédiaire (21/12/2026) : la fenêtre s'ouvre directement sur les offres, avec un rappel d'une ligne.
+    // Ne pas demander les statistiques ici : /api/track?unlock=1 inscrit au test tarifaire.
+    // L'inscription au test ne doit avoir lieu qu'à l'affichage volontaire des offres.
+    $('unlock-proof').hidden=$('unlock-left').hidden=true;
+    $('unlock-ended').textContent=L('Ton aperçu gratuit est terminé.','Your free preview has ended.');
+    $('unlock-notation').textContent=L('Ta '+format+' complète',format==='tablature'?'Your full guitar tab':'Your full sheet music');
+    $('unlock-continue').textContent=L('Voir les offres de déblocage','See unlock options');
+    $('unlock-reassure').textContent=L('Tu peux consulter les offres sans engagement.','See the options with no commitment.');
+    dialog.querySelector('[data-unlock-later]').textContent=L('Plus tard','Maybe later');
     const recap=$('unlock-offers-recap');
-    recap.textContent=[ended?L('Ton aperçu de 30 s est terminé.','Your 30-second preview has ended.'):'',track.textContent?`« ${track.textContent} »`:'',
+    recap.textContent=[ended?L('Ton aperçu gratuit est terminé.','Your free preview has ended.'):'',track.textContent?`« ${track.textContent} »`:'',
       heard?`${L('Tu as écouté','You heard')} ${$('unlock-heard-text').textContent}.`:''].filter(Boolean).join(' ');
     recap.hidden=!recap.textContent;
-    showUnlockOffers(); // enregistre « paywall vu » (liste des offres à l'écran)
+    // Après la lecture : question sans prix. Un clic manuel sur le CTA va directement aux offres.
+    showUnlockStep(false);
     dialog.showModal();
-    window.tbTrack?.('offer_open'); // fenêtre « Débloquer » ouverte (désormais directement sur les offres)
+    if(ended)window.tbTrack?.('offer_open');
+    else showUnlockOffers();
     $('unlock-dialog-title').focus({preventScroll:true});
+    return true;
   }
-  // A free account's preview played to its end: counted once, and the offer opens by itself,
-  // once per song, right when the music stops (no need to scroll to the button).
-  // Règles (comme Spotify / Duolingo : l'offre arrive au bon moment, sans harceler) :
-  // - jamais pendant la comparaison des versions : on écoute pour choisir, pas pour acheter ;
-  // - au plus une ouverture automatique par jour ; les fois suivantes, la page descend
-  //   simplement jusqu'au message « Débloquer la suite » sous la partition.
+  // Fin de lecture : invitation non tarifaire après 1 seconde, une fois par jour.
+  // Une pause volontaire ne déclenche jamais de fenêtre. La comparaison reste libre.
   const previewEndSeen=new Set();
   const autoPaywallKey='tb_paywall_auto_day';
   function previewEnded(jobId,cta){
-    // Moment de valeur : la demande de note s'affiche dans la page, sous le lecteur.
     window.TablurioRating?.moment(jobId,'listen_end',cta);
     if(!state.user||(state.user.plan||'free')!=='free'||previewEndSeen.has(jobId))return;
     if(cta?.closest('.guitar-comparison.is-picking'))return;
@@ -2683,22 +2688,23 @@
     const today=new Date().toDateString();
     let shown=null;try{shown=localStorage.getItem(autoPaywallKey);}catch{}
     if(shown===today){cta.scrollIntoView({behavior:'smooth',block:'center'});return;}
-    try{localStorage.setItem(autoPaywallKey,today);}catch{}
-    openUnlock(cta,{ended:true});
+    clearTimeout(previewPromptTimer);
+    previewPromptTimer=setTimeout(async()=>{
+      previewPromptTimer=null;
+      // Ne pas interrompre une nouvelle lecture, un changement de morceau ou une autre fenêtre.
+      if(!cta.isConnected||state.activePage!=='result'||state.resultId!==jobId||
+        state.currentTrack?.id!==jobId||state.currentTrack.song_purchase||
+        !state.user||(state.user.plan||'free')!=='free'||
+        cta.closest('.guitar-comparison.is-picking')||document.querySelector('dialog[open]')||
+        $('result-page').querySelector('.sp-play[aria-label="Mettre en pause"],.sp-play.is-loading,.cmp-listen-ico.is-playing'))return;
+      if(await openUnlock(cta,{ended:true})){
+        try{localStorage.setItem(autoPaywallKey,today);}catch{}
+      }
+    },1000);
   }
   window.SongToSheetPreviewEnded=previewEnded;
-  // Pause volontaire pendant l'aperçu (21/12/2026) : 3 comptes sur 4 n'écoutent pas jusqu'au bout et ne voyaient jamais
-  // l'offre. Mêmes règles qu'en fin d'aperçu : comptes gratuits, jamais pendant le choix d'une version, une ouverture
-  // automatique par jour (partagée avec la fin d'aperçu) ; sinon on ne fait rien (pas de défilement sur une simple pause).
-  function previewPaused(jobId,cta){
-    if(!state.user||(state.user.plan||'free')!=='free'||!cta?.isConnected)return;
-    if(cta.closest('.guitar-comparison.is-picking')||cta.closest('.sp-continuation')?.hidden)return;
-    const today=new Date().toDateString();
-    let shown=null;try{shown=localStorage.getItem(autoPaywallKey);}catch{}
-    if(shown===today)return;
-    try{localStorage.setItem(autoPaywallKey,today);}catch{}
-    openUnlock(cta,{ended:false});
-  }
+  // Les lecteurs existants peuvent encore appeler ce hook : une pause n'affiche plus d'offre.
+  function previewPaused(){}
   window.SongToSheetPreviewPaused=previewPaused;
   // Real figures only: songs transcribed this week (shown above a threshold) and free previews left.
   async function fillUnlockStats(){
@@ -2742,7 +2748,10 @@
     syncPricing('annual',dialog);
     renderSongOffer(dialog);
     showUnlockStep(true);
-    window.tbTrack?.('pricing'); // paywall vu : la liste des offres est à l'écran
+    if(dialog.open){
+      window.tbTrack?.('pricing'); // les prix sont réellement affichés après une action volontaire
+      fillUnlockStats(); // attribution A/B uniquement à ce stade
+    }
   }
 
   // ---- Test « Ce morceau uniquement » à 4,99 € (lib/song-purchase.js) ----

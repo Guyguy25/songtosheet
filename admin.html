@@ -476,7 +476,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       ${d.stages.map(x=>`<tr${x.key===top.key&&x.count?' class="best-row"':''}><td>${x.key===top.key&&x.count?`<b>${esc(x.label)}</b>`:esc(x.label)}</td><td class="n">${num(x.count)}<span class="rate-cell">${pct(x.share)} des bloqués</span></td>
         <td class="muted">${split(x.by_instrument,INSTRUMENTS)}</td><td class="muted">${split(x.by_device)}</td></tr>`).join('')}
       </tbody></table></div>
-      <p class="note">« Fenêtre ouverte » n’est mesurée que depuis le 21 décembre 2026 : avant, ouvrir la fenêtre comptait déjà comme « paywall vu » alors qu’elle ne montre pas de prix. Les lectures comptent les appuis sur lecture (ou « Écouter » d’une version) depuis l’écran partition. « Au choix de version » : aperçus guitare ou piano à plusieurs versions, où la personne doit d’abord en choisir une (l’offre ne s’ouvre jamais pendant ce choix).</p>
+      <p class="note">Historique : avant le 21 décembre 2026, ouvrir la fenêtre sans prix pouvait compter comme une vue du paywall ; du 21 au 23, les offres s’ouvraient aussi automatiquement à la pause et en fin d’aperçu. Depuis le 23 décembre, l’invitation sans prix est distincte des offres, ouvertes volontairement. Les lectures comptent les appuis sur lecture (ou « Écouter » d’une version) depuis l’écran partition. « Au choix de version » : aperçus guitare ou piano à plusieurs versions, où la personne doit d’abord en choisir une (l’offre ne s’ouvre jamais pendant ce choix).</p>
       <h2 style="margin-top:22px">Temps de génération</h2><p>De la demande à la partition prête, sur la période (générations servies par le cache exclues). Le détail génération par génération est dans « Générations ».</p>
       <div class="kpis sub-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">${timeCard('Aperçus 30 s',g?.preview)}${timeCard('Morceaux entiers',g?.full)}</div>
       <h2 style="margin-top:22px">L’attente fait-elle partir les gens ?</h2>
@@ -525,9 +525,9 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       {key:'generated',name:'A généré un son',sub:'Aperçu ou morceau lancé',value:st.generated,rate:{v:st.generated_rate,of:'de la landing'},muted:true},
       {key:'account',name:'Compte',sub:'Inscription',value:st.account,rate:{v:st.account_rate,of:'de la landing'}},
       {key:'preview_end',name:'Aperçu écouté en entier',sub:'Lecture arrivée au bout des 30 s',value:st.preview_end||0,rate:{v:st.preview_end_rate||0,of:'des comptes'},muted:true},
-      {key:'offer_open',name:'Fenêtre d’offre ouverte',sub:'1er écran « Débloquer », sans prix · mesuré depuis le 21 déc.',value:st.offer_open||0,rate:{v:st.offer_open_rate||0,of:'des comptes'},muted:true},
-      {key:'paywall',name:'Paywall',sub:'Liste des offres affichée',value:st.paywall,rate:{v:st.paywall_rate,of:'des comptes'}},
-      {key:'checkout',name:'Clic sur Payer',sub:'Intention seulement · clic enregistré',value:st.checkout,rate:{v:st.checkout_rate,of:'du paywall'},muted:true},
+      {key:'offer_open',name:'Fenêtre d’offre ouverte',sub:'Invitation sans prix · depuis le 23 déc., uniquement après la lecture',value:st.offer_open||0,rate:{v:st.offer_open_rate||0,of:'des comptes'},muted:true},
+      {key:'paywall',name:'Paywall vu',sub:'Offres avec prix consultées (ou déduites d’un paiement)',value:st.paywall,rate:{v:st.paywall_rate,of:'des comptes'}},
+      {key:'checkout',name:'Clic vers le paiement',sub:'Choix d’une offre · aucun paiement confirmé',value:st.checkout,rate:{v:st.checkout_rate,of:'du paywall'},muted:true},
       {key:'paid',name:'Clients payants',sub:'Achat actif ou abonnement payant · comptes uniques',value:st.paid,rate:{v:st.paid_rate,of:'du paywall'}}
     ];
     // Les parts qui partent entre deux étapes principales (A généré est une étape à côté, pas dans la chaîne).
@@ -546,7 +546,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
         <div class="tun-bar"><span style="width:${width(row.value,row.key)}%">${num(row.value)}</span></div>
         <div class="tun-rate">${row.rate?rateText(row.rate.v):'—'}<small>${row.rate?row.rate.of:'point de départ'}</small></div></div>`;
     }).join('')}</div>
-    <p class="note">Chaque personne est comptée une fois, robots exclus. Les étapes s’emboîtent : le paywall ne compte que les personnes qui ont créé un compte, le paiement celles qui ont vu le paywall. « A généré un son » est mesuré à côté (on peut créer son compte avant ou après), comme « Aperçu écouté en entier » (comptes gratuits dont la lecture est allée au bout des 30 s ; on peut voir le paywall sans aller au bout).</p>`;
+    <p class="note">Chaque personne est comptée une fois, robots exclus. Le paywall compte les comptes inscrits ayant consulté les prix (fenêtre ou page Tarifs), ou dont un clic paiement/achat confirme le passage. L’invitation sans prix ne compte pas comme paywall. Jusqu’au 23 décembre 2026, les prix ont aussi pu s’ouvrir automatiquement ; ces vues historiques restent incluses. « A généré un son » est mesuré à côté (on peut créer son compte avant ou après), comme « Aperçu écouté en entier » (comptes gratuits dont la lecture est allée au bout des 30 s ; on peut voir le paywall sans aller au bout).</p>`;
     $('tunnel-facts').innerHTML=`<h2>À retenir</h2><p>Sur la période.</p><ul class="facts">
       <li><b>${num(st.generated_without_account)}</b> ont généré un son sans créer de compte.</li>
       <li><b>${num(st.account_without_generation)}</b> ont créé un compte sans jamais générer.</li>

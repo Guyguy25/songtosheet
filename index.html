@@ -14,7 +14,7 @@
   <link rel="alternate" hreflang="fr" href="https://tablurio.com/" data-home-alt />
   <link rel="alternate" hreflang="en" href="https://tablurio.com/en" data-home-alt />
   <link rel="alternate" hreflang="x-default" href="https://tablurio.com/" data-home-alt />
-  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=14"><\/script>')})();</script>
+  <script>/* Dictionnaire anglais (106 Ko) chargé seulement si l'interface est en anglais. */(function(){var l=null;try{l=localStorage.getItem('tablurio_lang')}catch(e){}if(l==='en')document.write('<script src="/assets/i18n-en.js?v=15"><\/script>')})();</script>
   <script src="/assets/i18n.js?v=5"></script>
   <script>(function(){var p=location.pathname.replace(/\/+$/,'')||'/';var pub={'/':1,'/fonctionnalites':1,'/resultats':1,'/tarifs':1,'/faq':1,'/legal':1};var l=document.getElementById('canonical-link');if(l){if(pub[p])l.href='https://tablurio.com'+p;else l.remove();}if(p!=='/')document.querySelectorAll('[data-home-alt]').forEach(function(e){e.remove()});})();</script>
   <meta property="og:type" content="website" />
@@ -86,15 +86,15 @@
   <link rel="stylesheet" href="/assets/conversion-flow.css?v=10" />
   <link rel="stylesheet" href="/assets/site-ui.css?v=7" />
   <link rel="stylesheet" href="/assets/account.css?v=10" />
-  <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=18" />
+  <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=19" />
   <script src="/assets/audio-source.js?v=7" defer></script>
-  <script src="/backend/web/track-onboarding.js?v=35" defer></script>
+  <script src="/backend/web/track-onboarding.js?v=36" defer></script>
   <link rel="stylesheet" href="/backend/web/score-player.css?v=29" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
   <script src="/backend/web/score-meter.js?v=1" defer></script>
-  <script src="/backend/web/score-player.js?v=37" defer></script>
+  <script src="/backend/web/score-player.js?v=38" defer></script>
   <link rel="stylesheet" href="/assets/guitar-comparison.css?v=16" />
-  <script src="/assets/guitar-result-comparison.js?v=30" defer></script>
+  <script src="/assets/guitar-result-comparison.js?v=31" defer></script>
   <script src="/assets/wait-survey.js?v=3" defer></script>
   <link rel="stylesheet" href="/assets/rating-prompt.css?v=2" />
   <script src="/assets/rating-prompt.js?v=2" defer></script>
@@ -1972,7 +1972,7 @@
   function learnScript(file){
     if(!learnScripts.has(file))learnScripts.set(file,new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='/backend/web/'+file+'?v=2';script.onload=resolve;
+      script.src='/backend/web/'+file+'?v=3';script.onload=resolve;
       script.onerror=()=>{learnScripts.delete(file);script.remove();reject(new Error('Jeu indisponible.'));};
       document.head.append(script);
     }));
@@ -2970,7 +2970,7 @@
     });
   }
   function adminDirect(){try{return localStorage.getItem('tb-admin-direct')==='1';}catch{return false;}}
-  async function submitTrack({file,audioUrl,title,instrument,format,source,capo,guitarGoal,guitarPresence,excerpt,authorized},setStatus){
+  async function submitTrack({file,audioUrl,title,instrument,format,source,capo,guitarGoal,guitarPresence,guitarSound,excerpt,authorized},setStatus){
     if(freeLimitReached()){showFreeLimit();return;}
     setStatus(audioUrl?'Mise en file du lien audio…':'Préparation de l’envoi…');
     let id,queued=false;
@@ -2979,7 +2979,7 @@
       const guidance=guitarGoal?{guitar_goal:guitarGoal,guitar_presence:guitarPresence}:{};
       // Admin: whole song straight away only when "Morceau entier direct" is ticked.
       const direct=state.user?.role==='admin'&&adminDirect()?{direct:true}:{};
-      const result=await post('/api/track',{action:'begin',title,authorized,instrument,format,source,capo,excerpt,...guidance,...input,...direct});
+      const result=await post('/api/track',{action:'begin',title,authorized,instrument,format,source,capo,excerpt,...(instrument==='guitare'?{guitar_sound:guitarSound||'studio'}:{}),...guidance,...input,...direct});
       id=result.id;
       window.tbTrack?.('preview');
       if(!audioUrl){
@@ -3113,7 +3113,7 @@
         state.file=null;$('workspace-file').value='';
         $('workspace-file-name').textContent='Glisse un fichier ici, ou clique pour choisir';
         startApp('create');
-        trackWizard.prefill({instrument:job.instrument,name:job.title,file:null});
+        trackWizard.prefill({instrument:job.instrument,guitarSound:job.guitar_sound,name:job.title,file:null});
         rememberTrackLink();
         toast('Importe l’audio original pour lancer la transcription réelle.');
         return;
@@ -3639,7 +3639,7 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
             closePlayer=window.SongToSheetPlayer.mount(root,{
               scoreUrl:rhythm?exportUrl('rhythmtab'):solo?tabUrl:exportUrl('musicxml'),
               midiUrl:exportUrl(rhythm?'rhythmmid':solo?'solomid':'mid'),
-              instrument:j.instrument,sourceDuration:j.duration,previewDuration:j.preview_duration,excerpt:Boolean(j.preview_limit&&j.excerpt),startAt,tabUrl:solo||chords?null:tabUrl,
+              instrument:j.instrument,guitarSound:j.guitar_sound,sourceDuration:j.duration,previewDuration:j.preview_duration,excerpt:Boolean(j.preview_limit&&j.excerpt),startAt,tabUrl:solo||chords?null:tabUrl,
               tabMidiUrl:!solo&&!chords&&j.downloads.includes('tabmid')?exportUrl('tabmid'):null,
                 preferTab:chords||solo||tab,findEntry:j.instrument==='guitare'&&!chords,
                 entryMidiUrl:solo?exportUrl('mid'):null,soloSustain:solo,accompaniment:chords,

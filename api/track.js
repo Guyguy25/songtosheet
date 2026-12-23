@@ -70,13 +70,13 @@ async function guestStatus(db,req,res,guest){
   const {id}=req.query;
   if(!guest||!isId(id))return json(res,404,{detail:'Aperçu introuvable ou expiré.'});
   const job=await db.collection('track_jobs').findOne(trackFilter(id,guest),{projection:{
-    title:1,instrument:1,format:1,status:1,stage:1,stages:1,source_name:1,preview_limit:1,
+    title:1,instrument:1,guitar_sound:1,format:1,status:1,stage:1,stages:1,source_name:1,preview_limit:1,
     active:1,created_at:1,queued_at:1,expires_at:1,processing_deadline:1,lease_until:1,error_message:1,claimed_at:1,stage_at:1,
   }});
   if(!job)return json(res,404,{detail:'Aperçu introuvable ou expiré.'});
-  const {title,instrument,format,status,stage,stages,source_name,preview_limit,error_message,created_at,queued_seconds}=serialTrack(job);
+  const {title,instrument,guitar_sound,format,status,stage,stages,source_name,preview_limit,error_message,created_at,queued_seconds}=serialTrack(job);
   const eta=await previewEta(db,{...job,status});
-  return json(res,200,{track:true,title,instrument,format,status,stage,stages,source_name,preview_limit,error_message,created_at,queued_seconds,eta,downloads:[],
+  return json(res,200,{track:true,title,instrument,guitar_sound,format,status,stage,stages,source_name,preview_limit,error_message,created_at,queued_seconds,eta,downloads:[],
     teaser:status==='completed'});
 }
 
@@ -148,6 +148,10 @@ async function begin(db,req,res,user,body){
   if(!user.guest&&user.role!=='admin'&&user.email_verified===false&&emailEnabled())
     return json(res,403,{detail:'Confirme ton adresse email pour lancer une génération.',reason:'email_unverified'});
   const {size,extension,instrument}=body;
+  // Playback only: the worker still receives the canonical instrument 'guitare'.
+  const guitarSound=body.guitar_sound??'studio';
+  if(body.guitar_sound!=null&&(instrument!=='guitare'||!['studio','nylon'].includes(guitarSound)))
+    return json(res,400,{detail:'Choisis un son de guitare valide.'});
   const title=typeof body.title==='string'?body.title.trim().slice(0,110):'';
   const source=audioSource.parse(body.audioUrl);
   const link=source?.url;
@@ -220,6 +224,7 @@ async function begin(db,req,res,user,body){
     // the whole song straight away only when the admin ticks "Morceau entier direct".
     const direct=user.role==='admin'&&body.direct===true&&Boolean(source?.youtubeId)&&!excerptKey;
     const doc={user_id:user._id,title,instrument,...input,format,source_name,capo,
+      ...(instrument==='guitare'?{guitar_sound:guitarSound}:{}),
       ...(user.guest?{guest_expires_at:new Date(now.getTime()+GUEST_MS)}:{}),
       ...(excerpt&&!direct?{excerpt:{start_ms:excerpt.start_ms,end_ms:excerpt.end_ms}}:{}),
       ...(smartIntroEnabled(user,excerpt,direct)?{smart_intro:true}:{}),

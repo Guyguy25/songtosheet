@@ -142,3 +142,15 @@ test('other accounts keep the 30 s preview',async()=>{
   assert.strictEqual(await autoFullSong(db,preview,NOW),null);
   assert.strictEqual(db.data.track_jobs.length,1);
 });
+
+test('the full song preserves the guitar sound without changing the engine instrument',async()=>{
+  for(const sound of ['studio','nylon',undefined]){
+    const {db,user,preview}=setup('pro');
+    preview.instrument='guitare';preview.guitar_sound=sound;preview.downloads=['musicxml','mid'];preview.format='tablature';
+    const result=await createFullSong(db,user,{id:String(preview._id),variant:'default'},NOW);
+    assert.strictEqual(result.status,201);
+    const full=db.data.track_jobs.find(j=>j.variant==='default');
+    assert.strictEqual(full.instrument,'guitare');
+    assert.strictEqual(full.guitar_sound,sound||'studio');
+  }
+});

@@ -62,3 +62,17 @@ test('a cached preview preserves the requesting user’s excerpt metadata',async
     assert.deepStrictEqual(job.excerpt,targetExcerpt);
   }
 });
+
+test('playback timbre is not part of transcription cache and is never copied',async()=>{
+  for(const [a,b] of [['studio','nylon'],['nylon','studio'],['nylon',undefined]]){
+    const db=fakeDb();
+    const settings={...base,instrument:'guitare',format:'tablature',preview_limit:30};
+    const key=cacheKey({...settings,guitar_sound:a});
+    assert.strictEqual(key,cacheKey({...settings,guitar_sound:b}));
+    db.docs.push({_id:new ObjectId(),cache_key:key,status:'completed',guitar_sound:a,exports:{musicxml:'eA=='}});
+    const job={_id:new ObjectId(),cache_key:key,status:'queued',guitar_sound:b};
+    db.docs.push(job);
+    assert.strictEqual(await reuseCached(db,job),true);
+    assert.strictEqual(job.guitar_sound,b);
+  }
+});

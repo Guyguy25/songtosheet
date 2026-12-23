@@ -5,7 +5,9 @@
   const TOO_LONG='Tablurio ne prend pas encore les audios de plus de 10 minutes. Choisis un morceau plus court.';
 
   const instruments=[
-    ['piano','🎹','Piano'],['guitare','🎸','Guitare']
+    ['piano','🎹','Piano','Clavier · partition'],
+    ['guitare','🎸','Guitare acoustique','Cordes acier'],
+    ['guitare-classique','🎸','Guitare classique','Cordes nylon']
   ];
   const formats=[
     ['partition','𝄞','Partition','Lis le relevé sur une portée.'],
@@ -49,12 +51,13 @@
     const idPrefix=onExcerpt?'hero-':'';
     const draft={instrument:'',format:'',source:'',file:null,capo:null,guitarPresence:null,guitarGoal:null};
     const audioSource=allowLink?window.SongToSheetAudioSource:null;
-    const allowsTab=()=>['guitare','basse'].includes(draft.instrument);
-    const guidedGuitar=()=>guitarGuidance&&draft.instrument==='guitare';
+    const selectedInstrument=()=>draft.instrument==='guitare-classique'?'guitare':draft.instrument;
+    const allowsTab=()=>['guitare','basse'].includes(selectedInstrument());
+    const guidedGuitar=()=>guitarGuidance&&selectedInstrument()==='guitare';
     const activeSteps=()=>steps.filter(([field])=>
       (field!=='import'||!prefilledSource||current==='import'||(mode==='link'&&link))&&
       (field!=='excerpt'||(mode==='link'&&link))&&
-      (field!=='capo'||(allowLink&&draft.instrument==='guitare'&&!guidedGuitar()))&&
+      (field!=='capo'||(allowLink&&selectedInstrument()==='guitare'&&!guidedGuitar()))&&
       (field!=='guitarPresence'||guidedGuitar())&&
       (field!=='guitarGoal'||guidedGuitar())&&
       (field!=='format'||(allowsTab()&&!guidedGuitar())));
@@ -456,7 +459,7 @@
       if(guidedGuitar()){
         rows.splice(2,0,['guitarPresence','Guitare dans le morceau',labelFor(guitarPresence,draft.guitarPresence),'♫'],
           ['guitarGoal','Objectif',labelFor(guitarGoals,draft.guitarGoal),'♪']);
-      }else if(allowLink&&draft.instrument==='guitare')rows.splice(2,0,['capo','Capo',labelFor(capos,draft.capo),'♯']);
+      }else if(allowLink&&selectedInstrument()==='guitare')rows.splice(2,0,['capo','Capo',labelFor(capos,draft.capo),'♯']);
       recap.replaceChildren(...rows.map(([field,label,value,icon,detail])=>{
         const row=document.createElement('div');
         row.className='track-recap-row';
@@ -504,7 +507,7 @@
       const importing=field==='import', confirming=field==='confirm', clipping=field==='excerpt';
       heading.textContent=question;
       const intro=get('.track-step-heading p');
-      intro.textContent=confirming&&freemium?'Écoute jusqu’à 30 secondes du relevé.':'';
+      intro.textContent=field==='instrument'?'Choisis l’instrument avec lequel tu veux écouter et jouer ton morceau.':confirming&&freemium?'Écoute jusqu’à 30 secondes du relevé.':'';
       intro.hidden=!intro.textContent;
       get('.track-steps').innerHTML=flow.map(([,name],i)=>
         `<li${i<index?' class="is-done"':i===index?' aria-current="step"':''}>${name}</li>`).join('');
@@ -540,7 +543,7 @@
       choices.innerHTML=options?options.map(([value,icon,name,detail])=>
         field==='guitarPresence'&&value==='unknown'
           ?`<button type="button" class="track-choice-text" value="${value}" aria-pressed="${draft[field]===value}">${name}</button>`
-          :        `<button type="button" class="track-choice" value="${value}" aria-pressed="${draft[field]===value}">
+          :        `<button type="button" class="track-choice${field==='instrument'?' track-instrument-option':''}" value="${value}" aria-pressed="${draft[field]===value}">
           <span class="track-choice-icon" aria-hidden="true">${icon}</span>
           <span><strong>${name}</strong>${detail?`<small>${detail}</small>`:''}</span>
           <span class="track-choice-arrow" aria-hidden="true">→</span></button>`).join(''):'';
@@ -581,7 +584,7 @@
       draft[current]=options.find(([value])=>String(value)===button.value)[0];
       if(current==='instrument'){
         draft.format=guidedGuitar()?'tablature':allowsTab()?'':'partition';
-        if(draft.instrument!=='guitare'||guidedGuitar())draft.capo=null;
+        if(selectedInstrument()!=='guitare'||guidedGuitar())draft.capo=null;
         if(!guidedGuitar())draft.guitarPresence=draft.guitarGoal=null;
       }
       if(current==='source'&&draft.source!=='instrumental')solo.checked=false;
@@ -750,7 +753,7 @@
           await lookup.request;
         }
         const source=solo.checked&&draft.source==='instrumental'?'instrument':draft.source;
-        await onSubmit({...draft,capo:draft.capo??0,source,authorized:rights.checked,
+        await onSubmit({...draft,instrument:selectedInstrument(),guitarSound:selectedInstrument()==='guitare'?(draft.instrument==='guitare-classique'?'nylon':'studio'):undefined,capo:draft.capo??0,source,authorized:rights.checked,
           file:mode==='file'?draft.file:null,audioUrl:mode==='link'?link?.url.href:undefined,
           title:title.value.trim()||sourceTitle()},setStatus);
         setMode(allowLink?'link':'file');
@@ -769,7 +772,7 @@
     return {
       pause(){media.pause();stopClip();},
       dispose(){resetClip();lookup?.controller.abort();},
-      prefill({instrument,file,name,audioUrl,excerpt,versionLabel,alternatives},{focus=true}={}){
+      prefill({instrument,guitarSound,file,name,audioUrl,excerpt,versionLabel,alternatives},{focus=true}={}){
         if(busy)return;
         if(file!==undefined||audioUrl!==undefined){
           Object.assign(draft,{instrument:'',format:'',source:'',capo:null,guitarPresence:null,guitarGoal:null});
@@ -787,10 +790,10 @@
           prefilledSource=Boolean(mode==='link'?validLink:
             file&&file.size>=1024&&file.size<=maxFileSize&&fileExtension.test(file.name));
         }
-        if(instruments.some(([value])=>value===instrument))draft.instrument=instrument;
+        if(instruments.some(([value])=>value===instrument))draft.instrument=instrument==='guitare'&&guitarSound==='nylon'?'guitare-classique':instrument;
         if(guidedGuitar())draft.format='tablature';
         else if(!allowsTab()&&draft.instrument)draft.format='partition';
-        if(draft.instrument!=='guitare')draft.capo=null;
+        if(selectedInstrument()!=='guitare')draft.capo=null;
         if(name){title.value=name;titleEdited=true;}
         if(prefilledSource&&mode==='link'&&excerpt){
           initialExcerpt=excerpt;

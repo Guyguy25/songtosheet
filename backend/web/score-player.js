@@ -3,11 +3,10 @@
   const scripts=new Map();
   const samples=new URL('sounds/',document.currentScript.src);
   const soundProfiles={
-    guitare:{folder:'guitar-steel/',pitches:[40,45,50,55,59,64,69,74,79,83,88],label:'Son de guitare acoustique',volume:.5,release:.06},
+    guitare:{folder:'guitar-acoustic/',pitches:[40,43,46,49,52,55,58,61,64,67,70],label:'Guitare acoustique studio',volume:.52,release:.16,studio:true},
     piano:{folder:'piano-grand/',pitches:[21,24,30,36,42,48,54,60,66,72,78,84,90,96,102,108],label:'Son de piano à queue',volume:.27,release:.18}
   };
-  const accompanimentProfile={folder:'guitar-acoustic/',pitches:[40,43,46,49,52,55,58,61,64,67,70],
-    label:'Guitare acoustique enregistrée',volume:.52,release:.14};
+  const nylonProfile={folder:'guitar-nylon/',pitches:[40,45,50,55,59,64,69,74,79,83,88],label:'Guitare classique (nylon)',volume:.45,release:.14};
   const instrumentLabels={guitare:'Guitare',basse:'Basse',piano:'Piano',voix:'Voix'};
   const loadScript=(asset,version)=>{
     if(!scripts.has(asset))scripts.set(asset,new Promise((resolve,reject)=>{
@@ -123,7 +122,7 @@
     return new XMLSerializer().serializeToString(xml);
   }
 
-  function mount(root,{scoreUrl,tabUrl,tabMidiUrl,midiUrl,instrument,sourceDuration,previewDuration,excerpt=false,preferTab=false,startAt=0,
+  function mount(root,{scoreUrl,tabUrl,tabMidiUrl,midiUrl,instrument,guitarSound,sourceDuration,previewDuration,excerpt=false,preferTab=false,startAt=0,
                        findEntry=false,entryMidiUrl,soloSustain=false,accompaniment=false,comparison=false,onReady,onNotation,loadVocals,voiceControl=false,onPreviewEnd,onPreviewPause}){
     const controller=new AbortController();
     const {signal}=controller;
@@ -208,9 +207,9 @@
       button.setAttribute('aria-pressed',String(Number(button.dataset.tempoScale)===notationScale)));
     const full=get('.sp-full');
     const instrumentBadge=get('.sp-instrument'),audioCredit=get('.sp-audio-credit');
-    const profile=accompaniment?accompanimentProfile:soundProfiles[instrument];
+    const profile=guitar&&guitarSound==='nylon'?nylonProfile:soundProfiles[instrument];
     const sampleFolder=profile?new URL(profile.folder,samples):null;
-    instrumentBadge.textContent=instrumentLabels[instrument]||'';
+    instrumentBadge.textContent=guitar?(guitarSound==='nylon'?'Guitare classique':'Guitare acoustique'):instrumentLabels[instrument]||'';
     instrumentBadge.hidden=!instrumentBadge.textContent;
     if(profile){
       audioCredit.href=new URL('ATTRIBUTION.txt',sampleFolder);
@@ -227,7 +226,19 @@
     const keys=new Map(),rollInset=43;
     let activeKeys=new Set();
     const sounds=new Set();
-    let sampleBuffers;
+    let sampleBuffers,noteBus;
+    // Studio colour matches the local audition: a gentle shelf and a quiet room reflection.
+    function noteOutput(){
+      if(!profile?.studio)return context.destination;
+      if(noteBus)return noteBus;
+      noteBus=context.createBiquadFilter();noteBus.type='lowshelf';noteBus.frequency.value=220;noteBus.gain.value=1.5;
+      const high=context.createBiquadFilter();high.type='highshelf';high.frequency.value=3400;high.gain.value=-2;
+      const delay=context.createDelay(.2);delay.delayTime.value=.047;
+      const mix=context.createGain();mix.gain.value=.09;
+      const limiter=context.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=6;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.15;
+      noteBus.connect(high);high.connect(limiter);high.connect(delay).connect(mix).connect(limiter);limiter.connect(context.destination);
+      return noteBus;
+    }
     // With its own Voix control (whole songs), the voice plays along by default.
     let vocalsEnabled=Boolean(voiceControl&&loadVocals),vocalsBuffer,vocalsSource,vocalsDecode,vocalsGain,voiceVolume=.65;
     const now=()=>playing?Math.min(duration,Math.max(0,(context.currentTime-anchor)*rate)):position;
@@ -290,7 +301,7 @@
         gain.gain.linearRampToValueAtTime(.055*note.velocity,from+Math.min(.018,length/2));
       }
       gain.gain.exponentialRampToValueAtTime(.0001,from+length+release-.005);
-      sound.connect(gain).connect(context.destination);
+      sound.connect(gain).connect(noteOutput());
       sound.onended=()=>{sounds.delete(sound);sound.disconnect();gain.disconnect();};
       sounds.add(sound);
       if(sampleBuffers)sound.start(from,startAt);else sound.start(from);

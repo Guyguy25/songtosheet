@@ -8,7 +8,8 @@
   const scriptUrl=document.currentScript?.src||location.href;
   const SOUNDS=new URL('sounds/',scriptUrl);
   const PROFILES={
-    guitare:{folder:'guitar-steel/',pitches:[40,45,50,55,59,64,69,74,79,83,88],volume:.5,release:.06},
+    guitare:{folder:'guitar-acoustic/',pitches:[40,43,46,49,52,55,58,61,64,67,70],volume:.52,release:.16,studio:true},
+    nylon:{folder:'guitar-nylon/',pitches:[40,45,50,55,59,64,69,74,79,83,88],volume:.45,release:.14},
     piano:{folder:'piano-grand/',pitches:[21,24,30,36,42,48,54,60,66,72,78,84,90,96,102,108],volume:.27,release:.18}
   };
   const PIANO={arrangement:['pianoarrxml','pianoarrmid'],solo:['pianosoloxml','pianosolomid'],playable:['pianoeasyxml','pianoeasymid'],
@@ -358,12 +359,23 @@
       get('[data-map]').onclick=()=>{renderMap();};
 
       /* --- son --- */
-      let audio,samples,sampleLoad;
-      const profile=PROFILES[job.instrument]||PROFILES.piano;
+      let audio,samples,sampleLoad,noteBus;
+      const profile=job.instrument==='guitare'&&job.guitar_sound==='nylon'?PROFILES.nylon:PROFILES[job.instrument]||PROFILES.piano;
       function audioContext(){
         if(!audio){const C=window.AudioContext||window.webkitAudioContext;audio=new C();}
         if(audio.state==='suspended')audio.resume().catch(()=>{});
         return audio;
+      }
+      function noteOutput(ac){
+        if(!profile.studio)return ac.destination;
+        if(noteBus)return noteBus;
+        noteBus=ac.createBiquadFilter();noteBus.type='lowshelf';noteBus.frequency.value=220;noteBus.gain.value=1.5;
+        const high=ac.createBiquadFilter();high.type='highshelf';high.frequency.value=3400;high.gain.value=-2;
+        const delay=ac.createDelay(.2);delay.delayTime.value=.047;
+        const mix=ac.createGain();mix.gain.value=.09;
+        const limiter=ac.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=6;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.15;
+        noteBus.connect(high);high.connect(limiter);high.connect(delay).connect(mix).connect(limiter);limiter.connect(ac.destination);
+        return noteBus;
       }
       function loadSamples(){
         sampleLoad??=Promise.all(profile.pitches.map(async p=>{
@@ -385,7 +397,7 @@
           gain.gain.setValueAtTime(.06*velocity,when);
         }
         gain.gain.exponentialRampToValueAtTime(.0001,when+Math.max(.1,length)+profile.release);
-        node.connect(gain).connect(ac.destination);
+        node.connect(gain).connect(noteOutput(ac));
         node.start(when);node.stop(when+Math.max(.1,length)+profile.release+.02);
         live.add(node);node.onended=()=>{live.delete(node);node.disconnect();gain.disconnect();};
       }

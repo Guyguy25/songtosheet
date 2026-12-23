@@ -1,5 +1,13 @@
 /* Dictionnaire FR -> EN de l'interface Tablurio (landing, parcours, onboarding, studio). Clé = texte français exact (espaces normalisés). */
 window.TABLURIO_EN={
+"Guitare acoustique":"Acoustic guitar",
+"Guitare classique":"Classical guitar",
+"Clavier · partition":"Keyboard · sheet music",
+"Cordes acier":"Steel strings",
+"Cordes nylon":"Nylon strings",
+"Choisis l’instrument avec lequel tu veux écouter et jouer ton morceau.":"Choose the instrument you want to hear and play your song with.",
+"Guitare acoustique studio":"Studio acoustic guitar",
+"Guitare classique (nylon)":"Classical guitar (nylon)",
 "Prix en euros (EUR), toutes taxes comprises. Le paiement est sécurisé par Whop, qui affiche le montant final avant que tu payes.": "Prices in euros (EUR), taxes included. Payment is secured by Whop, which shows the final amount before you pay.",
 "Même les morceaux introuvables dans les catalogues : tu colles un lien, Tablurio génère la partition à la demande, et tu joues.": "Even songs no catalog has: paste a link, Tablurio generates the sheet music on demand, and you play.",
 "♾️ Un morceau ou toute ta bibliothèque": "♾️ One song or your whole library",

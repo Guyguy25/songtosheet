@@ -103,7 +103,10 @@ test('the dashboard lists what was generated, by instrument',async()=>{
   assert.strictEqual(result.generations[0].title,'Back To Black');
   assert.strictEqual(result.generations[1].seconds,65);
   assert.strictEqual(result.generations[1].account,'g@b.fr');
-  assert.deepStrictEqual(result.instruments.map(i=>[i.key,i.previews,i.full,i.failed]).sort(),[['guitare',1,0,0],['piano',0,1,1]]);
+  assert.deepStrictEqual(result.instruments.map(i=>[i.key,i.previews,i.full,i.failed]).sort(),[
+    ['guitare-acoustique',0,0,0],['guitare-ancien',1,0,0],['guitare-classique',0,0,0],['piano',0,1,1]]);
+  assert.strictEqual(result.performance.find(g=>g.group==='Guitare · aperçu').before.avg,65);
+  assert.strictEqual(result.performance.find(g=>g.group==='Piano · entier').before.failed,1);
 });
 
 test('channelOf groups sources into SEO, AI, social, direct and other sites',()=>{

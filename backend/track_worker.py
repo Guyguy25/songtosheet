@@ -260,6 +260,24 @@ def prepare_preview(audio, directory, limit, excerpt=None):
     return preview, duration
 
 
+def attach_reference(metadata, audio, job):
+    """Only the cut preview WAV, never the download or a full-song job."""
+    if job.get("preview_limit") != 30 or audio.name != "preview.wav":
+        return
+    if not (job.get("guitar_compare") or job.get("piano_compare")):
+        return
+    try:
+        output = audio.with_name("reference.mp3")
+        run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(audio),
+             "-t", "30", "-map_metadata", "-1", "-ac", "1", "-ar", "44100",
+             "-b:a", "64k", str(output)], timeout=8)
+        encoded = base64.b64encode(output.read_bytes()).decode("ascii")
+        if len(encoded) <= 330000:
+            metadata["reference_mp3"] = encoded
+    except Exception as error:
+        print(f"Preview reference unavailable: {type(error).__name__}", flush=True)
+
+
 def smart_intro_enabled(job):
     excerpt = job.get('excerpt') or {}
     return (os.getenv('TRACK_SMART_INTRO', '1') != '0' and job.get('smart_intro') is True
@@ -418,11 +436,15 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                 limit = job["preview_limit"]
                 if excerpt:
                     limit = min(limit, (excerpt["end_ms"] - excerpt["start_ms"]) / 1000)
-                relative = excerpt if preview_metadata else None
+                # A downloaded section already starts at the user's chosen offset.
+                relative = excerpt if 'effective_excerpt' in preview_metadata else None
                 audio, _ = prepare_preview(audio, directory, limit, relative)
                 source_duration = limit if excerpt else max(section[1], limit)
             elif job.get("preview_limit"):
                 audio, source_duration = prepare_preview(audio, directory, job["preview_limit"], selected_excerpt)
+
+            if job.get("preview_limit"):
+                attach_reference(preview_metadata, audio, job)
 
             # Probing, intro detection and cutting use no models. Let them
             # overlap the cold start, but always join before inference.
@@ -685,6 +707,8 @@ def make_call(url, token):
     session.headers["Authorization"] = f"Bearer {token}"
 
     def call(action, **fields):
+        if action == "preview" and "reference_mp3" in fields and sum(map(len, fields.get("exports", {}).values())) > 3700000:
+            fields.pop("reference_mp3")
         # A progress update is best-effort. Publishing the same preview under
         # the same lease is idempotent, unlike acquiring a job.
         for attempt in range(2):

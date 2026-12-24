@@ -150,6 +150,153 @@
       versions.find(version => version.key === 'original-v1') || versions[0])?.key ?? null;
   }
 
+  // One shared recording for all versions. The existing score player owns the clock.
+  function audition(root, job, signal, piano, speed, seek, play, cards, current, switchVersion, voiceRow) {
+    if (!job.preview_limit) return null;
+    const en = document.documentElement.lang.startsWith('en');
+    const t = (fr, eng) => en ? eng : fr;
+    const panel = add(root, 'section', 'tb-audition');
+    root.prepend(panel);
+    const top = add(panel, 'div', 'tb-audition-top');
+    const modes = add(top, 'div', 'tb-segment');
+    const rates = add(top, 'div', 'tb-segment tb-rates');
+    const notice = add(panel, 'p', 'tb-ref-status');
+    notice.setAttribute('role','status');
+    const wave = add(panel,'div','tb-ref-wave');
+    const toggle = add(wave,'button','tb-ref-play','▶');
+    const clock = add(wave,'span','tb-ref-time','0:00');
+    const graph = add(wave,'div','tb-ref-graph');
+    const canvas = add(graph,'canvas','');
+    canvas.width=1200;canvas.height=90;
+    const scrub = add(graph,'input','');
+    scrub.type='range';scrub.min=0;scrub.step=.01;scrub.max=seek.max;scrub.value=0;
+    scrub.setAttribute('aria-label',t('Position dans l’extrait','Preview position'));
+    add(wave,'span','tb-ref-time',formatTime(Number(seek.max)));
+    const other = add(panel,'div','tb-ref-other');
+    add(other,'span','',t('Cette version ne te convient pas ?','Not the right version?'));
+    const cycle = add(other,'button','',t('Essayer une autre version →','Try another version →'));
+    cycle.onclick=switchVersion;
+    const clip = new Audio();
+    clip.preservesPitch=true;
+    let url,mode=1,available=false,lastX=-1,peaks=[],pending=false,disposed=false;
+    const labels=[t('Audio original','Original audio'),piano?t('Ma partition','My score'):t('Ma tablature','My tab'),t('Les deux','Both')];
+    const hint=[t('Enregistrement original · Suis les notes en temps réel.','Original recording · Follow the notes in real time.'),
+      t('Écoute les notes générées ou compare-les avec l’original.','Listen to your notes or compare them with the original.'),
+      t('Lecture synchronisée · Original et transcription ensemble.','Synced playback · Original and transcription together.')];
+    const buttons=labels.map((label,i)=>{
+      const b=add(modes,'button','',label);
+      b.onclick=()=>select(i);
+      return b;
+    });
+    function select(i){
+      mode=available?i:1;
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===mode)));
+      notice.textContent=hint[mode];
+      if(voiceRow)voiceRow.hidden=mode!==1;
+      for(const card of cards){
+        card.player?.setTranscriptionLevel?.([0,1,.75][mode]);
+        card.player?.setVocalVolume(mode===1?current().voiceVolume:0);
+      }
+      clip.volume=mode===2 ? .55 : 1;
+      follow(true);
+    }
+    function fallback(){
+      if(disposed)return;
+      available=false;
+      select(1);
+      modes.hidden=wave.hidden=rates.hidden=true;
+      notice.textContent=t('Original indisponible. La transcription reste accessible.','Original unavailable. You can still play your score.');
+    }
+    function follow(force=false){
+      const {active}=current();
+      if(mode===1||!active?.player.playing()){
+        if(!clip.paused)clip.pause();
+        return;
+      }
+      const pos=active.player.position();
+      if(pos>=clip.duration)return;
+      const rate=Number(speed.value);
+      if(clip.playbackRate!==rate)clip.playbackRate=rate;
+      if(force||(!clip.seeking&&Math.abs(clip.currentTime-pos)>.085))clip.currentTime=pos;
+      if(clip.paused&&!pending){
+        pending=true;
+        clip.play().catch(err=>{if(err.name!=='AbortError')fallback();}).finally(()=>{pending=false;});
+      }
+    }
+    const shortcuts=[.5,.75,1,1.25].map(value=>{
+      const b=add(rates,'button','','×'+value);
+      b.onclick=()=>{speed.value=String(value);speed.dispatchEvent(new Event('change'));};
+      return b;
+    });
+    function markSpeed(){
+      shortcuts.forEach((b,i)=>b.setAttribute('aria-pressed',String(Number(speed.value)===[.5,.75,1,1.25][i])));
+      follow(true);
+    }
+    speed.addEventListener('change',markSpeed,{signal});
+    toggle.onclick=()=>play.click();
+    scrub.oninput=()=>{seek.value=scrub.value;seek.oninput();follow(true);};
+    for(const b of panel.querySelectorAll('button'))b.type='button';
+    function paint(pos){
+      clock.textContent=formatTime(pos);
+      scrub.value=pos;
+      const x=Math.round(1200*pos/Number(scrub.max));
+      if(x===lastX||!peaks.length)return;
+      lastX=x;
+      const ctx=canvas.getContext('2d');
+      ctx.clearRect(0,0,1200,90);
+      peaks.forEach((h,i)=>{
+        ctx.fillStyle=i*8<x?'#7549eb':'#d7cdef';
+        ctx.fillRect(i*8,45-h,5,h*2);
+      });
+      ctx.fillStyle='#7549eb';ctx.fillRect(x,0,4,90);
+    }
+    modes.hidden=wave.hidden=rates.hidden=notice.hidden=true;
+    async function prepare(){
+      const response=await fetch('/api/track?reference=1&id='+encodeURIComponent(job.id),{signal,cache:'no-store'});
+      if(!response.ok||disposed)return;
+      const blob=await response.blob();
+      if(disposed)return;
+      url=URL.createObjectURL(blob);
+      clip.onerror=fallback;
+      clip.oncanplay=()=>{
+        if(available||disposed)return;
+        available=true;
+        modes.hidden=wave.hidden=rates.hidden=notice.hidden=false;
+        select(1);markSpeed();refresh();
+      };
+      clip.src=url;clip.preload='auto';clip.load();
+      try{
+        const decoder=new OfflineAudioContext(1,1,44100);
+        const samples=(await decoder.decodeAudioData(await blob.arrayBuffer())).getChannelData(0);
+        const step=Math.floor(samples.length/150);
+        peaks=Array.from({length:150},(_,i)=>{
+          let peak=0;
+          for(let j=i*step;j<(i+1)*step;j+=5)peak=Math.max(peak,Math.abs(samples[j]));
+          return 3+41*Math.sqrt(peak);
+        });
+        if(!disposed)refresh();
+      }catch{graph.classList.add('tb-simple');}
+    }
+    function refresh(){
+      const {active,focused,position}=current();
+      other.hidden=!focused||cards.filter(c=>c.available).length<2;
+      cycle.disabled=cards.filter(c=>c.available&&!c.listen.disabled).length<2;
+      panel.hidden=!available&&other.hidden;
+      toggle.disabled=play.disabled;
+      scrub.disabled=seek.disabled;
+      toggle.textContent=active?'Ⅱ':'▶';
+      toggle.setAttribute('aria-label',active?'Pause':t('Lire','Play'));
+      if(available)paint(position);
+      follow();
+    }
+    signal.addEventListener('abort',()=>{
+      disposed=true;clip.oncanplay=clip.onerror=null;clip.pause();clip.removeAttribute('src');clip.load();
+      if(url)URL.revokeObjectURL(url);
+    },{once:true});
+    if(job.reference_available)prepare().catch(()=>{});
+    return {refresh,update(pos){if(available){paint(pos);follow();}},volume(v){return mode===1?v:0;}};
+  }
+
   function mount(root, job, {api, post, fullStatus = () => 'completed'}) {
     // Versions whose whole song was generated (failed ones can be generated again).
     const owned = Object.fromEntries(Object.entries(job.full_jobs || {})
@@ -339,6 +486,15 @@
           }
         };
       }
+      const auditionPanel = audition(root,job,signal,piano,speed,seek,playButton,cards,
+        ()=>({active,focused,position,voiceVolume}),()=>{
+          const ready=cards.filter(c=>c.available&&!c.listen.disabled);
+          if(ready.length<2)return;
+          const next=ready[(ready.indexOf(focused)+1)%ready.length];
+          const resume=Boolean(active);
+          focusOption(next);
+          if(resume)next.listen.onclick();
+        },mix?.parentElement);
       const back = add(tools, 'button', 'guitar-comparison-back', 'Comparer les versions');
       back.type = 'button';
       back.hidden = true;
@@ -414,6 +570,7 @@
         dockPlay.disabled = playButton.disabled;
         dockPlay.setAttribute('aria-label', active ? 'Mettre en pause' : 'Écouter');
         dockIcon.classList.toggle('is-playing', Boolean(active));
+        auditionPanel?.refresh();
         for (const card of cards) {
           card.listen.textContent = card === active ? 'Pause' : 'Écouter';
           card.bigListen.querySelector('strong').textContent = card === active ? 'Pause' : `Écouter « ${card.title} »`;
@@ -491,6 +648,7 @@
 
       function update(value, source) {
         position = value;
+        auditionPanel?.update(value);
         time.textContent = `${formatTime(position)} / ${formatTime(Number(seek.max))}`;
         seek.value = position;
         dockFill.style.width = `${Number(seek.max) ? Math.min(100, position / Number(seek.max) * 100) : 0}%`;
@@ -601,6 +759,11 @@
             seek.disabled = false;
             seek.max = Math.max(Number(seek.max), duration);
             item.player.seek(position);
+            const control=card.querySelector('.sp-speed select');
+            if(control&&control.value!==speed.value){
+              control.value=speed.value;
+              control.dispatchEvent(new Event('change'));
+            }
             decorate(data);
             showPlay();
           },
@@ -622,7 +785,7 @@
           }
           for (const card of cards) card.lastPlayed = card === item;
           item.player.seek(position);
-          item.player.setVocalVolume(voiceVolume);
+          item.player.setVocalVolume(auditionPanel?.volume(voiceVolume) ?? voiceVolume);
           const vocals = item.player.setVocals(voiceEnabled).catch(() => {
             if (signal.aborted || active !== item || !voice) return;
             voiceEnabled = false;

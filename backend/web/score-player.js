@@ -214,17 +214,25 @@
     const keys=new Map(),rollInset=43;
     let activeKeys=new Set();
     const sounds=new Set();
-    let sampleBuffers,noteBus;
+    let sampleBuffers,noteBus,transcriptionBus,transcriptionLevel=1;
+    function transcriptionOutput(){
+      if(!transcriptionBus){
+        transcriptionBus=context.createGain();
+        transcriptionBus.gain.value=transcriptionLevel;
+        transcriptionBus.connect(context.destination);
+      }
+      return transcriptionBus;
+    }
     // Studio colour matches the local audition: a gentle shelf and a quiet room reflection.
     function noteOutput(){
-      if(!profile?.studio)return context.destination;
+      if(!profile?.studio)return transcriptionOutput();
       if(noteBus)return noteBus;
       noteBus=context.createBiquadFilter();noteBus.type='lowshelf';noteBus.frequency.value=220;noteBus.gain.value=1.5;
       const high=context.createBiquadFilter();high.type='highshelf';high.frequency.value=3400;high.gain.value=-2;
       const delay=context.createDelay(.2);delay.delayTime.value=.047;
       const mix=context.createGain();mix.gain.value=.09;
       const limiter=context.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=6;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.15;
-      noteBus.connect(high);high.connect(limiter);high.connect(delay).connect(mix).connect(limiter);limiter.connect(context.destination);
+      noteBus.connect(high);high.connect(limiter);high.connect(delay).connect(mix).connect(limiter);limiter.connect(transcriptionOutput());
       return noteBus;
     }
     // With its own Voix control (whole songs), the voice plays along by default.
@@ -252,7 +260,7 @@
       gain.gain.value=voiceVolume;
       source.buffer=vocalsBuffer;
       source.playbackRate.value=rate;
-      source.connect(gain).connect(context.destination);
+      source.connect(gain).connect(transcriptionOutput());
       source.onended=()=>{
         if(vocalsSource===source){vocalsSource=null;vocalsGain=null;}
         source.disconnect();gain.disconnect();
@@ -861,6 +869,10 @@
         if(!signal.aborted&&!vocalsSource)scheduleVocals();
       }catch(error){if(!signal.aborted)vocalsEnabled=false;throw error;}
     }
+    dispose.setTranscriptionLevel=value=>{
+      transcriptionLevel=value;
+      if(transcriptionBus)transcriptionBus.gain.setTargetAtTime(value,context.currentTime,.012);
+    };
     dispose.position=now;
     dispose.seek=jump;
     dispose.play=()=>play.onclick();

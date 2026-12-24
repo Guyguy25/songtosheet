@@ -455,6 +455,19 @@ async function worker(db,res,body){
     }
     const preview=job.preview_limit?{preview_duration:Math.min(previewDuration,job.preview_limit),
       ...(effective?{effective_excerpt:effective}:{})}:{};
+    // Keep comparison audio out of exports, cached results and the admin-only review API.
+    const ref=body.reference_mp3;
+    if(job.preview_limit===PREVIEW_SECONDS&&(job.guitar_compare||hasPianoFiles)&&
+       typeof ref==='string'&&ref.length>0&&ref.length<=330000&&Buffer.from(ref,'base64').toString('base64')===ref){
+      const expires_at=new Date(job.created_at.getTime()+AUDIO_RETENTION_MS);
+      if(expires_at>now){
+        try{
+          await db.collection('track_review_audio').updateOne({_id:`${job._id}:preview-ref`},
+            {$set:{job_id:job._id,data:ref,expires_at}},{upsert:true});
+          preview.reference_until=expires_at;
+        }catch{ console.warn('Preview audio storage unavailable'); }
+      }
+    }
     const pianoData=hasPianoFiles?{piano_primary:body.piano_primary}:{};
     const pianoSuggestion=body.piano_recommendation;
     if(hasPianoFiles&&[1,2,3,4,5].includes(pianoSuggestion?.version)&&pianoSuggestion.recommended===body.piano_primary){
@@ -533,6 +546,22 @@ async function download(db,req,res,user){
   res.setHeader('Content-Disposition',`attachment; filename="${FORMATS[format].suffix}"`);
   res.setHeader('Cache-Control','private, no-store');
   return res.status(200).send(Buffer.from(data,'base64'));
+}
+
+async function previewReference(db,req,res,user){
+  res.setHeader('Cache-Control','private, no-store');
+  const {id}=req.query;
+  const missing=()=>json(res,404,{detail:'Extrait indisponible.'});
+  if(!isId(id)||user.guest)return missing();
+  const now=new Date();
+  const job=await db.collection('track_jobs').findOne({...trackFilter(id,user),status:'completed',
+    preview_limit:PREVIEW_SECONDS,reference_until:{$gt:now}},{projection:{preview_locked:1,preview_limit:1}});
+  if(!job||previewLocked(user,job)&&!await purchaseOf(db,user._id,job._id))return missing();
+  const clip=await db.collection('track_review_audio').findOne({_id:`${job._id}:preview-ref`,
+    job_id:job._id,expires_at:{$gt:new Date()}});
+  if(!clip)return missing();
+  res.setHeader('Content-Type','audio/mpeg');
+  return res.status(200).send(Buffer.from(clip.data,'base64'));
 }
 
 async function reviewAudio(db,req,res,user){
@@ -635,6 +664,7 @@ module.exports=async(req,res)=>{
         return json(res,503,{detail:'Statistiques indisponibles : '+(error?.codeName||error?.name||'erreur')});
       }
     }
+    if(req.method==='GET'&&user&&req.query.reference==='1')return await previewReference(await database(),req,res,user);
     if(req.method==='GET'&&req.query.audio!==undefined&&user.role!=='admin')return json(res,403,{detail:'Accès refusé.'});
     if(req.method==='GET')return req.query.audio===undefined
       ?await download(await database(),req,res,user):await reviewAudio(await database(),req,res,user);

@@ -268,6 +268,14 @@ def smart_intro_enabled(job):
 
 
 def fetch_audio(call, job, directory):
+    started = time.monotonic()
+    try:
+        return _fetch_audio(call, job, directory)
+    finally:
+        job["fetch_ms"] = round((time.monotonic() - started) * 1000)
+
+
+def _fetch_audio(call, job, directory):
     """Download or receive the job's audio into directory. Returns (audio, section)."""
     section = None
     if job.get("youtube_id") and job.get("preview_limit") and os.getenv("TRACK_YOUTUBE_SECTIONS", "1") != "0":
@@ -277,8 +285,11 @@ def fetch_audio(call, job, directory):
         if job.get("excerpt"):
             stop = min(stop, job["excerpt"]["end_ms"] / 1000)
         extension = MAX_SHIFT if smart_intro_enabled(job) else 0
+        section_started = time.monotonic()
         section = download_youtube_section(job["youtube_id"], directory, begin, stop + extension + .5)
-        if section is None and extension:
+        # A quick failure may be a short video. After a stall go straight to
+        # the full-stream fallback, which also supports intro detection.
+        if section is None and extension and time.monotonic() - section_started < 15:
             section = download_youtube_section(job["youtube_id"], directory, begin, stop + .5)
         if section is None:
             print(f"{job['id']}: extrait YouTube indisponible, téléchargement complet", flush=True)
@@ -351,6 +362,20 @@ def generate_variant(audio, data, result, job, report, engines, review_audio=Non
     raise ValueError("Cette version n’est pas disponible pour ce morceau. Choisis-en une autre.")
 
 
+@dataclass
+class PendingAudio:
+    future: object
+    join: object
+
+    def result(self):
+        return self.future.result()
+
+    def wait_models(self):
+        if self.join is not None:
+            ready, self.join = self.join, None
+            ready()
+
+
 def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_engine=None, solo_piano_engine=None,
                 fetched=None):
     """fetched: optional Future of fetch_audio, started earlier (e.g. during the model warm-up)."""
@@ -379,7 +404,7 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                 with audio.open("rb") as stream:
                     audio_hash = file_digest(stream, "sha256").hexdigest()
             print(f"{job['id']}: audio récupéré à {time.monotonic() - job_started:.1f}s", flush=True)
-            preview_metadata = {}
+            preview_metadata = {"fetch_ms": job.get("fetch_ms")}
             selected_excerpt = job.get('excerpt')
             if smart_intro_enabled(job):
                 offset = inspect_audio(audio)
@@ -398,6 +423,11 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                 source_duration = limit if excerpt else max(section[1], limit)
             elif job.get("preview_limit"):
                 audio, source_duration = prepare_preview(audio, directory, job["preview_limit"], selected_excerpt)
+
+            # Probing, intro detection and cutting use no models. Let them
+            # overlap the cold start, but always join before inference.
+            if isinstance(fetched, PendingAudio):
+                fetched.wait_models()
 
             if job.get("variant") not in (None, "default") and not job.get("preview_limit"):
                 # "Générer la suite": the whole song for the version the person paid for.
@@ -507,7 +537,7 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                      piano_primary=primary, piano_recommendation=recommendation)
                 direct_published = True
                 payload = {"ok": True, "preview": True, "exports": {}}
-                call("finish", **identity, **payload)
+                send_finish(call, identity, payload, job)
                 print(f"{job['id']}: comparatif piano terminé ({len(variants)} versions, {primary}) "
                       f"en {time.monotonic() - job_started:.1f}s", flush=True)
                 return
@@ -518,7 +548,7 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                      preview_duration=meta["duration"], note_count=len(meta["notes"]), exports=exports,
                      diagnostic=meta.get("diagnostic"), engine=meta.get("engine"),
                      solo_engine=meta.get("solo_engine"), audio_hash=audio_hash, recommendation=recommendation)
-                call("finish", **identity, ok=True, preview=True, exports={})
+                send_finish(call, identity, {"ok": True, "preview": True, "exports": {}}, job)
                 return
 
             def publish_direct(result, meta):
@@ -543,7 +573,7 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                 result = directory / "chords"
                 meta = accompany(audio, result, job["title"], report, piano_engine)
                 publish_direct(result, meta)
-                call("finish", **identity, ok=True, preview=True, exports={})
+                send_finish(call, identity, {"ok": True, "preview": True, "exports": {}}, job)
                 return
             started = time.monotonic()
             result = transcribe(audio, job["instrument"], data, isolated=job["isolated"], title=job["title"],
@@ -601,7 +631,7 @@ def send_finish(call, identity, payload, job):
         except requests.HTTPError as error:
             if error.response.status_code == 409:
                 return  # Already committed, or this worker no longer owns the lease.
-            if error.response.status_code < 500:
+            if error.response.status_code < 500 or attempt == 2:
                 raise
         except requests.RequestException:
             if attempt == 2:
@@ -640,7 +670,7 @@ def claim_payload(engines, guided_guitar_only=False, piano_only=False):
     youtube = find_spec("yt_dlp") is not None and find_spec("yt_dlp_ejs") is not None and shutil.which("node") is not None
     piano = engines.piano is not None
     guitar = engines.guitar is not None and engines.solo is not None
-    return dict(pdf=True, links=True, youtube=youtube, capo=True, auto_capo=True,
+    return dict(pipeline_version=2, pdf=True, links=True, youtube=youtube, capo=True, auto_capo=True,
                 guitar_goals=True, guitar_chords=piano, guitar_compare=piano and guitar,
                 guitar_judge=True, guitar_vocals=True, guided_guitar_only=guided_guitar_only,
                 piano_only=piano_only, piano_compare=piano, piano_playable=piano,
@@ -655,10 +685,20 @@ def make_call(url, token):
     session.headers["Authorization"] = f"Bearer {token}"
 
     def call(action, **fields):
-        response = session.post(url.rstrip("/") + "/api/track",
-                                json={"action": action, **fields}, timeout=30, allow_redirects=False)
-        response.raise_for_status()
-        return response.json()
+        # A progress update is best-effort. Publishing the same preview under
+        # the same lease is idempotent, unlike acquiring a job.
+        for attempt in range(2):
+            try:
+                response = session.post(url.rstrip("/") + "/api/track",
+                                        json={"action": action, **fields},
+                                        timeout=3 if action == "progress" else 30, allow_redirects=False)
+                response.raise_for_status()
+                return response.json()
+            except requests.RequestException as error:
+                if (action != "preview" or attempt or
+                        (error.response is not None and error.response.status_code < 500)):
+                    raise
+                time.sleep(.5)
     return call, session
 
 
@@ -715,9 +755,13 @@ def drain(call, engines, cache, *, max_jobs=50, time_budget=None, guided_guitar_
                 with tempfile.TemporaryDirectory() as fetch_folder, ThreadPoolExecutor(1) as pool:
                     fetched = pool.submit(fetch_audio, call, job, Path(fetch_folder))
                     warm, ready = None, warm
-                    ready()
-                    print(f"{job.get('id')}: moteurs prêts à {time.monotonic() - job_started:.1f}s", flush=True)
-                    run_job(call, job, cache, engines, fetched)
+                    # run_drain has already started loading on another thread.
+                    # Join on early failures too, before another job can use it.
+                    pending = PendingAudio(fetched, ready)
+                    try:
+                        run_job(call, job, cache, engines, pending)
+                    finally:
+                        pending.wait_models()
             else:
                 run_job(call, job, cache, engines)
         except requests.RequestException:

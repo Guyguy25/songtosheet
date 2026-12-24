@@ -13,7 +13,7 @@ const {database}=require('../lib/mongodb');
 const {authenticated,json}=require('../lib/session');
 const {method,fail}=require('../lib/authorization');
 const audioSource=require('../assets/audio-source');
-const {scheduleWake,warmEngine,recentlyWarmed}=require('../lib/engine-wake');
+const {scheduleWake,warmEngine}=require('../lib/engine-wake');
 const {engineStats}=require('../lib/engine-stats');
 const {createFullSong}=require('../lib/full-song');
 const {cacheKey,reuseCached}=require('../lib/track-cache');
@@ -223,7 +223,7 @@ async function begin(db,req,res,user,body){
     // Admin account: the 30 s comparison of every version by default (to check the AI judge);
     // the whole song straight away only when the admin ticks "Morceau entier direct".
     const direct=user.role==='admin'&&body.direct===true&&Boolean(source?.youtubeId)&&!excerptKey;
-    const doc={user_id:user._id,title,instrument,...input,format,source_name,capo,
+    const doc={queue_version:2,user_id:user._id,title,instrument,...input,format,source_name,capo,
       ...(instrument==='guitare'?{guitar_sound:guitarSound}:{}),
       ...(user.guest?{guest_expires_at:new Date(now.getTime()+GUEST_MS)}:{}),
       ...(excerpt&&!direct?{excerpt:{start_ms:excerpt.start_ms,end_ms:excerpt.end_ms}}:{}),
@@ -243,8 +243,8 @@ async function begin(db,req,res,user,body){
     const result=await jobs.insertOne(doc);
     // Already generated (same video and settings): copied at once, the engine is not woken.
     const cached=link&&await reuseCached(db,{_id:result.insertedId,cache_key:doc.cache_key,status:doc.status},now);
-    // An engine woken when the link was pasted is already polling for this job.
-    if(link&&!cached&&!await recentlyWarmed(db,now))await scheduleWake();
+    // A warm request is not a heartbeat. Modal deduplicates actual running workers.
+    if(link&&!cached)await scheduleWake();
     return json(res,201,{id:String(result.insertedId),chunk_bytes:CHUNK_BYTES,...(cached?{cached:true}:{}),...(direct?{direct:true}:{})});
   }catch(error){
     if(error.code===11000)return json(res,409,{detail:'Une transcription est déjà en cours. Retrouve-la dans ta bibliothèque.'});
@@ -325,7 +325,8 @@ async function worker(db,res,body){
     const job=await jobs.findOneAndUpdate({...compatible,active:true,status:'queued',expires_at:{$gt:deadline},
       $nor:[expiredQueue(now)]},
       {$set:{status:'processing',lease,lease_until:deadline,processing_deadline:deadline,stage:'audio',stages:['audio'],
-        claimed_at:now,stage_at:{audio:now}}},
+        claimed_at:now,stage_at:{audio:now},pipeline_version:body.pipeline_version===2?2:1},
+        $min:{first_claimed_at:now}},
       {sort:{created_at:1},returnDocument:'after'});
     return json(res,200,{job:job?{id:String(job._id),lease,title:job.title,instrument:job.instrument,
       excerpt:job.excerpt,smart_intro:job.smart_intro===true,isolated:job.isolated,source_content:job.source_content,preview_limit:job.preview_limit,guitar_goal:job.guitar_goal,
@@ -479,7 +480,8 @@ async function worker(db,res,body){
         }
       }
     }
-    const updated=await jobs.updateOne(filter,{$set:{duration,note_count,exports,downloads:Object.keys(exports),diagnostic,stage:'pdf',...capo,...engine,...preview,...comparisonData,...pianoData},
+    const updated=await jobs.updateOne(filter,{$set:{...(Number.isInteger(body.fetch_ms)&&body.fetch_ms>=0&&body.fetch_ms<=PROCESSING_MS?{fetch_ms:body.fetch_ms}:{}),
+      duration,note_count,exports,downloads:Object.keys(exports),diagnostic,stage:'pdf',...capo,...engine,...preview,...comparisonData,...pianoData},
       $unset:{...(!comparisonData.solo_engine?{solo_engine:''}:{}),...(!engine.engine?{engine:''}:{}),
         ...(!comparisonData.auto_recommendation?{auto_recommendation:''}:{}),
         ...(!pianoData.piano_primary?{piano_primary:''}:{}),

@@ -109,7 +109,7 @@ GPUS = ["L4", "A10G", "T4", "L40S"]
 FALLBACK_GPUS = ["T4", "A10G", "L40S"]
 # Shared state: is a GPU call waiting or running? Read by the dispatcher (no duplicate calls).
 state = modal.Dict.from_name("songtosheet-engine-state", create_if_missing=True)
-QUEUE_OPTIONS = dict(image=engine, cpu=8.0, memory=16384, timeout=600, scaledown_window=5,
+QUEUE_OPTIONS = dict(image=engine, cpu=8.0, memory=16384, timeout=600, scaledown_window=20,
                      max_containers=2, secrets=[secret, proxy_secret])
 
 
@@ -186,9 +186,9 @@ def wake(request: Request):
     return {"started": True, "warm": warm}
 
 
-# Safety net for a lost wake call: rare now, so a 5-minute check is enough, and the
+# Check for missed wakes well before the five-minute queue expiry. The
 # container shuts down 2 s after each check instead of idling for a minute.
-@app.function(image=light, secrets=[secret], schedule=modal.Period(minutes=5), timeout=60,
+@app.function(image=light, secrets=[secret], schedule=modal.Period(minutes=1), timeout=60,
               scaledown_window=2)
 def watchdog():
     import sys

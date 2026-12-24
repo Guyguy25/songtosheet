@@ -145,7 +145,7 @@ def run_drain(cache=Path("/tmp/songtosheet-cache"), time_budget=570, idle_wait=0
     with session:
         taken = drain(call, loaded, cache, time_budget=time_budget - (time.monotonic() - started),
                       warm=warming.join, idle_wait=idle_wait, **({"on_job": on_job} if on_job else {}))
-    seconds = time.monotonic() - started + 5  # + the 5 s idle window before shutdown
+    seconds = time.monotonic() - started + 20  # + the 20 s idle window before shutdown
     # L4 + 8 cores + 16 GiB ≈ 0.000362 $/s (A10: ~25 % more); container boot not included.
     print(f"process_queue: {seconds:.0f}s de machine pour {taken} demande(s), coût estimé "
           f"{100 * seconds * 0.000362:.2f} centime(s) de dollar (hors démarrage du conteneur)", flush=True)
@@ -162,7 +162,7 @@ def run_drain(cache=Path("/tmp/songtosheet-cache"), time_budget=570, idle_wait=0
 START_TIMEOUT = 20
 PENDING_TTL = 180     # a call announced as waiting for longer is considered lost
 RUNNING_TTL = 620     # process_queue's 600 s timeout, plus a margin
-SECOND_CONTAINER_AFTER = 45  # a container busy this long is probably on a long job
+SECOND_CONTAINER_AFTER = 15  # a container busy this long is probably on a long job
 JOB_FLAG = Path(os.getenv("TRACK_JOB_FLAG", "/tmp/songtosheet-job-waiting"))
 
 
@@ -228,6 +228,8 @@ def dispatch(state, spawn_main, spawn_fallback, *, idle_wait=0, clock=None, slee
                 if state.get(f"started:{request}"):
                     return f"started: {attempt} après {clock() - spawned_at:.0f}s"
                 sleep(1)
+            if state.get(f"started:{request}"):
+                return f"started: {attempt} après {clock() - spawned_at:.0f}s"
             if attempt == "fallback":
                 # Leave it queued at Modal: it starts as soon as one of these GPUs frees up.
                 return f"waiting: aucun GPU après {clock() - spawned_at:.0f}s, appel de secours maintenu"
@@ -264,10 +266,10 @@ def announce_start(state, request, spawned_at, clock=None):
     clock = clock or time.time
     now = clock()
     container = os.environ.get("MODAL_TASK_ID", "local")
-    gpu = gpu_name()
     wait = now - spawned_at if spawned_at else None
     if request:
         state[f"started:{request}"] = now
+    gpu = gpu_name()
     state["engine"] = {"state": "running", "since": now, "container": container, "gpu": gpu, "request": request}
     os.environ["TRACK_ENGINE_TAG"] = f"conteneur {container} · GPU {gpu}"
     print(f"process_queue: GPU attribué {gpu} · attente GPU "

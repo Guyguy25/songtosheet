@@ -202,7 +202,8 @@ def race(commands, outputs, timeout, env=None):
                     break
             if winner is None and not running:
                 break
-            time.sleep(.1)
+            if winner is None:
+                time.sleep(.1)
     finally:
         for process in processes:
             if process.poll() is None:
@@ -249,7 +250,7 @@ def download_youtube_section(video_id, directory, start, end):
         ])
     environment = {key: value for key, value in os.environ.items() if key != "TRACK_WORKER_TOKEN"}
     try:
-        winner, results = race(commands, outputs, timeout=90, env=environment)
+        winner, results = race(commands, outputs, timeout=35, env=environment)
     except OSError:
         return None
     if winner is None or outputs[winner].stat().st_size > MAX_BYTES:
@@ -296,7 +297,7 @@ def _download_youtube_once(video_id, directory, light=False):
     ]
     environment = {key: value for key, value in os.environ.items() if key != "TRACK_WORKER_TOKEN"}
     try:
-        result = subprocess.run(command, capture_output=True, timeout=120, check=False, env=environment)
+        result = subprocess.run(command, capture_output=True, timeout=45 if light else 120, check=False, env=environment)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise TrackLinkError("La récupération de l’audio YouTube a échoué. Réessaie dans un instant.") from error
     audio = directory / ("input.opus" if light else "input.m4a")

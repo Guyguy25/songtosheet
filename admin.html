@@ -328,6 +328,41 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     const items=[['default','Début (0–30 s)'],['start','Début raccourci'],['offset','Passage décalé'],['unknown','Non renseigné']];
     return `<div class="kpis sub-kpis" style="margin:14px 0">${items.map(([key,label])=>kpi(label,num(s[key]),`${pct(Math.round(s[key]/s.total*1000)/10)} des aperçus`)).join('')}</div>`;
   }
+  const latency=s=>s==null?'—':s.toLocaleString('fr-FR',{maximumFractionDigits:1})+' s';
+  function performanceTable(groups){
+    const row=(group,period,x,change)=>{
+      const rate=x.closed?pct(Math.round(1000*x.failed/x.closed)/10):'—';
+      const reasons=Object.entries(x.causes).map(([k,v])=>esc(k)+' × '+num(v)).join(' · ');
+      return `<tr><td><b>${esc(group)}</b><div class="muted">${period}</div></td>
+        <td class="n">${num(x.n)}</td><td class="n"><b>${latency(x.avg)}</b>
+        ${change==null?'':`<div class="rate-cell">${change>0?'+':''}${pct(change)}</div>`}</td>
+        <td class="n">${latency(x.median)}</td><td class="n">${latency(x.p90)}</td>
+        <td class="n">${num(x.slow)}</td><td class="n">${latency(x.wait)}</td>
+        <td class="n">${latency(x.prep)}</td><td class="n">${latency(x.compute)}</td>
+        <td class="n">${num(x.retries)}</td><td class="n">${x.failed} / ${x.closed} · ${rate}
+        ${reasons?`<div class="muted">${reasons}</div>`:''}</td></tr>`;
+    };
+    return `<div class="table-wrap"><table><thead><tr><th>Générations</th><th>Réussites chronométrées</th><th>Moyenne</th><th>Médiane</th><th>P90</th><th>≥ 60 s</th><th>Attente</th><th>Préparation</th><th>Traitement</th><th>Relancées</th><th>Échecs / terminées</th></tr></thead>
+      <tbody>${groups.map(g=>row(g.group,'Avant',g.before,null)+row(g.group,'Après',g.after,g.change)).join('')}</tbody></table></div>`;
+  }
+  function performancePanel(){
+    const groups=data.performance||[];
+    if(!groups.length)return '';
+    const active=groups.reduce((n,g)=>n+g.before.active+g.after.active,0);
+    return `<div class="panel" style="margin-top:14px" id="performances">
+      <h2>Performance des moteurs</h2><p>${num(active)} en cours · ${num(data.generations.filter(r=>r.cached).length)} en cache, hors comparaison · Période sélectionnée</p>
+      ${performanceTable(groups)}
+      <p class="note">Avant et après la mise à jour, selon la version du moteur. La variation compare les moyennes des réussites, relances comprises. Le P90 indique le délai sous lequel 90 % des résultats sont prêts. Un tiret indique une mesure absente.</p>
+      <details><summary style="cursor:pointer">Détail par moteur principal et lecture des temps</summary>
+      <p>Attente de la première prise en charge depuis la demande, envoi du fichier inclus. Préparation jusqu’à la première étape signalée, puis traitement jusqu’à la fin. Ces deux durées couvrent le dernier essai. Les moyennes par étape utilisent uniquement les mesures disponibles. Les aperçus temporaires disparaissent avec les données visiteurs.</p>
+      <p>Plusieurs modèles peuvent travailler ensemble. Le moteur indiqué est celui du résultat principal. Une erreur en amont peut laisser le moteur inconnu.</p>
+      ${performanceTable(data.by_engine||[])}</details></div>`;
+  }
+  function performanceDetail(p){
+    if(!p)return '';
+    return `<details class="muted"><summary style="cursor:pointer">${p.after?'Après':'Avant'} · ${esc(p.source)}${p.retry?' · relancée':''}</summary>
+      ${esc(p.engine)}<br>Attente ${latency(p.wait)} · Audio ${latency(p.fetch)}<br>Préparation ${latency(p.prep)} · Traitement ${latency(p.compute)}</details>`;
+  }
   function generations(rows){
     if(!rows.length)return '<p class="muted">Aucune génération sur cette période.</p>';
     const status=r=>r.status==='completed'?(r.cached?'<span class="pill pro">Prête · cache</span>':'<span class="pill pro">Prête</span>')
@@ -340,8 +375,8 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
         <td>${r.kind==='full'?`Morceau entier${r.variant&&r.variant!=='default'?`<div class="muted">${esc(VARIANTS[r.variant]||r.variant)}</div>`:''}`:'Aperçu 30 s'}</td>
         <td>${excerptCell(r)}</td>
         <td><div class="email">${esc(r.account)}</div>${r.source?`<div class="muted">${label('source',r.source)}</div>`:''}</td>
-        <td class="n">${r.seconds!=null?`${Math.floor(r.seconds/60)} min ${String(r.seconds%60).padStart(2,'0')}`:'—'}</td>
-        <td>${status(r)}</td></tr>`).join('')}</tbody></table></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px"><span class="muted">${num(Math.min(rows.length,generationsShown))} / ${num(rows.length)} générations</span>${rows.length>generationsShown?'<button type="button" class="btn" id="generations-more">Afficher plus</button>':''}</div>`;
+        <td class="n">${r.seconds!=null?`${Math.floor(r.seconds/60)} min ${String(r.seconds%60).padStart(2,'0')}`:'—'}${performanceDetail(r.perf)}</td>
+        <td>${status(r)}${r.perf?.cause?`<div class="muted">${esc(r.perf.cause)} · ${esc(r.perf.stage||'—')}</div>`:''}</td></tr>`).join('')}</tbody></table></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px"><span class="muted">${num(Math.min(rows.length,generationsShown))} / ${num(rows.length)} générations</span>${rows.length>generationsShown?'<button type="button" class="btn" id="generations-more">Afficher plus</button>':''}</div>`;
   }
 
   const PLAN={free:'Gratuit',starter:'Starter',pro:'Pro',lifetime:'Lifetime'};
@@ -671,7 +706,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
           <td><div class="email">${esc(r.account)}</div></td><td class="n">${num(r.count)}</td></tr>`).join('')
           :'<tr><td colspan="6" class="muted">Aucune écoute enregistrée sur cette période. Les écoutes sont comptées depuis la mise en ligne de ce suivi.</td></tr>'}
       </tbody></table></div></div>
-      <div class="panel" style="margin-top:14px"><h2>Dernières générations</h2><p>Par instrument et par extrait demandé. Un début à 0:00 correspond au début du son ; « Non renseigné » signifie qu’aucune sélection n’a été enregistrée. Répartition sur toute la période. Les pourcentages utilisent uniquement les aperçus, pour ne pas compter deux fois un morceau débloqué. « Guitare (ancien choix) » indique que la distinction acoustique/classique n'était pas enregistrée.</p>${excerptBreakdown(data.excerpts)}${instruments(data.instruments||[])}<div id="generations-table">${generations(data.generations||[])}</div></div>`;
+      ${performancePanel()}<div class="panel" style="margin-top:14px"><h2>Dernières générations</h2><p>Par instrument et par extrait demandé. Un début à 0:00 correspond au début du son ; « Non renseigné » signifie qu’aucune sélection n’a été enregistrée. Répartition sur toute la période. Les pourcentages utilisent uniquement les aperçus, pour ne pas compter deux fois un morceau débloqué. « Guitare (ancien choix) » indique que la distinction acoustique/classique n'était pas enregistrée.</p>${excerptBreakdown(data.excerpts)}${instruments(data.instruments||[])}<div id="generations-table">${generations(data.generations||[])}</div></div>`;
   }
 
   function links(){

@@ -8,6 +8,7 @@ class Element {
     const list=()=>new Set(this.className.split(' '));
     this.classList={contains:k=>list().has(k),toggle:(k,on)=>{let l=list();on?l.add(k):l.delete(k);this.className=[...l].join(' ')},add:k=>this.classList.toggle(k,true),remove:k=>this.classList.toggle(k,false)};
   }
+  cloneNode(){const copy=new Element(this.tag);copy.dataset={...this.dataset};return copy}
   get childElementCount(){return this.children.length}
   remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(n=>n!==this)}
   append(...nodes){for(const node of nodes)this.insertBefore(node,null)}
@@ -31,7 +32,8 @@ class Element {
 for(const instrument of ['piano','guitare'])for(const mobile of [false,true])for(const original of [false,true]){
  test(instrument+' result controls '+(mobile?'mobile':'desktop')+(original?' with original':' score only'),async()=>{
   const ready=[],players=[],bar=new Element('bar'),root=new Element('root');
-  const document={body:new Element('body'),documentElement:{lang:'fr'},getElementById:k=>k==='score-bar-controls'?bar:null,querySelector:()=>null,createElement:t=>new Element(t),addEventListener(){}};
+  const learn=new Element('a');learn.dataset.learn='x';
+  const document={body:new Element('body'),documentElement:{lang:'fr'},getElementById:k=>k==='score-bar-controls'?bar:null,querySelector:q=>q==='.score-bar .score-learn'?learn:null,createElement:t=>new Element(t),addEventListener(){}};
   const window={SongToSheetPlayer:{mount(el,config){
     const home=new Element('div'),zoom=new Element('div');home.className='sp-zoom-row';zoom.className='sp-zoom';el.append(home);home.append(zoom);
     let pos=0,on=false;
@@ -44,7 +46,8 @@ for(const instrument of ['piano','guitare'])for(const mobile of [false,true])for
     pause(){this.paused=true}
     removeAttribute(){this.src=''}
   }
-  vm.runInNewContext(src,{window,document,Audio,URL:{createObjectURL:()=>'/demo',revokeObjectURL(){}},fetch:async()=>({ok:true,blob:async()=>({})}),matchMedia:()=>({matches:mobile,addEventListener(){},removeEventListener(){}}),AbortController,requestAnimationFrame:()=>1,cancelAnimationFrame(){}});
+  const media={matches:mobile,addEventListener(_,fn){this.change=fn},removeEventListener(){this.change=null}};
+  vm.runInNewContext(src,{window,document,Audio,URL:{createObjectURL:()=>'/demo',revokeObjectURL(){}},fetch:async()=>({ok:true,blob:async()=>({})}),matchMedia:()=>media,AbortController,requestAnimationFrame:()=>1,cancelAnimationFrame(){}});
   const versions=[{key:'original-v1',label:'Original',recommended:true,fidelity:85},{key:'solo-v1',label:'Solo',fidelity:73}];
   const dispose=window.SongToSheetGuitarComparison.mount(root,{id:'x',instrument,reference_available:original,preview_limit:30,preview_duration:30,piano_versions:versions},{api:async()=>({versions,token:'ok'})});
   await new Promise(resolve=>setImmediate(resolve));
@@ -52,7 +55,27 @@ for(const instrument of ['piano','guitare'])for(const mobile of [false,true])for
   ready.forEach(fn=>fn());
   const select=root.querySelector('.tb-variant');
   assert.equal(select.value,'original-v1');
-  assert.ok(root.querySelector('.cmp-chosen').querySelector('.sp-zoom'));
+  const toolbar=root.querySelector('.cmp-chosen'),tools=bar.querySelector('.score-tools');
+  const compare=select.children.at(-1);
+  assert.equal(toolbar.querySelector('.cmp-dock-learn-btn').dataset.learn,'x');
+  assert.equal(root.querySelector('.cmp-dock').querySelector('.cmp-dock-learn-btn'),null);
+  function layout(small){
+    for(const control of ['.sp-zoom','.tb-analysis']){
+      assert.ok((small?tools:toolbar).querySelector(control));
+      assert.equal((small?toolbar:tools).querySelector(control),null);
+    }
+    assert.equal(compare.hidden,!small);
+  }
+  layout(mobile);
+  if(mobile){
+    const settings=root.querySelector('.cmp-dock-settings');
+    settings.click();
+    assert.equal(settings.getAttribute('aria-expanded'),'true');
+    tools.querySelector('.cmp-sheet-close').click();
+    assert.equal(settings.getAttribute('aria-expanded'),'false');
+    settings.click();
+    assert.ok(document.body.classList.contains('cmp-settings-open'));
+  }
   if(original){
     assert.equal((mobile?root:bar).querySelector('.tb-sources').hidden,false);
     assert.equal(bar.querySelector('.tb-ref-graph').hidden,false);
@@ -63,9 +86,16 @@ for(const instrument of ['piano','guitare'])for(const mobile of [false,true])for
   assert.ok(players[0].playing());
   select.value='solo-v1';select.onchange();
   assert.equal(players[1].position(),13);assert.ok(players[1].playing());assert.ok(!players[0].playing());
+  for(const size of [!mobile,mobile]){
+    media.matches=size;media.change();layout(size);
+    assert.ok(!document.body.classList.contains('cmp-settings-open'));
+    assert.equal(players[1].position(),13);assert.ok(players[1].playing());
+  }
   bar.querySelector('.tb-rewind').click();assert.equal(players[1].position(),8);
   root.querySelector('.tb-focus').click();assert.ok(root.classList.contains('tb-reading'));
-  root.querySelector('.cmp-change').click();assert.ok(root.classList.contains('is-picking'));assert.ok(!root.classList.contains('tb-reading'));
+  if(mobile){select.value=compare.value;select.onchange()}
+  else root.querySelector('.cmp-change').click();
+  assert.ok(root.classList.contains('is-picking'));assert.ok(!root.classList.contains('tb-reading'));
   dispose();assert.equal(bar.childElementCount,0);
  });
 }

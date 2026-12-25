@@ -483,13 +483,18 @@
       const closeSettings = add(tools, 'button', 'btn btn-primary cmp-sheet-close', 'Fermer');
       closeSettings.type = 'button';
 
-      // Lecture sur mobile : la version ouverte en haut, le lecteur et Apprendre en bas, les réglages à part.
+      // Lecture sur mobile : la version et Apprendre en haut, le lecteur en bas, les réglages à part.
       const chosen = add(root, 'div', 'cmp-chosen');
       root.insertBefore(chosen, chords || grid);
       const variant=add(chosen,'select','tb-variant');
       variant.setAttribute('aria-label',tr('Changer de version','Switch version'));
       variant.hidden=single;
       variant.onchange=()=>{
+        if(compareOption && variant.value===compareOption.value){
+          variant.value=focused?.key || '';
+          back.onclick();
+          return;
+        }
         const next=cards.find(c=>c.key===variant.value&&c.available&&!c.listen.disabled);
         if(!next||next===focused)return;
         const resume=Boolean(active);
@@ -522,16 +527,26 @@
       },{signal});
       const dock = add(root, 'div', 'cmp-dock');
       dock.dataset.coversBottom = '';
-      const dockLearn = add(dock, 'div', 'cmp-dock-learn');
+      const dockLearn = add(chosen, 'div', 'cmp-dock-learn');
       // Piano sur mobile : le clavier de la version choisie vit dans la barre du bas, visible pendant la lecture.
       const dockKeys = add(dock, 'div', 'cmp-dock-keys');
       const mobile = matchMedia('(max-width: 720px)');
-      const placeKeyboard = () => {
+      // Preserve button handlers, version and playback across breakpoint changes.
+      const placeControls = () => {
+        if(compareOption)compareOption.hidden=!mobile.matches;
+        openSettings(false);
         if(auditionPanel){
           const parent=mobile.matches&&!root.classList.contains('is-picking')?dock:bar||root;
           if(auditionPanel.modes.parentElement!==parent)parent.prepend(auditionPanel.modes);
         }
         const current = focused || (single ? cards[0] : null);
+        if(mobile.matches && current){
+          tools.insertBefore(analysis,closeSettings);
+          if(current.zoom)tools.insertBefore(current.zoom,analysis);
+        }else{
+          chosen.insertBefore(analysis,expand);
+          if(current?.zoom)chosen.insertBefore(current.zoom,expand);
+        }
         for (const card of cards) {
           const keys = card.keyboard ??= card.element.querySelector('.sp-keyboard');
           if (!keys) continue;
@@ -542,8 +557,15 @@
         }
         root.classList.toggle('has-dock-keys', dockKeys.childElementCount > 0);
       };
-      mobile.addEventListener('change', placeKeyboard);
-      signal.addEventListener('abort', () => mobile.removeEventListener('change', placeKeyboard));
+      mobile.addEventListener('change', placeControls);
+      signal.addEventListener('abort', () => mobile.removeEventListener('change', placeControls));
+      if(window.ResizeObserver){
+        const observer=new ResizeObserver(()=>{
+          if(dock.offsetHeight)root.style.setProperty('--player-height',dock.offsetHeight+'px');
+        });
+        observer.observe(dock);
+        signal.addEventListener('abort',()=>observer.disconnect());
+      }
       const dockRow = add(dock, 'div', 'cmp-dock-row');
       const dockPlay = add(dockRow, 'button', 'cmp-dock-play');
       dockPlay.type = 'button';
@@ -567,7 +589,9 @@
       const backdrop = add(root, 'div', 'cmp-sheet-backdrop');
       const openSettings = open => {
         document.body.classList.toggle('cmp-settings-open', open);
-        if (open) speed.focus({preventScroll:true});
+        settings.setAttribute('aria-expanded',String(open));
+        if(open)speed.focus({preventScroll:true});
+        else analysis.open=false;
       };
       settings.onclick = () => openSettings(true);
       document.addEventListener('keydown',event=>{
@@ -583,7 +607,7 @@
            document.body.matches('.cmp-settings-open,.sidebar-open')||root.classList.contains('is-picking'))return;
         if(event.code==='Space'){event.preventDefault();playButton.click();}
       },{signal});
-      closeSettings.onclick = backdrop.onclick = () => openSettings(false);
+      closeSettings.onclick = backdrop.onclick = () => {openSettings(false);settings.focus({preventScroll:true});};
       dockPlay.onclick = () => playButton.click();
       dockBar.onclick = event => {
         if (seek.disabled) return;
@@ -654,7 +678,6 @@
         root.classList.toggle('is-free', (window.SongToSheetCurrentUser?.plan || 'free') === 'free');
         document.body.classList.toggle('cmp-picking', picking);
         document.body.classList.toggle('cmp-playing', !picking);
-        document.body.classList.remove('cmp-settings-open');
         const current = item || (single ? cards[0] : null);
         if(current){
           variant.value=current.key;
@@ -676,8 +699,7 @@
           const home=card.element.querySelector('.sp-zoom-row');
           card.zoom ??= home?.querySelector('.sp-zoom');
           if(!card.zoom)continue;
-          if(card===current)chosen.insertBefore(card.zoom,expand);
-          else if(home&&card.zoom.parentElement!==home)home.append(card.zoom);
+          if(card!==current&&home&&card.zoom.parentElement!==home)home.append(card.zoom);
         }
         if(picking)focusMode(false);
         chosen.hidden = !current;
@@ -687,10 +709,10 @@
         if (learnLink) {
           const link = learnLink.cloneNode(false);
           link.className = 'btn cmp-dock-learn-btn';
-          link.textContent = '🎮 Apprendre en jouant';
+          link.textContent = tr('Apprendre','Practice');
           dockLearn.append(link);
         }
-        placeKeyboard();
+        placeControls();
         decorate(data);
         if (!piano) for (const card of cards) card.player?.setZoom((item || single) && matchMedia('(min-width: 900px)').matches ? 1.3 : 1);
         showChords();
@@ -945,6 +967,8 @@
         cta.hidden = !back && action.hidden;
         ctaNote.hidden = Object.keys(owned).length > 0;
       };
+      const compareOption=single?null:add(variant,'option','',change.title+'…');
+      if(compareOption)compareOption.value='__compare__';
       update(0);
       decorate(data);
       const opened = cards.find(card => card.key === defaultVersion(data));

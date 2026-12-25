@@ -324,3 +324,14 @@
  .cmp-dock .tb-sources{margin-bottom:3px}
  .cmp-dock-keys .sp-keyboard svg{height:44px}
 }
+
+@media(min-width:721px){
+ #result-page.is-score .score-bar .score-learn{
+   flex:none;align-items:center;color:#5731b7;background:#f2edff;border:1px solid #dcd0fa;
+   font-size:14px;line-height:1.2;text-decoration:none
+ }
+ #result-page.is-score .score-learn .score-learn-icon{display:block;flex:none;width:20px;height:20px}
+ #result-page.is-score .score-learn .score-learn-label{font:inherit;color:inherit}
+ #result-page.is-score .score-bar .score-learn:hover{background:#e8dfff;border-color:#bca5f8}
+ #result-page.is-score .score-bar .score-learn:focus-visible{outline:3px solid #7549eb;outline-offset:2px}
+}

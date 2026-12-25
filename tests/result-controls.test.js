@@ -1,0 +1,71 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../assets/guitar-result-comparison.js'),'utf8');
+class Element {
+  constructor(tag){
+    this.tag=tag;this.className='';this.children=[];this.dataset={};this.style={};
+    const list=()=>new Set(this.className.split(' '));
+    this.classList={contains:k=>list().has(k),toggle:(k,on)=>{let l=list();on?l.add(k):l.delete(k);this.className=[...l].join(' ')},add:k=>this.classList.toggle(k,true),remove:k=>this.classList.toggle(k,false)};
+  }
+  get childElementCount(){return this.children.length}
+  remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(n=>n!==this)}
+  append(...nodes){for(const node of nodes)this.insertBefore(node,null)}
+  prepend(node){this.insertBefore(node,this.children[0])}
+  insertBefore(node,ref){node.remove();node.parentElement=this;this.children.splice(ref?this.children.indexOf(ref):this.children.length,0,node)}
+  replaceChildren(...nodes){this.children=[];this.append(...nodes)}
+  setAttribute(k,v){this[k]=v}
+  getAttribute(k){return this[k]}
+  addEventListener(){}
+  closest(){return null}
+  focus(){}
+  click(){return this.onclick?.()}
+  querySelector(q){
+    for(const node of this.children){
+      if(node.classList.contains(q.slice(1))||node.tag===q)return node;
+      const child=node.querySelector(q);if(child)return child;
+    }
+    return null;
+  }
+}
+for(const instrument of ['piano','guitare'])for(const mobile of [false,true])for(const original of [false,true]){
+ test(instrument+' result controls '+(mobile?'mobile':'desktop')+(original?' with original':' score only'),async()=>{
+  const ready=[],players=[],bar=new Element('bar'),root=new Element('root');
+  const document={body:new Element('body'),documentElement:{lang:'fr'},getElementById:k=>k==='score-bar-controls'?bar:null,querySelector:()=>null,createElement:t=>new Element(t),addEventListener(){}};
+  const window={SongToSheetPlayer:{mount(el,config){
+    const home=new Element('div'),zoom=new Element('div');home.className='sp-zoom-row';zoom.className='sp-zoom';el.append(home);home.append(zoom);
+    let pos=0,on=false;
+    const player=Object.assign(()=>{},{setZoom(){},pause(){on=false},play(){on=true},position:()=>pos,playing:()=>on,seek(v){pos=v},setVocalVolume(){},setVocals:async()=>{}});
+    ready.push(()=>config.onReady(30));players.push(player);return player;
+  }}};
+  class Audio{
+    load(){if(this.src)this.oncanplay?.()}
+    play(){this.paused=false;return Promise.resolve()}
+    pause(){this.paused=true}
+    removeAttribute(){this.src=''}
+  }
+  vm.runInNewContext(src,{window,document,Audio,URL:{createObjectURL:()=>'/demo',revokeObjectURL(){}},fetch:async()=>({ok:true,blob:async()=>({})}),matchMedia:()=>({matches:mobile,addEventListener(){},removeEventListener(){}}),AbortController,requestAnimationFrame:()=>1,cancelAnimationFrame(){}});
+  const versions=[{key:'original-v1',label:'Original',recommended:true,fidelity:85},{key:'solo-v1',label:'Solo',fidelity:73}];
+  const dispose=window.SongToSheetGuitarComparison.mount(root,{id:'x',instrument,reference_available:original,preview_limit:30,preview_duration:30,piano_versions:versions},{api:async()=>({versions,token:'ok'})});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(ready.length,2,root.querySelector('.guitar-comparison-status').textContent);
+  ready.forEach(fn=>fn());
+  const select=root.querySelector('.tb-variant');
+  assert.equal(select.value,'original-v1');
+  assert.ok(root.querySelector('.cmp-chosen').querySelector('.sp-zoom'));
+  if(original){
+    assert.equal((mobile?root:bar).querySelector('.tb-sources').hidden,false);
+    assert.equal(bar.querySelector('.tb-ref-graph').hidden,false);
+  }else assert.equal(root.querySelector('.tb-sources'),null);
+  const seek=mobile?root.querySelector('.tb-dock-seek'):bar.querySelector('input');
+  seek.value=13;seek.oninput();
+  await bar.querySelector('.score-play').click();
+  assert.ok(players[0].playing());
+  select.value='solo-v1';select.onchange();
+  assert.equal(players[1].position(),13);assert.ok(players[1].playing());assert.ok(!players[0].playing());
+  bar.querySelector('.tb-rewind').click();assert.equal(players[1].position(),8);
+  root.querySelector('.tb-focus').click();assert.ok(root.classList.contains('tb-reading'));
+  root.querySelector('.cmp-change').click();assert.ok(root.classList.contains('is-picking'));assert.ok(!root.classList.contains('tb-reading'));
+  dispose();assert.equal(bar.childElementCount,0);
+ });
+}

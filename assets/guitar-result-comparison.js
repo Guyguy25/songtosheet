@@ -151,31 +151,21 @@
   }
 
   // One shared recording for all versions. The existing score player owns the clock.
-  function audition(root, job, signal, piano, speed, seek, play, cards, current, switchVersion, voiceRow) {
-    if (!job.preview_limit) return null;
+  function audition(root, job, signal, piano, speed, seek, cards, current, voiceRow) {
+    if (!job.preview_limit || !job.reference_available) return null;
     const en = document.documentElement.lang.startsWith('en');
     const t = (fr, eng) => en ? eng : fr;
-    const panel = add(root, 'section', 'tb-audition');
-    root.prepend(panel);
-    const top = add(panel, 'div', 'tb-audition-top');
-    const modes = add(top, 'div', 'tb-segment');
-    const rates = add(top, 'div', 'tb-segment tb-rates');
-    const notice = add(panel, 'p', 'tb-ref-status');
+    const modes=add(root,'div','tb-sources');
+    modes.setAttribute('role','group');
+    modes.setAttribute('aria-label',t('Source audio','Audio source'));
+    const notice=add(modes,'span','sp-sr');
     notice.setAttribute('role','status');
-    const wave = add(panel,'div','tb-ref-wave');
-    const toggle = add(wave,'button','tb-ref-play','▶');
-    const clock = add(wave,'span','tb-ref-time','0:00');
-    const graph = add(wave,'div','tb-ref-graph');
+    const graph=add(root,'div','tb-ref-graph');
     const canvas = add(graph,'canvas','');
     canvas.width=1200;canvas.height=90;
     const scrub = add(graph,'input','');
     scrub.type='range';scrub.min=0;scrub.step=.01;scrub.max=seek.max;scrub.value=0;
     scrub.setAttribute('aria-label',t('Position dans l’extrait','Preview position'));
-    add(wave,'span','tb-ref-time',formatTime(Number(seek.max)));
-    const other = add(panel,'div','tb-ref-other');
-    add(other,'span','',t('Cette version ne te convient pas ?','Not the right version?'));
-    const cycle = add(other,'button','',t('Essayer une autre version →','Try another version →'));
-    cycle.onclick=switchVersion;
     const clip = new Audio();
     clip.preservesPitch=true;
     let url,mode=1,available=false,lastX=-1,peaks=[],pending=false,disposed=false;
@@ -185,6 +175,8 @@
       t('Lecture synchronisée · Original et transcription ensemble.','Synced playback · Original and transcription together.')];
     const buttons=labels.map((label,i)=>{
       const b=add(modes,'button','',label);
+      b.type='button';
+      b.title=hint[i];
       b.onclick=()=>select(i);
       return b;
     });
@@ -204,7 +196,7 @@
       if(disposed)return;
       available=false;
       select(1);
-      modes.hidden=wave.hidden=rates.hidden=true;
+      modes.hidden=graph.hidden=true;
       notice.textContent=t('Original indisponible. La transcription reste accessible.','Original unavailable. You can still play your score.');
     }
     function follow(force=false){
@@ -223,21 +215,9 @@
         clip.play().catch(err=>{if(err.name!=='AbortError')fallback();}).finally(()=>{pending=false;});
       }
     }
-    const shortcuts=[.5,.75,1,1.25].map(value=>{
-      const b=add(rates,'button','','×'+value);
-      b.onclick=()=>{speed.value=String(value);speed.dispatchEvent(new Event('change'));};
-      return b;
-    });
-    function markSpeed(){
-      shortcuts.forEach((b,i)=>b.setAttribute('aria-pressed',String(Number(speed.value)===[.5,.75,1,1.25][i])));
-      follow(true);
-    }
-    speed.addEventListener('change',markSpeed,{signal});
-    toggle.onclick=()=>play.click();
+    speed.addEventListener('change',()=>follow(true),{signal});
     scrub.oninput=()=>{seek.value=scrub.value;seek.oninput();follow(true);};
-    for(const b of panel.querySelectorAll('button'))b.type='button';
     function paint(pos){
-      clock.textContent=formatTime(pos);
       scrub.value=pos;
       const x=Math.round(1200*pos/Number(scrub.max));
       if(x===lastX||!peaks.length)return;
@@ -250,7 +230,7 @@
       });
       ctx.fillStyle='#7549eb';ctx.fillRect(x,0,4,90);
     }
-    modes.hidden=wave.hidden=rates.hidden=notice.hidden=true;
+    modes.hidden=graph.hidden=true;
     async function prepare(){
       const response=await fetch('/api/track?reference=1&id='+encodeURIComponent(job.id),{signal,cache:'no-store'});
       if(!response.ok||disposed)return;
@@ -261,8 +241,8 @@
       clip.oncanplay=()=>{
         if(available||disposed)return;
         available=true;
-        modes.hidden=wave.hidden=rates.hidden=notice.hidden=false;
-        select(1);markSpeed();refresh();
+        modes.hidden=graph.hidden=false;
+        select(1);refresh();
       };
       clip.src=url;clip.preload='auto';clip.load();
       try{
@@ -278,14 +258,8 @@
       }catch{graph.classList.add('tb-simple');}
     }
     function refresh(){
-      const {active,focused,position}=current();
-      other.hidden=!focused||cards.filter(c=>c.available).length<2;
-      cycle.disabled=cards.filter(c=>c.available&&!c.listen.disabled).length<2;
-      panel.hidden=!available&&other.hidden;
-      toggle.disabled=play.disabled;
+      const {position}=current();
       scrub.disabled=seek.disabled;
-      toggle.textContent=active?'Ⅱ':'▶';
-      toggle.setAttribute('aria-label',active?'Pause':t('Lire','Play'));
       if(available)paint(position);
       follow();
     }
@@ -294,7 +268,7 @@
       if(url)URL.revokeObjectURL(url);
     },{once:true});
     if(job.reference_available)prepare().catch(()=>{});
-    return {refresh,update(pos){if(available){paint(pos);follow();}},volume(v){return mode===1?v:0;}};
+    return {modes,graph,refresh,update(pos){if(available){paint(pos);follow();}},volume(v){return mode===1?v:0;}};
   }
 
   function mount(root, job, {api, post, fullStatus = () => 'completed'}) {
@@ -384,10 +358,10 @@
       }
       const single = data.versions.length === 1;
       if (single) heading.textContent = chosenTitle;
-      const chords = piano ? null : add(root, 'section', 'guitar-chords');
+      const chords = piano ? null : add(root, 'details', 'guitar-chords');
       if (chords) {
         chords.hidden = true;
-        add(chords, 'h3', '', 'Accords de cette tablature');
+        add(chords, 'summary', '', 'Accords');
       }
       const diagrams = chords && add(chords, 'ul', 'guitar-chord-list');
       const showChords = () => {
@@ -395,6 +369,9 @@
         const shapes = (focused || (single ? cards[0] : null))?.chords || [];
         diagrams.replaceChildren(...shapes.map(chordDiagram));
         chords.hidden = !shapes.length;
+        const label=chords.querySelector('summary');
+        label.textContent=tr('Accords','Chords')+' · '+shapes.length;
+        label.title=shapes.map(shape=>shape.name).join(' · ');
       };
       // Comparaison sur mobile : combien de versions, et un onglet par version.
       const intro = add(root, 'div', 'cmp-intro');
@@ -486,15 +463,20 @@
           }
         };
       }
-      const auditionPanel = audition(root,job,signal,piano,speed,seek,playButton,cards,
-        ()=>({active,focused,position,voiceVolume}),()=>{
-          const ready=cards.filter(c=>c.available&&!c.listen.disabled);
-          if(ready.length<2)return;
-          const next=ready[(ready.indexOf(focused)+1)%ready.length];
-          const resume=Boolean(active);
-          focusOption(next);
-          if(resume)next.listen.onclick();
-        },mix?.parentElement);
+      const auditionPanel = audition(root,job,signal,piano,speed,seek,cards,
+        ()=>({active,focused,position,voiceVolume}),mix?.parentElement);
+      if(auditionPanel)transport.append(auditionPanel.graph);
+      const en=document.documentElement.lang.startsWith('en');
+      const tr=(fr,english)=>en?english:fr;
+      const rewind=add(transport,'button','tb-rewind');
+      rewind.type='button';
+      rewind.title=tr('Revenir de 5 secondes','Back 5 seconds');
+      rewind.setAttribute('aria-label',rewind.title);
+      rewind.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v5h5M3 9a9 9 0 1 1 0 6"/><path d="M14 9h-4v3h2a2 2 0 0 1 0 4h-2"/></svg>';
+      rewind.onclick=()=>update(Math.max(0,position-5));
+      transport.prepend(rewind);
+      if(voice)voice.textContent=tr('Chant','Vocals');
+      speed.title=tr('Vitesse de lecture','Playback speed');
       const back = add(tools, 'button', 'guitar-comparison-back', 'Comparer les versions');
       back.type = 'button';
       back.hidden = true;
@@ -504,10 +486,40 @@
       // Lecture sur mobile : la version ouverte en haut, le lecteur et Apprendre en bas, les réglages à part.
       const chosen = add(root, 'div', 'cmp-chosen');
       root.insertBefore(chosen, chords || grid);
-      const chosenName = add(chosen, 'span', 'cmp-chosen-name', '');
-      const change = add(chosen, 'button', 'cmp-change', 'Comparer les versions');
-      change.type = 'button';
-      change.onclick = () => back.onclick();
+      const variant=add(chosen,'select','tb-variant');
+      variant.setAttribute('aria-label',tr('Changer de version','Switch version'));
+      variant.hidden=single;
+      variant.onchange=()=>{
+        const next=cards.find(c=>c.key===variant.value&&c.available&&!c.listen.disabled);
+        if(!next||next===focused)return;
+        const resume=Boolean(active);
+        focusOption(next);
+        if(resume)next.listen.onclick();
+      };
+      const chosenName = add(chosen,'span','cmp-chosen-name');
+      const change=add(chosen,'button','cmp-change',tr('Comparer','Compare'));
+      change.type='button';
+      change.title=tr('Comparer les versions','Compare versions');
+      change.onclick=()=>back.onclick();
+      if(chords)chosen.append(chords);
+      const analysis=add(chosen,'details','tb-analysis');
+      add(analysis,'summary','',tr('Analyse IA','AI analysis'));
+      const analysisBody=add(analysis,'div','tb-insights');
+      const expand=add(chosen,'button','tb-focus');
+      expand.type='button';
+      function focusMode(enabled){
+        root.classList.toggle('tb-reading',enabled);
+        expand.setAttribute('aria-pressed',String(enabled));
+        expand.title=enabled?tr('Afficher le menu','Show sidebar'):tr('Masquer le menu','Hide sidebar');
+        expand.setAttribute('aria-label',expand.title);
+        expand.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M'+(enabled?'13 9l3 3-3 3':'17 9l-3 3 3 3')+'"/></svg>';
+      }
+      focusMode(false);
+      expand.onclick=()=>focusMode(!root.classList.contains('tb-reading'));
+      const panels=[chords,analysis].filter(Boolean);
+      document.addEventListener('click',event=>{
+        for(const panel of panels)if(!panel.contains(event.target))panel.open=false;
+      },{signal});
       const dock = add(root, 'div', 'cmp-dock');
       dock.dataset.coversBottom = '';
       const dockLearn = add(dock, 'div', 'cmp-dock-learn');
@@ -515,6 +527,10 @@
       const dockKeys = add(dock, 'div', 'cmp-dock-keys');
       const mobile = matchMedia('(max-width: 720px)');
       const placeKeyboard = () => {
+        if(auditionPanel){
+          const parent=mobile.matches&&!root.classList.contains('is-picking')?dock:bar||root;
+          if(auditionPanel.modes.parentElement!==parent)parent.prepend(auditionPanel.modes);
+        }
         const current = focused || (single ? cards[0] : null);
         for (const card of cards) {
           const keys = card.keyboard ??= card.element.querySelector('.sp-keyboard');
@@ -538,6 +554,10 @@
       const dockBar = add(dockTrack, 'div', 'cmp-dock-bar');
       dockBar.setAttribute('aria-hidden', 'true');
       const dockFill = add(dockBar, 'i', '');
+      const dockSeek=add(dockTrack,'input','tb-dock-seek');
+      dockSeek.type='range';dockSeek.min=0;dockSeek.step=.01;dockSeek.max=seek.max;
+      dockSeek.setAttribute('aria-label',seek.getAttribute('aria-label'));
+      dockSeek.oninput=()=>update(Number(dockSeek.value));
       const dockTimes = add(dockTrack, 'div', 'cmp-dock-times');
       const dockNow = add(dockTimes, 'span', '', '0:00');
       const dockEnd = add(dockTimes, 'span', '', '0:00');
@@ -550,6 +570,19 @@
         if (open) speed.focus({preventScroll:true});
       };
       settings.onclick = () => openSettings(true);
+      document.addEventListener('keydown',event=>{
+        if(signal.aborted||root.closest('.hidden,[hidden]')||document.querySelector('dialog[open],.score-download[open]'))return;
+        if(event.key==='Escape'){
+          if(document.body.classList.contains('cmp-settings-open')){openSettings(false);settings.focus();return;}
+          const opened=panels.find(p=>p.open);
+          if(opened){opened.open=false;opened.querySelector('summary').focus();return;}
+          focusMode(false);
+        }
+        if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.defaultPrevented||
+           event.target.closest('input,textarea,select,button,a,summary,[contenteditable],[role="dialog"]')||
+           document.body.matches('.cmp-settings-open,.sidebar-open')||root.classList.contains('is-picking'))return;
+        if(event.code==='Space'){event.preventDefault();playButton.click();}
+      },{signal});
       closeSettings.onclick = backdrop.onclick = () => openSettings(false);
       dockPlay.onclick = () => playButton.click();
       dockBar.onclick = event => {
@@ -567,6 +600,8 @@
         playButton.textContent = active ? '❚❚' : '▶';
         playButton.setAttribute('aria-label', active ? 'Mettre en pause' : 'Écouter');
         playButton.disabled = !cards.some(card => card.available && !card.listen.disabled);
+        rewind.disabled=dockSeek.disabled=seek.disabled;
+        for(const card of cards)card.selector.disabled=!card.available||card.listen.disabled;
         dockPlay.disabled = playButton.disabled;
         dockPlay.setAttribute('aria-label', active ? 'Mettre en pause' : 'Écouter');
         dockIcon.classList.toggle('is-playing', Boolean(active));
@@ -621,8 +656,30 @@
         document.body.classList.toggle('cmp-playing', !picking);
         document.body.classList.remove('cmp-settings-open');
         const current = item || (single ? cards[0] : null);
-        chosenName.textContent = !current ? '' : data.selected === current.key ? `${current.title} ✓` :
-          current.badge.hidden ? current.title : piano ? `${current.title} · ${current.badge.textContent}` : current.badge.textContent;
+        if(current){
+          variant.value=current.key;
+          chosenName.textContent=single?(piano?tr('Partition','Score'):tr('Tablature','Tab')):
+            data.selected===current.key?tr('Mon choix','My choice'):current.badge.hidden?'':tr('Recommandée','Recommended');
+          chosenName.hidden=!chosenName.textContent;
+          analysisBody.replaceChildren();
+          const criteria=current.element.querySelector('.piano-option-criteria');
+          if(criteria)add(analysisBody,'p','',criteria.textContent);
+          if(current.files.hint)add(analysisBody,'p','',current.files.hint);
+          if(data.summary&&!current.badge.hidden)add(analysisBody,'p','',data.summary);
+          if(!piano&&window.SongToSheetCurrentUser?.role==='admin'&&current.files.technology)
+            add(analysisBody,'p','','Moteur · '+current.files.technology);
+          analysis.hidden=!analysisBody.childElementCount;
+          if(!analysis.hidden)add(analysisBody,'small','',tr('Estimations automatiques. Fie-toi aussi à ton écoute.','Automatic estimates. Trust your ears too.'));
+        }
+        for(const panel of panels)panel.open=false;
+        for(const card of cards){
+          const home=card.element.querySelector('.sp-zoom-row');
+          card.zoom ??= home?.querySelector('.sp-zoom');
+          if(!card.zoom)continue;
+          if(card===current)chosen.insertBefore(card.zoom,expand);
+          else if(home&&card.zoom.parentElement!==home)home.append(card.zoom);
+        }
+        if(picking)focusMode(false);
         chosen.hidden = !current;
         change.hidden = !item || single;
         const learnLink = document.querySelector('.score-bar .score-learn');
@@ -652,6 +709,7 @@
         time.textContent = `${formatTime(position)} / ${formatTime(Number(seek.max))}`;
         seek.value = position;
         dockFill.style.width = `${Number(seek.max) ? Math.min(100, position / Number(seek.max) * 100) : 0}%`;
+        dockSeek.max=seek.max;dockSeek.value=position;
         dockNow.textContent = formatTime(position);
         dockEnd.textContent = formatTime(Number(seek.max));
         for (const card of cards) if (card !== source) card.player.seek(position);
@@ -736,7 +794,10 @@
           open.href = '/app/' + encodeURIComponent(fullId);
           open.dataset.openJob = fullId;
         }
-        const item = {key: version.key, element:card, badge, listen, vote, title, files: version, player: null, summary, bigListen, tab};
+        const label=piano?title:'Version '+(index+1)+(hintText?' · '+hintText:'');
+        const selector=add(variant,'option','',label);
+        selector.value=version.key;
+        const item = {selector,key: version.key, element:card, badge, listen, vote, title, files: version, player: null, summary, bigListen, tab};
         bigListen.onclick = () => listen.onclick();
         tab.onclick = () => showTab(item);
         cards.push(item);

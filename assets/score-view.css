@@ -183,3 +183,107 @@
 @keyframes side-recent-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.side-recents .side-recent-spinner{animation-duration:3s}}
 
+/* Result workspace. Header actions and playback stay accessible while reading. */
+#result-page.is-score #track-result-summary.score-bar{
+ flex-wrap:wrap;gap:10px;padding-block:12px;margin-bottom:12px;box-shadow:0 3px 14px #2b185306;z-index:12
+}
+#result-page.is-score .score-bar-title{flex:1 1 0;min-width:0}
+#result-page.is-score .score-bar-title h1{font-size:clamp(16px,1.35vw,22px);letter-spacing:-.025em;line-height:1.23;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+#result-page.is-score .score-bar-title p{margin:4px 0 0;color:#706980;font-size:12px;font-weight:550}
+#result-page.is-score .score-bar .score-bar-btn{border:1px solid #e8e4f0;border-radius:11px;color:#514661}
+#result-page.is-score .score-bar :is(.score-learn,.score-compare,.score-download summary){height:40px;min-height:40px;padding:0 15px;border-radius:11px;gap:8px;font-size:13px;font-weight:700;white-space:nowrap}
+#result-page.is-score .score-bar .score-download summary{box-shadow:0 3px 8px #7146d528}
+#score-bar-controls:empty{display:none}
+#score-bar-controls:not(:empty){order:5;flex:1 0 100%;border-top:1px solid #efecf5;padding:10px 0 0;column-gap:18px}
+#score-bar-controls .guitar-comparison-transport{min-width:245px;gap:12px}
+#score-bar-controls .score-play{width:42px;height:42px;box-shadow:0 3px 9px #7240db22}
+#score-bar-controls .score-time{font-size:13px;letter-spacing:.01em;color:#514860}
+#score-bar-controls .guitar-comparison-transport>input{height:20px;cursor:pointer}
+#score-bar-controls .score-speed{min-height:36px;font-size:13px;padding:0 9px}
+#score-bar-controls .guitar-comparison-back{display:none}
+#score-bar-controls .score-tools{gap:10px}
+#score-bar-controls .comparison-voice-mix{gap:9px}
+#score-bar-controls .guitar-comparison-voice{min-height:36px}
+#score-bar-controls .guitar-comparison-voice[aria-pressed=true]::before{content:'✓ ';font-weight:750}
+#result-page.is-score .guitar-comparison-status:empty{display:none}
+#result-page.is-score .guitar-comparison:not(.is-picking) .cmp-chosen:not([hidden]){
+ display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;position:relative;z-index:4;margin:0 0 10px;min-width:0
+}
+#result-page.is-score .cmp-chosen :is(select,summary,button:not([data-zoom])){
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 12px;border:1px solid #e3deee;background:white;
+ font:inherit;font-size:13px;font-weight:650;line-height:1.25;color:#453c58;border-radius:10px;cursor:pointer
+}
+#result-page.is-score .cmp-chosen select.tb-variant{max-width:min(100%,290px);min-width:110px;text-overflow:ellipsis;font-weight:700;color:#44268a;background:#f1edfc;border-color:#ded5fa}
+#result-page.is-score .cmp-chosen .cmp-change{color:#6437c5}
+#result-page.is-score .cmp-chosen .cmp-chosen-name{font-size:12px;color:#196f58;font-weight:650;margin-right:4px}
+#result-page.is-score .cmp-chosen details{margin:0;position:static}
+#result-page.is-score .cmp-chosen summary{list-style:none}
+#result-page.is-score .cmp-chosen summary::-webkit-details-marker{display:none}
+#result-page.is-score .cmp-chosen summary::after{content:'';border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);width:6px;height:6px;margin:-3px 2px 0}
+#result-page.is-score .cmp-chosen details[open] summary::after{transform:rotate(225deg);margin:3px 2px 0}
+#result-page.is-score .cmp-chosen :is(details[open] summary,button:hover,summary:hover,.tb-focus[aria-pressed=true]){color:#6033c5;background:#f2ecff;border-color:#cdbdf9}
+#result-page.is-score .cmp-chosen :is(.guitar-chord-list,.tb-insights){
+ position:absolute;top:calc(100% + 6px);left:0;max-width:100%;width:fit-content;padding:14px;background:white;border-radius:14px;border:1px solid #e7e1ef;box-shadow:0 12px 32px #27124d1c
+}
+#result-page.is-score .cmp-chosen .tb-insights{width:min(100%,510px);max-height:42dvh;overflow:auto}
+.tb-insights p{font-size:14px;line-height:1.55;margin:0 0 7px;color:#3b3250}
+.tb-insights p:first-child{font-weight:700}
+.tb-insights small{font-size:12px;color:#736981}
+.cmp-chosen .sp-zoom{margin-left:auto;background:white;height:38px}
+.cmp-chosen .sp-zoom button{display:grid;place-items:center;background:transparent;border:0;color:#6233c3;padding:0;width:36px;height:34px;cursor:pointer;border-radius:8px}
+.cmp-chosen .sp-zoom svg{width:18px;height:18px}
+#result-page.is-score .cmp-chosen button.tb-focus{width:38px;padding:0}
+#workspace:has(#result-page:not(.hidden) .tb-reading)>.sidebar{display:none}
+#result-page.is-score :is(.cmp-chosen,.cmp-dock) :focus-visible{outline:2px solid #7549eb;outline-offset:2px}
+#result-page.is-score .is-single .guitar-option :is(.piano-option-hint,.piano-option-criteria,.piano-option-ai,.sp-zoom-row){display:none}
+#result-page.is-score .is-single .piano-option-ai+.guitar-option-player{margin-top:0;border-top:0}
+#result-page.is-score .is-single .sp-engraving{padding:3px 10px 12px}
+#result-page.is-score .is-single .sp-lock-strip{padding:9px 16px;border:0;border-bottom:1px solid #ece7fa;background:#f6f3ff}
+#result-page.is-score .is-single .sp-lock-strip strong{color:#583b9c}
+#result-page.is-score .is-single .sp-lock-strip.is-included{background:#f0faf6;border-bottom-color:#daefe7}
+#result-page.is-score .is-single .sp-lock-strip.is-included strong{color:#1d6b53}
+#result-page.is-score .is-single .sp-lock-strip.is-waiting{background:#fff8e9}
+#result-page.is-score .is-single .sp-lock-strip.is-waiting strong{color:#87531a}
+#result-page.is-score .is-single .sp-lock-strip-progress{background:#ded6f7}
+#result-page.is-score .is-single .sp-lock-strip-progress span{background:#764de7}
+#result-page.is-score .is-single .guitar-option{box-shadow:0 4px 16px #21104405}
+#result-page.is-score .guitar-comparison.is-picking .guitar-option-header{flex-wrap:wrap;gap:7px}
+#result-page.is-score .is-picking .piano-option-criteria{font-size:12px;line-height:1.55;margin:10px 14px;color:#65597b}
+@media(min-width:721px) and (max-width:1180px){
+ #score-bar-controls .tb-sources{flex-basis:100%}
+ #score-bar-controls .tb-sources button{flex:1}
+ #score-bar-controls .comparison-voice-mix input{width:52px}
+ #result-page.is-score .cmp-chosen .cmp-chosen-name{display:none}
+ #result-page.is-score .score-bar :is(.score-learn,.score-compare,.score-download summary){padding:0 10px}
+}
+@media(max-width:720px){
+ #result-page.is-score #track-result-summary.score-bar{gap:7px;padding-block:9px}
+ #result-page.is-score .score-bar-title h1{font-size:15px}
+ #result-page.is-score .score-bar-title p{font-size:11px}
+ #result-page.is-score .score-bar .score-download summary{width:40px;height:40px;min-height:40px;padding:0;justify-content:center}
+ #result-page.is-score .score-download .score-download-label,.cmp-chosen .sp-zoom span,#result-page.is-score .cmp-chosen button.tb-focus,#result-page.is-score .cmp-chosen .cmp-chosen-name{display:none}
+ #result-page.is-score .score-download-menu{width:min(290px,calc(100vw - 32px))}
+ #result-page.is-score .guitar-comparison:not(.is-picking) .cmp-chosen:not([hidden]){gap:6px;margin:0 0 9px}
+ #result-page.is-score .cmp-chosen :is(select,summary,button:not([data-zoom])){min-height:40px;padding:0 10px;font-size:12px}
+ #result-page.is-score .cmp-chosen select.tb-variant{flex:1 1 150px;min-width:0;max-width:calc(100% - 104px)}
+ .cmp-chosen .sp-zoom{height:40px}
+ .cmp-chosen .sp-zoom button{width:36px;height:36px}
+ #result-page.is-score .is-single .sp-engraving{padding:0 3px 8px}
+ #result-page.is-score .is-single .sp-lock-strip{padding:8px 10px}
+ .cmp-dock .tb-sources{margin-bottom:8px}
+ .cmp-dock .tb-sources button{padding:0 3px;flex:1;font-size:12px;min-height:36px}
+ .cmp-dock .cmp-dock-bar{display:none}
+ .cmp-dock .tb-dock-seek{width:100%;height:18px;margin:0;accent-color:#7549eb;display:block}
+ .cmp-dock .cmp-dock-times{margin-top:0}
+ .cmp-dock .cmp-dock-settings{min-height:40px;max-width:112px}
+ #guitar-comparison:not(.is-picking):has(.cmp-dock .tb-sources:not([hidden])){padding-bottom:202px}
+ #guitar-comparison.has-dock-keys:not(.is-picking):has(.cmp-dock .tb-sources:not([hidden])){padding-bottom:290px}
+ #result-page.is-score .score-bar .score-learn{font-size:12px;padding:0 8px}
+ #result-page.is-score .score-bar .score-compare{order:6}
+}
+
+@media(max-width:720px){
+ body.cmp-playing.cmp-settings-open #result-page.is-score #track-result-summary.score-bar{z-index:70}
+ #result-page.is-score .cmp-chosen .cmp-change{margin-left:auto}
+ #result-page.is-score .score-bar .score-bar-title{min-width:80px}
+}

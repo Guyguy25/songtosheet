@@ -92,8 +92,8 @@
   <link rel="stylesheet" href="/backend/web/score-player.css?v=32" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
   <script src="/backend/web/score-player.js?v=42" defer></script>
-  <link rel="stylesheet" href="/assets/guitar-comparison.css?v=18" />
-  <script src="/assets/guitar-result-comparison.js?v=35" defer></script>
+  <link rel="stylesheet" href="/assets/guitar-comparison.css?v=19" />
+  <script src="/assets/guitar-result-comparison.js?v=36" defer></script>
   <script src="/assets/wait-survey.js?v=3" defer></script>
   <link rel="stylesheet" href="/assets/rating-prompt.css?v=2" />
   <script src="/assets/rating-prompt.js?v=2" defer></script>
@@ -930,7 +930,7 @@
 .track-guest-lock-content{display:grid;justify-items:center;gap:14px;padding:24px;text-align:center}
 .track-guest-lock-content .btn{white-space:normal}
 </style>
-<link rel="stylesheet" href="/assets/score-view.css?v=14" />
+<link rel="stylesheet" href="/assets/score-view.css?v=15" />
 <link rel="stylesheet" href="/assets/practice.css?v=1" />
 <link rel="stylesheet" href="/assets/app-mobile.css?v=6" />
 <style id="viral-radar-styles">
@@ -3603,7 +3603,8 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
         }
         const clipClock=ms=>`${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}`;
         const optimized=j.preview_limit&&j.effective_excerpt;
-        const access=j.preview_limit?(optimized?`Aperçu gratuit · ${clipClock(optimized.start_ms)}–${clipClock(optimized.end_ms)}`:'Aperçu gratuit · 30 s'):j.variant?'Morceau entier':'Accès admin';
+        const excerptName=state.user?.role==='admin'||(state.user?.plan&&state.user.plan!=='free')||j.purchased?L('Extrait','Excerpt'):L('Aperçu gratuit','Free preview');
+        const access=j.preview_limit?excerptName+' · '+(optimized?`${clipClock(optimized.start_ms)}–${clipClock(optimized.end_ms)}`:`${Math.round(j.preview_duration||j.preview_limit)} s`):j.variant?'Morceau entier':'Accès admin';
         const meta=`${safe(j.instrument)}${j.capo?` · ${L(`Capo ${j.auto_capo?'conseillé case':'case'} ${j.capo}`,`Capo ${j.auto_capo?'suggested, fret':'fret'} ${j.capo}`)}`:''} · ${access}`;
         const notice=ready?`${fallback}${soloFallback}${j.status==='failed'&&j.error_message?' '+j.error_message:''}`.trim():'';
         const hints={pdf:'À lire et imprimer',musicxml:'Pour un éditeur de partitions',tab:'Pour un éditeur de partitions',mid:'Pour un logiciel de musique'};
@@ -3622,7 +3623,7 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
           <div class="score-bar-title"><h1 title="${safe(j.title)}">${safe(j.title)}</h1><p>${meta}</p></div>
           <div id="score-bar-controls" class="score-bar-controls"></div>
           ${j.parent_id?`<a class="btn btn-outline score-compare" href="${appPath('result',j.parent_id)}" data-open-job="${safe(j.parent_id)}">⇄ Comparer les versions</a>`:''}
-          <a class="btn btn-outline score-learn" href="${appPath('learn',id)}" data-learn="${safe(id)}" title="Apprendre ce son en jouant"><span aria-hidden="true">🎮</span><span class="score-learn-label">Apprendre</span></a>
+          <a class="btn btn-outline score-learn" href="${appPath('learn',id)}" data-learn="${safe(id)}" title="Apprendre ce son en jouant"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v5q6 5 12 0v-5M22 9v7"/></svg><span class="score-learn-label">Apprendre</span></a>
           <details class="score-download"><summary class="btn btn-primary" aria-label="Télécharger la partition (PDF, MIDI, MusicXML)"><svg class="score-download-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.5v11m0 0-4.5-4.5M12 14.5l4.5-4.5M4.5 15.5v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="score-download-label">Télécharger</span></summary>
             <div class="score-download-menu"><div id="score-download-job">${versionChoice&&!j.preview_limit&&menu?'<h3>Relevé d’origine</h3>':''}${menu}</div><div id="score-download-version"></div></div></details>
           ${notice?`<p class="score-bar-notice" role="status">${safe(notice)}</p>`:''}`

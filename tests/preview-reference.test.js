@@ -26,7 +26,7 @@ test('reference requires a matching, completed and unlocked preview with unexpir
 
 test('audition switches without restarting, follows the score and stops on disposal',async()=>{
   const code=source('assets/guitar-result-comparison.js').split('  function mount(root, job,')[0];
-  let clip,level,volume,playing=true,pos=7,switched=false;
+  let clip,level,volume,playing=true,pos=7;
   class Audio{
     constructor(){clip=this;this.paused=true;this.duration=30}
     play(){this.paused=false;return Promise.resolve()}
@@ -41,13 +41,13 @@ test('audition switches without restarting, follows the score and stops on dispo
   vm.runInNewContext(code+'this.start=audition;})();',ctx);
   const controller=new AbortController(),player={position:()=>pos,playing:()=>playing,setTranscriptionLevel:v=>level=v,setVocalVolume:v=>volume=v};
   const card={available:true,listen:{disabled:false},player},speed={value:'1',addEventListener(){},dispatchEvent(){}};
-  const panel=ctx.start(element(),{preview_limit:30,reference_available:true,id:'demo'},controller.signal,false,speed,{max:30},{},[card,card],()=>({active:card,focused:card,position:pos,voiceVolume:.4}),()=>switched=true);
+  const panel=ctx.start(element(),{preview_limit:30,reference_available:true,id:'demo'},controller.signal,false,speed,{max:30},[card,card],()=>({active:card,focused:card,position:pos,voiceVolume:.4}),null);
   await new Promise(resolve=>setImmediate(resolve));clip.oncanplay();
   const click=name=>nodes.find(n=>n.textContent===name).onclick();
   click('Audio original');assert.equal(level,0);assert.equal(clip.currentTime,7);assert.equal(clip.paused,false);
   speed.value='.5';pos=16;panel.update(pos);assert.equal(clip.currentTime,16);assert.equal(clip.playbackRate,.5);
   click('Les deux');assert.ok(level>0);assert.equal(volume,0);
-  click('Essayer une autre version →');assert.ok(switched);
+  assert.equal(panel.modes.hidden,false);assert.equal(panel.graph.hidden,false);
   click('Ma tablature');assert.equal(level,1);assert.equal(clip.paused,true);assert.equal(volume,.4);
   click('Les deux');controller.abort();assert.equal(clip.paused,true);
 });

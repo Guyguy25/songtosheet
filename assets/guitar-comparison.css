@@ -186,35 +186,16 @@
 .guitar-comparison .guitar-option-vote.is-chosen{border:1.5px solid #7549eb;background:#fff;color:#5a36c4;box-shadow:none}
 .guitar-comparison .guitar-option-vote.is-chosen:hover{background:#f6f1ff}
 
-/* Preview listening controls share the existing transport and purchase state. */
-.tb-audition{background:#fff;border:1px solid #e6e1f1;border-radius:16px;padding:16px 20px;margin:0 0 16px;box-shadow:0 3px 14px #35245b06;color:#231c38}
-.tb-audition-top,.tb-segment,.tb-ref-wave,.tb-ref-other{display:flex;align-items:center;gap:12px;justify-content:space-between}
-.tb-segment{padding:4px;border-radius:12px;background:#f4f2f9;gap:3px}
-.tb-audition button{font:inherit;font-size:13px;font-weight:650;cursor:pointer;background:transparent;color:#625b78;border:0;border-radius:9px;padding:9px 13px;line-height:1.35}
-.tb-audition button:hover{color:#6133c9;background:#eee8fb}
-.tb-audition button:disabled{opacity:.55;cursor:default}
-.tb-audition button:focus-visible{outline:2px solid #8255f4}
-.tb-audition button[aria-pressed=true]{color:#6840cb;background:white;box-shadow:0 2px 6px #39206916}
-.tb-rates button{min-width:50px;padding-inline:9px;font-variant-numeric:tabular-nums}
-.tb-ref-wave{margin:10px 0 0;font-size:12px;color:#625b78;font-variant-numeric:tabular-nums}
-.tb-ref-graph{position:relative;flex:1;min-width:0;height:44px}
+/* One recording and one playback timeline for the whole score. */
+.tb-sources{display:flex;align-items:center;padding:4px;gap:2px;border-radius:12px;background:#f3f1fa}
+.tb-sources button,.tb-rewind,.tb-focus{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;color:#625b78;background:transparent;border:0;border-radius:9px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap}
+.tb-sources button[aria-pressed=true]{color:#6032ca;background:white;box-shadow:0 1px 5px #33246524}
+.tb-sources button:hover,.tb-rewind:hover,.tb-focus:hover{color:#5d2ec9;background:#eee8fb}
+.tb-rewind,.tb-focus{padding:0;width:36px;flex:none}
+.tb-ref-graph{position:relative;flex:1;min-width:0;height:38px}
 .tb-ref-graph canvas,.tb-ref-graph input{position:absolute;inset:0;width:100%;height:100%;margin:0}
 .tb-ref-graph input{opacity:0;cursor:pointer;accent-color:#7549eb}
 .tb-ref-graph.tb-simple input{opacity:1}
 .tb-ref-graph:focus-within{outline:2px solid #b6a1fb;border-radius:6px}
-.tb-audition .tb-ref-play{height:42px;width:42px;flex:none;border-radius:50%;background:#7549eb;color:#fff;display:grid;place-items:center;padding:0}
-.tb-audition .tb-ref-play:hover{background:#6237cc;color:#fff}
-.tb-audition .tb-ref-status{font-size:13px;line-height:1.45;color:#655f76;margin:10px 0 0}
-.tb-ref-other{font-size:13px;font-weight:550;flex-wrap:wrap;gap:6px}
-.tb-ref-wave:not([hidden])+.tb-ref-other{border-top:1px solid #eeeaf6;margin-top:12px;padding-top:10px}
-.tb-ref-other button{border:1px solid #dbcef9;color:#6635cf;background:#faf8ff}
-@media(max-width:980px){
- .tb-audition{padding:12px}
- .tb-audition-top{flex-wrap:wrap;gap:7px}
- .tb-segment{width:100%;gap:1px}
- .tb-segment button{flex:1;padding:9px 3px;font-size:12px;white-space:normal}
- .tb-ref-other{justify-content:center;text-align:center}
- .tb-ref-other button{width:100%}
- .tb-ref-wave{gap:8px}
- .tb-audition .tb-ref-status{font-size:12px}
-}
+.guitar-comparison-transport:has(.tb-ref-graph:not([hidden]))>input{display:none}
+#score-bar-controls [hidden],#guitar-comparison [hidden]{display:none!important}

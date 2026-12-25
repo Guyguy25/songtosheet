@@ -20,7 +20,7 @@ class Element {
   addEventListener(){}
   closest(){return null}
   focus(){}
-  click(){return this.onclick?.()}
+  click(){if(!this.disabled)return this.onclick?.()}
   querySelector(q){
     for(const node of this.children){
       if(node.classList.contains(q.slice(1))||node.tag===q)return node;
@@ -56,7 +56,9 @@ for(const instrument of ['piano','guitare'])for(const mobile of [false,true])for
   const select=root.querySelector('.tb-variant');
   assert.equal(select.value,'original-v1');
   const toolbar=root.querySelector('.cmp-chosen'),tools=bar.querySelector('.score-tools');
-  const compare=select.children.at(-1);
+  const picker=toolbar.querySelector('.tb-version-picker');
+  const [first,second,compare]=picker.querySelector('.tb-version-list').children;
+  assert.equal(first.getAttribute('aria-pressed'),'true');
   assert.equal(toolbar.querySelector('.cmp-dock-learn-btn').dataset.learn,'x');
   assert.equal(root.querySelector('.cmp-dock').querySelector('.cmp-dock-learn-btn'),null);
   function layout(small){
@@ -64,7 +66,9 @@ for(const instrument of ['piano','guitare'])for(const mobile of [false,true])for
       assert.ok((small?tools:toolbar).querySelector(control));
       assert.equal((small?toolbar:tools).querySelector(control),null);
     }
-    assert.equal(compare.hidden,!small);
+    assert.equal(picker.hidden,!small);
+    assert.equal(select.hidden,small);
+    assert.equal(picker.open,false);
   }
   layout(mobile);
   if(mobile){
@@ -84,7 +88,17 @@ for(const instrument of ['piano','guitare'])for(const mobile of [false,true])for
   seek.value=13;seek.oninput();
   await bar.querySelector('.score-play').click();
   assert.ok(players[0].playing());
-  select.value='solo-v1';select.onchange();
+  if(mobile){
+    tools.querySelector('.cmp-sheet-close').click();
+    picker.open=true;second.click();
+    assert.equal(picker.open,false);
+    assert.equal(select.value,'solo-v1');
+    assert.equal(picker.querySelector('span').textContent,second.textContent);
+    assert.equal(second.getAttribute('aria-pressed'),'true');
+    assert.equal(first.getAttribute('aria-pressed'),'false');
+    picker.open=true;second.click();
+    assert.equal(picker.open,false);
+  }else{select.value='solo-v1';select.onchange()}
   assert.equal(players[1].position(),13);assert.ok(players[1].playing());assert.ok(!players[0].playing());
   for(const size of [!mobile,mobile]){
     media.matches=size;media.change();layout(size);
@@ -93,7 +107,7 @@ for(const instrument of ['piano','guitare'])for(const mobile of [false,true])for
   }
   bar.querySelector('.tb-rewind').click();assert.equal(players[1].position(),8);
   root.querySelector('.tb-focus').click();assert.ok(root.classList.contains('tb-reading'));
-  if(mobile){select.value=compare.value;select.onchange()}
+  if(mobile){picker.open=true;compare.click();assert.equal(picker.open,false)}
   else root.querySelector('.cmp-change').click();
   assert.ok(root.classList.contains('is-picking'));assert.ok(!root.classList.contains('tb-reading'));
   dispose();assert.equal(bar.childElementCount,0);

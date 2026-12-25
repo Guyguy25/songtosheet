@@ -488,19 +488,18 @@
       root.insertBefore(chosen, chords || grid);
       const variant=add(chosen,'select','tb-variant');
       variant.setAttribute('aria-label',tr('Changer de version','Switch version'));
-      variant.hidden=single;
-      variant.onchange=()=>{
-        if(compareOption && variant.value===compareOption.value){
-          variant.value=focused?.key || '';
-          back.onclick();
-          return;
-        }
-        const next=cards.find(c=>c.key===variant.value&&c.available&&!c.listen.disabled);
-        if(!next||next===focused)return;
+      // Mobile native pickers can defer change until dismissal. Commit directly on tap.
+      const picker=add(chosen,'details','tb-version-picker');
+      const trigger=add(picker,'summary','');
+      const selectedLabel=add(trigger,'span','');
+      const choices=add(picker,'div','tb-version-list');
+      function chooseVersion(next){
+        if(!next?.available||next.listen.disabled||next===focused)return;
         const resume=Boolean(active);
         focusOption(next);
         if(resume)next.listen.onclick();
-      };
+      }
+      variant.onchange=()=>chooseVersion(cards.find(c=>c.key===variant.value));
       const chosenName = add(chosen,'span','cmp-chosen-name');
       const change=add(chosen,'button','cmp-change',tr('Comparer','Compare'));
       change.type='button';
@@ -521,7 +520,7 @@
       }
       focusMode(false);
       expand.onclick=()=>focusMode(!root.classList.contains('tb-reading'));
-      const panels=[chords,analysis].filter(Boolean);
+      const panels=[picker,chords,analysis].filter(Boolean);
       document.addEventListener('click',event=>{
         for(const panel of panels)if(!panel.contains(event.target))panel.open=false;
       },{signal});
@@ -533,7 +532,9 @@
       const mobile = matchMedia('(max-width: 720px)');
       // Preserve button handlers, version and playback across breakpoint changes.
       const placeControls = () => {
-        if(compareOption)compareOption.hidden=!mobile.matches;
+        picker.open=false;
+        picker.hidden=single||!mobile.matches;
+        variant.hidden=single||mobile.matches;
         openSettings(false);
         if(auditionPanel){
           const parent=mobile.matches&&!root.classList.contains('is-picking')?dock:bar||root;
@@ -625,7 +626,7 @@
         playButton.setAttribute('aria-label', active ? 'Mettre en pause' : 'Écouter');
         playButton.disabled = !cards.some(card => card.available && !card.listen.disabled);
         rewind.disabled=dockSeek.disabled=seek.disabled;
-        for(const card of cards)card.selector.disabled=!card.available||card.listen.disabled;
+        for(const card of cards)card.choice.disabled=card.selector.disabled=!card.available||card.listen.disabled;
         dockPlay.disabled = playButton.disabled;
         dockPlay.setAttribute('aria-label', active ? 'Mettre en pause' : 'Écouter');
         dockIcon.classList.toggle('is-playing', Boolean(active));
@@ -681,6 +682,9 @@
         const current = item || (single ? cards[0] : null);
         if(current){
           variant.value=current.key;
+          selectedLabel.textContent=current.selector.textContent;
+          trigger.setAttribute('aria-label',variant.getAttribute('aria-label')+' · '+selectedLabel.textContent);
+          for(const card of cards)card.choice.setAttribute('aria-pressed',String(card===current));
           chosenName.textContent=single?(piano?tr('Partition','Score'):tr('Tablature','Tab')):
             data.selected===current.key?tr('Mon choix','My choice'):current.badge.hidden?'':tr('Recommandée','Recommended');
           chosenName.hidden=!chosenName.textContent;
@@ -819,7 +823,15 @@
         const label=piano?title:'Version '+(index+1)+(hintText?' · '+hintText:'');
         const selector=add(variant,'option','',label);
         selector.value=version.key;
-        const item = {selector,key: version.key, element:card, badge, listen, vote, title, files: version, player: null, summary, bigListen, tab};
+        const choice=add(choices,'button','tb-version-choice',label);
+        choice.type='button';
+        choice.disabled=true;
+        const item = {choice,selector,key: version.key, element:card, badge, listen, vote, title, files: version, player: null, summary, bigListen, tab};
+        choice.onclick=()=>{
+          picker.open=false;
+          chooseVersion(item);
+          trigger.focus({preventScroll:true});
+        };
         bigListen.onclick = () => listen.onclick();
         tab.onclick = () => showTab(item);
         cards.push(item);
@@ -967,8 +979,11 @@
         cta.hidden = !back && action.hidden;
         ctaNote.hidden = Object.keys(owned).length > 0;
       };
-      const compareOption=single?null:add(variant,'option','',change.title+'…');
-      if(compareOption)compareOption.value='__compare__';
+      if(!single){
+        const compare=add(choices,'button','tb-version-compare',change.title);
+        compare.type='button';
+        compare.onclick=()=>{picker.open=false;back.onclick();};
+      }
       update(0);
       decorate(data);
       const opened = cards.find(card => card.key === defaultVersion(data));

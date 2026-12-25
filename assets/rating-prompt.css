@@ -1,29 +1,3 @@
-/* « Tu notes cette partition ? » dans la page, sous le lecteur (assets/rating-prompt.js) */
-.rate-inline{position:relative;box-sizing:border-box;width:100%;margin:18px auto;max-width:760px;padding:18px 20px 16px;border:1px solid #e9e1fb;border-radius:20px;
-  background:linear-gradient(180deg,#fbf9ff 0,#fff 100%);color:#211c35;box-shadow:0 10px 30px rgba(60,30,140,.07);
-  font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;animation:rate-in .3s cubic-bezier(.2,.9,.3,1.2)}
-@keyframes rate-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.rate-inline.is-leaving{opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s}
-.rate-inline-close{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:#f3effc;color:#4a2fae;font-size:16px;line-height:1;cursor:pointer}
-.rate-inline [hidden]{display:none!important}
-.rate-inline-head{display:flex;align-items:center;gap:12px;padding-right:42px}
-.rate-inline-head>div{min-width:0}
-.rate-inline-icon{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#ece4ff;font-size:19px}
-.rate-inline-q{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
-.rate-inline-admin{margin-left:6px;padding:2px 8px;border-radius:999px;background:#fff4dd;color:#9a5b00;font-size:11px;font-weight:800;vertical-align:middle}
-.rate-inline-song{display:block;margin-top:2px;color:#7d7a8c;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-.rate-inline-song:empty{display:none}
-.rate-faces{display:flex;gap:8px;margin-top:14px}
-.rate-face{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;padding:9px 4px 8px;border:1px solid #ebe4f8;border-radius:14px;
-  background:#fff;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
-.rate-face span{font-size:26px;line-height:1;transition:transform .15s}
-.rate-face small{color:#6f6886;font-size:11.5px;font-weight:700;text-align:center}
-.rate-face:hover{transform:translateY(-2px);border-color:#cdbcf6}
-.rate-face:hover span{transform:scale(1.15)}
-.rate-face.on{background:#7549eb;border-color:#7549eb}
-.rate-face.on small{color:#fff}
-.rate-face:focus-visible{outline:3px solid #d8c8ff;outline-offset:2px}
-.rate-more{margin-top:14px;padding-top:14px;border-top:1px solid #f0ebf7;animation:rate-in .25s ease-out}
 .rate-q{margin:0 0 10px;font-size:14px;font-weight:800;letter-spacing:-.01em}
 .rate-chips{display:flex;flex-wrap:wrap;gap:7px}
 .rate-chip{position:relative;cursor:pointer}
@@ -39,6 +13,24 @@
 .rate-actions .btn{min-height:42px;padding:9px 18px;font-size:13.5px}
 .rate-error{margin:8px 0 0;color:#b4361f;font-size:12.5px}
 .rate-error:empty{display:none}
-.rate-thanks{margin:0;font-size:14.5px;font-weight:700;color:#3d334f;line-height:1.5}
-.rate-inline.is-done{padding:14px 18px}
-@media(max-width:560px){.rate-inline{width:auto;margin:14px 10px;padding:16px 14px 14px}.rate-faces{gap:5px}.rate-face{min-height:58px;padding:8px 2px}.rate-face span{font-size:23px}.rate-face small{font-size:10px}.rate-actions .btn{flex:1}}
+.tb-rating{display:flex;align-items:center;justify-content:center;gap:8px;color:#625a76;flex:none}
+.tb-rating .rate-label,.tb-rating .rate-status{font-size:12px;font-weight:650;white-space:nowrap}
+.rate-status:empty{display:none}
+.rate-status{color:#aa341d}
+.tb-rating .rate-stars{display:flex}
+#result-page .tb-rating button:is([data-score],[data-rate-close]){display:grid;place-items:center;min-height:36px;width:30px;padding:0;border:0;background:transparent;color:#897ca7;border-radius:8px;cursor:pointer;font-size:22px}
+.tb-rating svg{stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;fill:transparent}
+.tb-rating .filled svg{color:#7549eb;fill:currentColor}
+.tb-rating button:focus-visible{outline:2px solid #7549eb}
+#result-page .tb-rating button:disabled{cursor:default}
+.tb-rating .rate-more{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:min(410px,100vw - 20px);max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;background:white;padding:18px;border:1px solid #e6dff4;border-radius:16px;box-shadow:0 12px 48px #29145229;color:#211c35;text-align:left;white-space:normal;line-height:1.45}
+.tb-rating .rate-more:not(:popover-open){display:none}
+.tb-rating .rate-q{padding-right:28px}
+.tb-rating [data-rate-close]{position:absolute;top:7px;right:8px}
+@media(max-width:960px){
+.tb-rating{margin:0 auto 8px;gap:6px;flex-wrap:wrap}
+#result-page .tb-rating button[data-score]{width:clamp(35px,10vw,44px);height:42px}
+.tb-rating .rate-comment{font-size:16px}
+.tb-rating .rate-actions .btn{flex:1;padding-inline:8px}
+}
+@media print{.tb-rating{display:none}}

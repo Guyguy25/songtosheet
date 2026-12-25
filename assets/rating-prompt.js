@@ -1,30 +1,9 @@
-/* Tablurio — « Tu notes cette partition ? », dans la page (plus de pop-up).
- * Demandée juste après le moment de valeur :
- *   - listen_end : l'aperçu vient d'être écouté jusqu'au bout (appelé par index.html) ;
- *   - pdf        : le PDF vient d'être téléchargé ou ouvert pour l'impression.
- * Un clic sur un emoji suffit (la note est gardée tout de suite). Les questions sur le pourquoi
- * ne s'ouvrent qu'ensuite, pour ceux qui ont noté. Une seule demande par morceau (versions comprises),
- * jamais sur le compte admin. Aperçu admin : /app?noter (rien n'est enregistré).
- */
 (() => {
   'use strict';
   const EN=()=>window.TablurioI18n?.lang==='en';
   const T=(fr,en)=>EN()?en:fr;
   const pick=value=>value&&typeof value==='object'?(EN()?value.en:value.fr):value;
-  const FACES=[
-    ['😣','Très décevant','Very disappointing'],
-    ['😕','Bof','Meh'],
-    ['🙂','Correct','Okay'],
-    ['😃','Très bien','Very good'],
-    ['🤩','Parfait !','Perfect!']
-  ];
   const bucketOf=score=>score<=2?'low':score===3?'mid':'high';
-  const THANKS={
-    low:['Merci, c’est noté. Essaie aussi une autre version du morceau : certaines technos s’en sortent mieux selon les sons.','Thanks, noted. Also try another version of the song: some engines do better on some songs.'],
-    mid:['Merci ! Ta réponse nous dit quoi améliorer en premier.','Thanks! Your answer tells us what to improve first.'],
-    high:['Merci, ça fait plaisir ! Bonne session de jeu.','Thanks, that means a lot! Have a great practice session.']
-  };
-  const asked=new Set(); // morceaux déjà proposés sur cette page
   const doneKey=job=>`tb_rated_${job}`;
   const isDone=job=>{try{return localStorage.getItem(doneKey(job))==='1';}catch{return false;}};
   const markDone=job=>{try{localStorage.setItem(doneKey(job),'1');}catch{}};
@@ -35,59 +14,60 @@
     return response.json();
   }
 
-  // Sous le lecteur (ou sous toute la comparaison des versions), jamais au milieu d'une carte de version.
-  function anchorFrom(element){
-    const page=document.getElementById('result-content');
-    return element?.closest?.('#guitar-comparison')||element?.closest?.('.score-player')
-      ||page?.querySelector('#guitar-comparison,#score-player')||document.getElementById('track-result-summary');
-  }
-
-  function card({prompt,questions,preview},trigger){
-    const box=document.createElement('section');
-    box.className='rate-inline';
-    box.setAttribute('aria-label',T('Noter cette partition','Rate this sheet music'));
-    const question=trigger==='pdf'
-      ?T('Ta partition est téléchargée. Tu la notes comment ?','Your sheet music is downloaded. How would you rate it?')
-      :T('Alors, ce que tu viens d’écouter, ça donne quoi ?','So, how did what you just heard sound?');
-    box.innerHTML=`<button type="button" class="rate-inline-close" data-rate-close aria-label="${T('Pas maintenant','Not now')}" title="${T('Pas maintenant','Not now')}">×</button>
-      <div class="rate-inline-head"><span class="rate-inline-icon" aria-hidden="true">🎼</span>
-        <div><p class="rate-inline-q">${question}${preview?` <b class="rate-inline-admin">${T('aperçu admin','admin preview')}</b>`:''}</p><small class="rate-inline-song"></small></div></div>
-      <div class="rate-faces" role="radiogroup" aria-label="${T('Note de 1 à 5','Rating from 1 to 5')}">
-        ${FACES.map(([emoji,fr,en],index)=>`<button type="button" class="rate-face" role="radio" aria-checked="false" data-score="${index+1}" title="${EN()?en:fr}">
-          <span aria-hidden="true">${emoji}</span><small>${EN()?en:fr}</small></button>`).join('')}
+  function rating({questions,preview},job){
+    const box=document.createElement('div');
+    box.className='tb-rating';
+    const label=preview?T('Test admin','Admin test'):T('Noter le rendu','Rate this result');
+    box.innerHTML=`<span class="rate-label">${label}</span>
+      <div class="rate-stars" role="group" aria-label="${label}">
+        ${[1,2,3,4,5].map(n=>`<button type="button" data-score="${n}" aria-pressed="false" aria-label="${n} ${T('sur 5 étoiles','out of 5 stars')}">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 8.5 22 9.4 16.9 14.4 18.2 21.5 12 18 5.8 21.5 7.1 14.4 2 9.4 9 8.5Z"/></svg></button>`).join('')}
       </div>
-      <form class="rate-more" hidden novalidate>
-        <p class="rate-q"></p>
+      <span class="rate-status" role="status"></span>
+      <form class="rate-more" popover="auto" aria-labelledby="rate-question" novalidate>
+        <button type="button" data-rate-close aria-label="${T('Fermer','Close')}">×</button>
+        <p class="rate-q" id="rate-question"></p>
         <div class="rate-chips"></div>
         <textarea class="rate-comment" rows="2" maxlength="600" aria-label="${T('Commentaire (facultatif)','Comment (optional)')}"></textarea>
         <div class="rate-actions"><button type="button" class="btn btn-outline" data-rate-skip>${T('C’est tout','That’s all')}</button><button type="submit" class="btn btn-primary">${T('Envoyer','Send')}</button></div>
         <p class="rate-error" role="status"></p>
-      </form>
-      <p class="rate-thanks" hidden role="status"></p>`;
-    box.querySelector('.rate-inline-song').textContent=prompt.title||'';
-
-    const faces=[...box.querySelectorAll('.rate-face')],more=box.querySelector('.rate-more'),chips=box.querySelector('.rate-chips');
-    let score=0,bucket=null;
-    const save=payload=>preview||!prompt.job?Promise.resolve():api('/api/auth/rating',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({job:prompt.job,trigger,lang:EN()?'en':'fr',...payload})});
-
-    function thanks(){
-      markDone(prompt.job);
-      const line=box.querySelector('.rate-thanks');
-      line.textContent=`${FACES[score-1]?.[0]||'🎶'} ${pick({fr:THANKS[bucket||'high'][0],en:THANKS[bucket||'high'][1]})}`;
-      more.hidden=true;box.querySelector('.rate-faces').hidden=true;box.querySelector('.rate-inline-head').hidden=true;
-      box.querySelector('.rate-inline-close').hidden=true;
-      line.hidden=false;box.classList.add('is-done');
-      setTimeout(()=>{box.classList.add('is-leaving');setTimeout(()=>box.remove(),400);},6000);
+      </form>`;
+    const stars=[...box.querySelectorAll('[data-score]')],more=box.querySelector('form'),chips=box.querySelector('.rate-chips');
+    const status=box.querySelector('.rate-status'),error=more.querySelector('.rate-error');
+    let score=0,bucket=null,queue=Promise.resolve();
+    function save(payload){
+      if(preview)return Promise.resolve();
+      const request=queue.then(()=>api('/api/auth/rating',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({job,trigger:'score_view',lang:EN()?'en':'fr',...payload})}));
+      queue=request.catch(()=>{});
+      return request;
     }
-
+    function position(){
+      const r=box.getBoundingClientRect();
+      more.style.left=Math.max(10,Math.min(innerWidth-more.offsetWidth-10,r.right-more.offsetWidth))+'px';
+      more.style.top=Math.max(10,Math.min(innerHeight-more.offsetHeight-10,r.bottom+6))+'px';
+    }
+    more.addEventListener('toggle',()=>{
+      if(more.matches(':popover-open'))window.addEventListener('resize',position);
+      else window.removeEventListener('resize',position);
+    });
+    function paint(value){
+      for(const star of stars)star.classList.toggle('filled',Number(star.dataset.score)<=value);
+    }
     function choose(value){
+      if(more.querySelector('[type=submit]').disabled)return;
       score=value;
-      faces.forEach(face=>{const on=Number(face.dataset.score)===value;face.setAttribute('aria-checked',String(on));face.classList.toggle('on',on);});
-      box.dataset.mood=bucketOf(value);
-      // Un clic suffit : la note est gardée tout de suite, même sans répondre à la suite.
-      save({score}).catch(()=>{});
-      markDone(prompt.job);
+      paint(value);
+      stars.forEach(star=>star.setAttribute('aria-pressed',String(Number(star.dataset.score)===score)));
+      error.textContent=status.textContent='';
+      save({score}).then(()=>{
+        if(!preview)markDone(job);
+        if(score===value)status.textContent='';
+      }).catch(()=>{
+        if(score!==value)return;
+        status.textContent=T('Réessayer','Retry');
+        error.textContent=T('Note non enregistrée. Réessaie avec Envoyer.','Rating not saved. Try Send again.');
+      });
       const next=bucketOf(value);
       if(next!==bucket){
         bucket=next;
@@ -101,76 +81,88 @@
           chip.append(input,text);return chip;
         }));
       }
-      more.hidden=false;
+      if(!more.matches(':popover-open'))more.showPopover();
+      position();
     }
-    faces.forEach(face=>face.addEventListener('click',()=>choose(Number(face.dataset.score))));
-
-    more.addEventListener('submit',async event=>{
+    for(const star of stars){
+      const n=Number(star.dataset.score);
+      star.onclick=()=>choose(n);
+      star.onpointerenter=e=>{if(!star.disabled&&e.pointerType==='mouse')paint(n);};
+      star.onfocus=()=>paint(n);
+      star.onblur=()=>paint(score);
+    }
+    box.querySelector('.rate-stars').onpointerleave=()=>paint(score);
+    more.querySelector('[data-rate-close]').onclick=()=>more.hidePopover();
+    more.querySelector('[data-rate-skip]').onclick=()=>more.hidePopover();
+    more.onsubmit=async event=>{
       event.preventDefault();
-      if(!score)return;
-      const send=more.querySelector('[type=submit]');send.disabled=true;
+      const send=more.querySelector('[type=submit]');
+      if(!score||send.disabled)return;
+      send.disabled=true;
       try{
         await save({score,reasons:[...chips.querySelectorAll('input:checked')].map(input=>input.value),comment:box.querySelector('.rate-comment').value});
-        thanks();
+        if(!preview)markDone(job);
+        more.hidePopover();
+        box.querySelector('.rate-label').textContent=T('Merci !','Thanks!');
+        stars.forEach(star=>star.disabled=true);
+        error.textContent=status.textContent='';
       }catch{
         send.disabled=false;
-        box.querySelector('.rate-error').textContent=T('Impossible d’envoyer pour l’instant. Réessaie.','Couldn’t send right now. Try again.');
+        error.textContent=T('Envoi impossible. Réessaie.','Could not send. Try again.');
       }
-    });
-    box.addEventListener('click',event=>{
-      if(event.target.closest('[data-rate-skip]'))return thanks();
-      if(!event.target.closest('[data-rate-close]'))return;
-      // Fermé sans note : ce morceau ne sera plus proposé.
-      if(!score)save({dismiss:true}).catch(()=>{});
-      markDone(prompt.job);
-      box.remove();
-    });
+    };
     save({shown:true}).catch(()=>{});
     return box;
   }
 
-  /** Moment de valeur sur une génération : propose la note dans la page, une fois par morceau. */
-  async function moment(job,trigger,element){
-    if(!job||asked.has(job)||isDone(job))return;
-    asked.add(job);
-    try{
-      const data=await api('/api/auth/rating?job='+encodeURIComponent(job));
-      if(!data.prompt)return;
-      const anchor=anchorFrom(element);
-      if(!anchor?.isConnected||document.querySelector('.rate-inline'))return;
-      const box=card(data,trigger);
-      anchor.after(box);
-      if(trigger==='pdf')box.scrollIntoView({behavior:'smooth',block:'nearest'});
-    }catch{}
+  let user,current,observer;
+  const mobile=matchMedia('(max-width: 960px)');
+  function sync(){
+    const header=document.getElementById('track-result-summary');
+    // La génération peut finir sans remplacer le conteneur de chargement.
+    if(header)observer?.observe(header,{childList:true,attributes:true,attributeFilter:['class','data-job']});
+    const job=header?.classList.contains('score-bar')?header.dataset.job:null;
+    if(current?.header!==header||current?.job!==job){
+      current?.box?.remove();
+      current=null;
+    }
+    if(!job||!user)return;
+    if(!current){
+      const state=current={header,job};
+      const admin=user.role==='admin';
+      if(!admin&&isDone(job))return;
+      api('/api/auth/rating?'+(admin?'preview=1':'job='+encodeURIComponent(job))).then(data=>{
+        if(current!==state||!header.isConnected||!data.prompt||admin&&!data.preview)return;
+        state.box=rating(data,job);
+        sync();
+      }).catch(()=>{if(current===state)current=null;});
+    }
+    const box=current?.box;
+    if(!box)return;
+    if(mobile.matches){
+      if(header.nextElementSibling!==box)header.after(box);
+    }else{
+      const title=header.querySelector('.score-bar-title');
+      if(title&&title.nextElementSibling!==box)title.after(box);
+    }
   }
-
-  // Téléchargement ou impression du PDF depuis l'écran partition.
-  document.addEventListener('click',event=>{
-    const link=event.target.closest?.('a[href]');
-    if(!link||!link.closest('#result-page'))return;
-    const href=link.getAttribute('href')||'';
-    const match=href.match(/[?&]id=([a-f0-9]{24})&(?:amp;)?download=pdf\b/i)||href.match(/\/api\/jobs\/([a-f0-9]{24})\/download\/pdf\b/i)
-      ||href.match(/imprimer\.html\?id=([a-f0-9]{24})/i);
-    if(match)setTimeout(()=>moment(match[1],'pdf',null),1500);
-  },true);
-
-  // Aperçu admin : /app?noter ouvre la dernière partition, avec la demande de note affichée (rien n'est enregistré).
-  async function check(user){
-    if(user?.role!=='admin'||!new URLSearchParams(location.search).has('noter'))return;
-    try{
-      const data=await api('/api/auth/rating?preview=1');
-      if(/^\/app\/?$/.test(location.pathname)){
+  function check(account){
+    if(user?.role!==account?.role){current?.box?.remove();current=null;}
+    user=account;
+    if(user?.role==='admin'&&new URLSearchParams(location.search).has('noter')&&/^\/app\/?$/.test(location.pathname)){
+      api('/api/auth/rating?preview=1').then(data=>{
         if(data.prompt?.job)location.replace(`/app/${data.prompt.job}?noter`);
-        return;
-      }
-      let tries=0;
-      const show=()=>{
-        const anchor=anchorFrom(null);
-        if(!anchor||!document.querySelector('#result-content .score-player,#result-content #guitar-comparison')){if(++tries<20)setTimeout(show,700);return;}
-        if(!document.querySelector('.rate-inline'))anchor.after(card(data,'listen_end'));
-      };
-      show();
-    }catch{}
+      }).catch(()=>{});
+      return;
+    }
+    const content=document.getElementById('result-content');
+    if(!content)return;
+    if(!observer){
+      observer=new MutationObserver(sync);
+      observer.observe(content,{childList:true});
+      mobile.addEventListener('change',sync);
+    }
+    sync();
   }
-  window.TablurioRating={check,moment};
+  window.TablurioRating={check,moment:sync};
 })();

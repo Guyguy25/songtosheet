@@ -48,6 +48,6 @@ test('audition switches without restarting, follows the score and stops on dispo
   speed.value='.5';pos=16;panel.update(pos);assert.equal(clip.currentTime,16);assert.equal(clip.playbackRate,.5);
   click('Les deux');assert.ok(level>0);assert.equal(volume,0);
   assert.equal(panel.modes.hidden,false);assert.equal(panel.graph.hidden,false);
-  click('Ma tablature');assert.equal(level,1);assert.equal(clip.paused,true);assert.equal(volume,.4);
+  click('Transcription');assert.equal(level,1);assert.equal(clip.paused,true);assert.equal(volume,.4);
   click('Les deux');controller.abort();assert.equal(clip.paused,true);
 });

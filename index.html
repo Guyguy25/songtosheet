@@ -91,9 +91,10 @@
   <script src="/backend/web/track-onboarding.js?v=36" defer></script>
   <link rel="stylesheet" href="/backend/web/score-player.css?v=32" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
-  <script src="/backend/web/score-player.js?v=42" defer></script>
+  <script src="/assets/score-studio.js?v=1" defer></script>
+  <script src="/backend/web/score-player.js?v=43" defer></script>
   <link rel="stylesheet" href="/assets/guitar-comparison.css?v=19" />
-  <script src="/assets/guitar-result-comparison.js?v=38" defer></script>
+  <script src="/assets/guitar-result-comparison.js?v=39" defer></script>
   <script src="/assets/wait-survey.js?v=3" defer></script>
   <link rel="stylesheet" href="/assets/rating-prompt.css?v=3" />
   <script src="/assets/rating-prompt.js?v=3" defer></script>
@@ -930,7 +931,7 @@
 .track-guest-lock-content{display:grid;justify-items:center;gap:14px;padding:24px;text-align:center}
 .track-guest-lock-content .btn{white-space:normal}
 </style>
-<link rel="stylesheet" href="/assets/score-view.css?v=18" />
+<link rel="stylesheet" href="/assets/score-view.css?v=19" />
 <link rel="stylesheet" href="/assets/practice.css?v=1" />
 <link rel="stylesheet" href="/assets/app-mobile.css?v=6" />
 <style id="viral-radar-styles">
@@ -3698,7 +3699,7 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
             const solo=version==='solo',rhythm=version==='rhythm';
             const tabUrl=solo?exportUrl('solotab'):j.downloads.includes('tab')?exportUrl('tab'):null;
             closePlayer=window.SongToSheetPlayer.mount(root,{
-              scoreUrl:rhythm?exportUrl('rhythmtab'):solo?tabUrl:exportUrl('musicxml'),
+              studioJob:j,scoreUrl:rhythm?exportUrl('rhythmtab'):solo?tabUrl:exportUrl('musicxml'),
               midiUrl:exportUrl(rhythm?'rhythmmid':solo?'solomid':'mid'),
               instrument:j.instrument,guitarSound:j.guitar_sound,sourceDuration:j.duration,previewDuration:j.preview_duration,excerpt:Boolean(j.preview_limit&&j.excerpt),startAt,tabUrl:solo||chords?null:tabUrl,
               tabMidiUrl:!solo&&!chords&&j.downloads.includes('tabmid')?exportUrl('tabmid'):null,

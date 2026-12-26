@@ -30,14 +30,15 @@
     return binary?response.arrayBuffer():response.text();
   }
 
-  function tabNotes(source,bpm){
+  function tabNotes(source,bpm,editable=false){
     const document=new DOMParser().parseFromString(source,'application/xml');
     const pitchClass={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
     const result=[],ties=new Map();
-    let divisions=1,measureStart=0,measureLength=240/bpm;
+    let noteIndex=-1,divisions=1,measureStart=0,measureLength=240/bpm;
     for(const measure of document.querySelectorAll('part > measure')){
       let position=measureStart,onset=position;
       for(const item of measure.children){
+        if(item.tagName==='note')noteIndex++;
         if(item.tagName==='attributes'){
           divisions=Number(item.querySelector('divisions')?.textContent)||divisions;
           const beats=Number(item.querySelector('time beats')?.textContent);
@@ -60,7 +61,7 @@
           const previous=item.querySelector('tie[type="stop"]')&&ties.get(key);
           const note=previous||{time:onset,midi,duration,velocity:.7,string};
           if(previous)note.duration=onset+duration-note.time;
-          else result.push(note);
+          else result.push(editable?{...note,index:noteIndex,element:item}:note);
           if(item.querySelector('tie[type="start"]'))ties.set(key,note);
           else ties.delete(key);
         }
@@ -122,7 +123,7 @@
     return new XMLSerializer().serializeToString(xml);
   }
 
-  function mount(root,{scoreUrl,tabUrl,tabMidiUrl,midiUrl,instrument,guitarSound,sourceDuration,previewDuration,excerpt=false,preferTab=false,startAt=0,
+  function mount(root,{studioJob,studioSeek,scoreUrl,tabUrl,tabMidiUrl,midiUrl,instrument,guitarSound,sourceDuration,previewDuration,excerpt=false,preferTab=false,startAt=0,
                        findEntry=false,entryMidiUrl,soloSustain=false,accompaniment=false,comparison=false,onReady,onNotation,loadVocals,voiceControl=false,onPreviewEnd,onPreviewPause}){
     const controller=new AbortController();
     const {signal}=controller;
@@ -595,6 +596,18 @@
     }
     if(keyboard)drawKeyboard();
 
+    const studio=studioJob&&window.TablurioStudio?.attach({
+      root,job:studioJob,signal,clock:()=>({pos:now(),playing,rate}),pause,seek:studioSeek||jump,redraw:drawSheet,
+      tabNotes,getAudio:()=>notes,canSwitch:!studioJob.reference_available,
+      mute:enabled=>{
+        if(transcriptionBus)transcriptionBus.gain.setTargetAtTime(enabled?0:transcriptionLevel,context.currentTime,.015);
+        if(vocalsGain)vocalsGain.gain.setTargetAtTime(enabled?0:voiceVolume,context.currentTime,.015);
+      },
+      hit:(x,y)=>{
+        const line=scoreSystems.find(s=>y>=s.top-8&&y<=s.top+s.height+8);
+        return line?.points.reduce((best,p)=>Math.abs(p[1]-x)<Math.abs(best[1]-x)?p:best)[0];
+      }
+    });
     const xml=new Map();
     let tabMidi;
     function loadXml(url){
@@ -640,6 +653,7 @@
           try{addSoloSustain(notes,tabNotes(notation,bpm),bpm,duration);}
           catch{/* A damaged tablature must not prevent MIDI playback. */}
         }
+        try{studio?.mapAudio()}catch{/* Keep the original MIDI available. */}
         playbackStart=entry?notes.find(note=>note.time>=entry-.035)?.time??0:0;
         if(!initializedPosition){
           position=startAt>playbackStart+.035?startAt:playbackStart;
@@ -791,12 +805,19 @@
         engraving.replaceChildren();
         const display=new window.opensheetmusicdisplay.OpenSheetMusicDisplay(engraving,{
           backend:'svg',autoResize:false,drawTitle:false,drawSubtitle:false,drawComposer:false,drawCredits:false,
-          autoBeam:false,
+          drawPartNames:!(studio&&guitar&&sheet.clientWidth<540),autoBeam:false,
           cursorsOptions:[{type:0,color:'#7549eb',alpha:.48,follow:false}]
         });
-        await display.load(guitar&&url===scoreUrl?guitarNotation(source):source);
+        let rendered=source;
+        try{rendered=studio?.transform(source,url)??source}catch{/* Keep the original score available. */}
+        await display.load(guitar&&url===scoreUrl?guitarNotation(rendered):rendered);
         if(current!==loadId||signal.aborted||sheet.hidden)return;
-        score=display;score.Zoom=zoom;score.render();
+        score=display;
+        if(studio&&guitar&&sheet.clientWidth<540){
+          score.EngravingRules.PageLeftMargin=1;
+          score.EngravingRules.PageRightMargin=1;
+        }
+        score.Zoom=studio&&guitar&&sheet.clientWidth<425?zoom*.86:zoom;score.render();
         scoreSystems=mapScore(display);activeSystem=null;
         scoreLine=document.createElement('div');
         scoreLine.className='sp-score-playhead';
@@ -806,6 +827,7 @@
         sizeContinuation();
       }catch{
         if(current!==loadId||signal.aborted)return;
+        if(studio?.recover())return drawSheet();
         sheetStatus.hidden=false;sheetStatus.textContent='La notation ne s’affiche pas. Tu peux utiliser le PDF ou le MusicXML.';
       }
     }

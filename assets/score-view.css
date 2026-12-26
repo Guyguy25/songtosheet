@@ -335,3 +335,49 @@
  #result-page.is-score .score-bar .score-learn:hover{background:#e8dfff;border-color:#bca5f8}
  #result-page.is-score .score-bar .score-learn:focus-visible{outline:3px solid #7549eb;outline-offset:2px}
 }
+
+/* Studio: leave the music and access controls in the same scroll context. */
+#result-page .sp-score-playhead{width:clamp(14px,1.3vw,24px);margin-left:-5px;background:#7549eb30;border-left:2px solid #7740ef;border-radius:4px;pointer-events:none}
+#result-page .ts-bar,#result-page .ts-editor,.ts-tools,.ts-views,.ts-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#result-page .ts-bar,#result-page .ts-editor{padding:14px 18px;background:white;color:#211c35;border-bottom:1px solid #eeebf7}
+#result-page .ts-bar{justify-content:space-between}
+.ts-meta{flex:1 1 240px;min-width:0}
+.ts-meta strong{font:600 19px/1.3 Georgia,serif;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-meta small,.ts-editor small,.ts-mini small{font:500 12px/1.55 system-ui;color:#69617c}
+.ts-views{background:#f3f1fa;padding:3px;border-radius:10px;gap:1px}
+#result-page .score-player :is(.ts-bar,.ts-editor) :is(button,input,select),.ts-mini button{
+ background:white;color:#453c58;border:1px solid #e4dff0;padding:6px 11px;font:600 13px/1.2 system-ui;border-radius:8px;min-height:36px;cursor:pointer;max-width:100%
+}
+#result-page .score-player .ts-views button{background:transparent;border-color:transparent;color:#655e78}
+#result-page .score-player .ts-bar button[aria-pressed=true],#result-page .ts-video[aria-expanded=true]{background:white;color:#6434d5;box-shadow:0 1px 5px #34196520}
+#result-page .score-player .ts-editor .ts-apply{background:#7549eb;color:white}
+#result-page .ts-editor input{width:68px}
+#result-page .ts-editor label{font-size:13px}
+#result-page .ts-editor small{flex-basis:100%}
+#result-page .ts-editor button:disabled,.ts-mini button:disabled{opacity:.5}
+.ts-pick{cursor:crosshair}
+.ts-mini{position:fixed;right:20px;bottom:20px;width:min(380px,94vw);padding:10px 12px;background:white;box-shadow:0 12px 50px #33206433;border:1px solid #e4dff0;border-radius:15px;z-index:80}
+.ts-head{justify-content:space-between;margin-bottom:8px}
+.ts-head a{color:#6534cf;font:600 12px system-ui}
+.ts-frame{width:100%;aspect-ratio:16/9;min-height:200px;background:#181526}
+.ts-frame iframe{width:100%;height:100%;border:0}
+#result-page .is-picking .ts-bar,#result-page .is-picking .ts-editor,#result-page .ts-editor[hidden],#result-page .ts-bar [hidden]{display:none}
+@media(max-width:760px){
+ #result-page .ts-bar,#result-page .ts-editor{padding:8px 6px;gap:5px}
+ .ts-meta strong{display:none}.ts-tools{gap:4px}
+ #result-page .score-player .ts-bar button{padding:5px 7px;font-size:12px}
+ .ts-mini{bottom:auto;top:8px;right:3vw;max-height:85dvh;overflow:auto}
+ .ts-views{padding:2px}
+}
+@media print{.ts-mini,#result-page .ts-tools,#result-page .ts-editor{display:none}}
+
+@media(max-width:540px){
+ #result-page.is-score .is-single .guitar-option-player .sp-sheet:has(.ts-pick),
+ #result-page.is-score .is-single .guitar-option-player .ts-editor+.sp-sheet,
+ #result-page .ts-editor+.sp-sheet{overflow-x:auto;scrollbar-gutter:auto}
+ #result-page .ts-bar:has(.ts-views:not([hidden]))~.sp-sheet .sp-engraving{min-width:357px}
+ #result-page .score-player .ts-bar button.ts-video{font-size:0;width:36px;padding:0}
+ #result-page .ts-video:before{content:"";display:block;width:21px;height:15px;margin:auto;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Crect width='24' height='16' rx='4' fill='%23df263c'/%3E%3Cpath d='M10 4l7 4-7 4z' fill='white'/%3E%3C/svg%3E")}
+ .ts-editor select{min-width:0;width:calc(100% - 96px)}
+}
+@media(max-width:720px){#result-page .ts-bar .ts-focus{display:none}}

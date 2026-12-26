@@ -169,7 +169,7 @@
     const clip = new Audio();
     clip.preservesPitch=true;
     let url,mode=1,available=false,lastX=-1,peaks=[],pending=false,disposed=false;
-    const labels=[t('Audio original','Original audio'),piano?t('Ma partition','My score'):t('Ma tablature','My tab'),t('Les deux','Both')];
+    const labels=[t('Audio original','Original audio'),t('Transcription','Transcription'),t('Les deux','Both')];
     const hint=[t('Enregistrement original · Suis les notes en temps réel.','Original recording · Follow the notes in real time.'),
       t('Écoute les notes générées ou compare-les avec l’original.','Listen to your notes or compare them with the original.'),
       t('Lecture synchronisée · Original et transcription ensemble.','Synced playback · Original and transcription together.')];
@@ -518,7 +518,7 @@
         expand.setAttribute('aria-label',expand.title);
         expand.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M'+(enabled?'13 9l3 3-3 3':'17 9l-3 3 3 3')+'"/></svg>';
       }
-      focusMode(false);
+      focusMode(matchMedia('(min-width: 900px)').matches);
       expand.onclick=()=>focusMode(!root.classList.contains('tb-reading'));
       const panels=[picker,chords,analysis].filter(Boolean);
       document.addEventListener('click',event=>{
@@ -836,7 +836,7 @@
         tab.onclick = () => showTab(item);
         cards.push(item);
         item.player = window.SongToSheetPlayer.mount(score, {
-          scoreUrl: exportUrl(version.score), midiUrl: exportUrl(version.midi),
+          studioJob:job,studioSeek:value=>update(value),scoreUrl: exportUrl(version.score), midiUrl: exportUrl(version.midi),
           instrument: job.instrument, guitarSound: job.guitar_sound, sourceDuration: job.duration, previewDuration: job.preview_duration, excerpt: Boolean(job.preview_limit && job.excerpt),
           preferTab: !piano, soloSustain: version.key.startsWith('solo-'),
           accompaniment: /^(held|rhythm)-/.test(version.key), comparison: piano || !single, loadVocals,

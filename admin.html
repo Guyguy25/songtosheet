@@ -122,6 +122,7 @@ td .line2{font-size:12px;color:var(--muted);margin-top:2px}
 .tun-row.paid .tun-bar span{background:var(--green)}
 .tun-row.muted .tun-bar span{background:#cfc6e3;color:#4a3f60}
 .tun-rate{font-size:22px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tun-who{background:none;border:0;padding:4px 0 0;font:inherit;font-size:12px;font-weight:650;letter-spacing:0;color:var(--purple);cursor:pointer}.tun-who:hover{text-decoration:underline}
 .tun-rate small{display:block;font-size:11.5px;font-weight:650;color:var(--muted);letter-spacing:0}
 .tun-drop{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:14px;font-size:12px;color:var(--muted)}
 .tun-drop div{text-align:center;padding:3px 0;border-left:2px dashed #e3dcf0;margin-left:50%;padding-left:10px;text-align:left}
@@ -531,6 +532,13 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       </tbody></table></div>
       <p class="note">Attente d’un compte : lue dans la base (demande → prête). Attente d’un visiteur parti sans compte : mesurée dans son navigateur depuis le 21 décembre 2026 (avant, ces aperçus sont effacés au bout de 24 h et leur attente est inconnue). ${num(d.measured)} personnes ont une attente connue sur la période.</p>`;
   }
+  // « Aperçu écouté en entier » n'est enregistré que depuis le 29 novembre 2026 (après-midi) : une période entamée avant est incomplète.
+  const LISTEN_SINCE='2026-11-30';
+  const listenComplete=r=>(periodUnit==='month'?r.key+'-01':r.key)>=LISTEN_SINCE;
+  function listenCell(r,prev){
+    if(!listenComplete(r))return `${r.preview_end?num(r.preview_end):'—'}<span class="rate-cell">${r.preview_end?'mesure incomplète':'pas encore mesuré'}</span>`;
+    return `${num(r.preview_end)}<span class="rate-cell">${pct(r.preview_end_rate)} des comptes</span>${prev&&!listenComplete(prev)?'':deltaRate(r,prev,'preview_end_rate','account')}`;
+  }
   function paintPeriods(){
     document.querySelectorAll('#period-unit [data-unit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===periodUnit)));
     const box=$('period-box');if(!box)return;
@@ -549,15 +557,18 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
         ${bestCard('Plus de clients payants',b.paid,r=>`${num(r.paid)} client${r.paid>1?'s':''}`)}
         ${bestCard('Plus gros revenu à l’unité',b.revenue,r=>`${num(r.revenue)} €`)}
       </div>
-      <div class="table-wrap"><table><thead><tr><th>${name[0].toUpperCase()+name.slice(1)}</th><th class="n">Visiteurs</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Paywall vu</th><th class="n">Clients payants</th><th class="n">Revenu à l’unité</th></tr></thead><tbody>
+      <div class="table-wrap"><table><thead><tr><th>${name[0].toUpperCase()+name.slice(1)}</th><th class="n">Visiteurs</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Aperçu fini</th><th class="n">Paywall vu</th><th class="n">Clic Payer</th><th class="n">Clients payants</th><th class="n">Revenu à l’unité</th></tr></thead><tbody>
       ${rows.map(({r,prev})=>`<tr class="${bestKeys.has(r.key)?'best-row':''}${r.current?' now-row':''}"><td><b>${esc(r.label)}</b>${r.current?'<span class="rate-cell">en cours</span>':r.partial?'<span class="rate-cell">début coupé par la période choisie</span>':''}</td>
         <td class="n">${num(r.landing)}${deltaCount(r,prev,'landing')}</td>
         <td class="n">${num(r.generated)}<span class="rate-cell">${pct(r.generated_rate)} de la landing</span>${deltaRate(r,prev,'generated_rate','landing')}</td>
         <td class="n">${num(r.account)}<span class="rate-cell">${pct(r.account_rate)} de la landing</span>${deltaRate(r,prev,'account_rate','landing')}</td>
+        <td class="n">${listenCell(r,prev)}</td>
         <td class="n">${num(r.paywall)}<span class="rate-cell">${pct(r.paywall_rate)} des comptes</span>${deltaRate(r,prev,'paywall_rate','account')}</td>
+        <td class="n">${num(r.checkout)}<span class="rate-cell">${pct(r.checkout_rate)} du paywall</span>${r.checkout?`<span class="rate-cell">dont ${num(r.checkout_unpaid)} sans achat</span>`:''}${deltaRate(r,prev,'checkout_rate','paywall')}</td>
         <td class="n">${num(r.paid)}<span class="rate-cell">${pct(r.paid_rate)} du paywall</span>${deltaRate(r,prev,'paid_rate','paywall')}</td>
         <td class="n">${num(r.revenue)} €</td></tr>`).join('')}
       </tbody></table></div>
+      <p class="note">« Aperçu fini » : comptes dont la lecture est allée au bout des 30 s (mesuré depuis le 29 novembre 2026). « Clic Payer » : comptes qui ont choisi une offre, achat terminé ou non.</p>
       <p class="note">★ : meilleure période sur au moins un critère (période en cours et première période incomplète exclues). Un taux n’est désigné « meilleur » qu’à partir de 20 visiteurs (inscription) ou 10 comptes (paywall) ; les écarts de taux s’affichent à partir de 10 personnes de chaque côté.</p>`;
   }
   function paintTunnel(){
@@ -588,7 +599,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       const dropLine=drop&&!row.muted?`<div class="tun-drop${row.key===worst&&drop.lost?' leak':''}"><span></span><div>↓ ${num(drop.lost)} partis (${rateText(drop.share)})${row.key===worst&&drop.lost?' · plus grosse fuite':''}</div><span></span></div>`:'';
       return `${dropLine}<div class="tun-row ${row.key}${row.muted?' muted':''}"><div class="tun-name">${row.name}<small>${row.sub}</small></div>
         <div class="tun-bar"><span style="width:${width(row.value,row.key)}%">${num(row.value)}</span></div>
-        <div class="tun-rate">${row.rate?rateText(row.rate.v):'—'}<small>${row.rate?row.rate.of:'point de départ'}</small></div></div>`;
+        <div class="tun-rate">${row.rate?rateText(row.rate.v):'—'}<small>${row.rate?row.rate.of:'point de départ'}</small>${row.key==='paywall'&&row.value?'<button type="button" class="tun-who" data-show-paywall>Voir qui →</button>':''}</div></div>`;
     }).join('')}</div>
     <p class="note">Chaque personne est comptée une fois, robots exclus. Le paywall compte les comptes inscrits ayant consulté les prix (fenêtre ou page Tarifs), ou dont un clic paiement/achat confirme le passage. L’invitation sans prix ne compte pas comme paywall. Jusqu’au 23 décembre 2026, les prix ont aussi pu s’ouvrir automatiquement ; ces vues historiques restent incluses. « A généré un son » est mesuré à côté (on peut créer son compte avant ou après), comme « Aperçu écouté en entier » (comptes gratuits dont la lecture est allée au bout des 30 s ; on peut voir le paywall sans aller au bout).</p>`;
     $('tunnel-facts').innerHTML=`<h2>À retenir</h2><p>Sur la période.</p><ul class="facts">
@@ -612,6 +623,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     ['all','Tous',()=>true],
     ['period','Inscrits sur la période',u=>new Date(u.created_at)>=new Date(data.since)],
     ['paying','Clients payants',u=>u.is_paying===true],
+    ['paywall','Paywall vu sur la période',u=>(data.tunnel?.paywall_users||[]).includes(u.id)],
     ['checkout','Clic Payer sans achat',u=>u.checkout_clicked&&!u.is_paying],
     ['gift','Offres gratuites',u=>u.is_gift&&!u.is_paying],
     ['back','Revenus',u=>u.return_days>0],
@@ -854,6 +866,10 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     if(event.target.closest('#close-drawer')){$('client-drawer').close();return;}
     const chip=event.target.closest('[data-days]');
     if(chip){setDays(Number(chip.dataset.days));load();return;}
+    if(event.target.closest('[data-show-paywall]')&&data){
+      userView.filter='paywall';userView.query='';userView.shown=50;$('user-search').value='';
+      paintUsers();location.hash='#utilisateurs';return;
+    }
     const filterButton=event.target.closest('[data-user-filter]');
     if(filterButton&&data){userView.filter=filterButton.dataset.userFilter;userView.shown=50;paintUsers();return;}
     if(event.target.closest('#generations-more')&&data){generationsShown+=60;$('generations-table').innerHTML=generations(data.generations||[]);return;}

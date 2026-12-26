@@ -211,3 +211,25 @@ test('diagnostic : la version de l’IA s’ouvre directement, plus personne n�
   assert.equal(by.choice_silent+by.choice_listened,0);
   assert.equal(by.not_played,1);assert.equal(by.played,1);
 });
+
+test('par période : écoutes jusqu’au bout et clics Payer sont comptés, avec ou sans achat',()=>{
+  const {all,periods}=scenario();
+  const week=periods.week.rows.find(r=>r.key==='2026-11-16');
+  assert.equal(week.preview_end,1);
+  assert.equal(week.checkout,1);
+  assert.equal(week.checkout_unpaid,1,'b a cliqué sur Payer sans acheter');
+  for(const key of ['preview_end','checkout','checkout_unpaid'])
+    assert.equal(periods.week.rows.reduce((s,r)=>s+r[key],0),all[key]);
+});
+
+test('la liste « qui a vu le paywall » correspond exactement au chiffre du tunnel',()=>{
+  const t=scenario();
+  assert.deepEqual([...t.paywall_users].sort(),['a','b']);
+  assert.equal(t.paywall_users.length,t.all.paywall);
+  // Compte sans visite sur la période : ajouté depuis la base, il doit être dans la liste aussi.
+  const u={_id:'z',created_at:NOW};
+  const z=tunnel([],{userById:new Map([['z',u]]),jobsOf:new Map(),paying:()=>false},
+    {channelOf,users:[u],signups:[u],now:NOW,visitorOf:new Map([['z',{source:'tiktok',steps:{pricing:1}}]])});
+  assert.deepEqual(z.paywall_users,['z']);
+  assert.equal(z.all.paywall,1);
+});

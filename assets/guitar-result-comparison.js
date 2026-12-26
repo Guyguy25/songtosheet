@@ -509,17 +509,6 @@
       const analysis=add(chosen,'details','tb-analysis');
       add(analysis,'summary','',tr('Analyse IA','AI analysis'));
       const analysisBody=add(analysis,'div','tb-insights');
-      const expand=add(chosen,'button','tb-focus');
-      expand.type='button';
-      function focusMode(enabled){
-        root.classList.toggle('tb-reading',enabled);
-        expand.setAttribute('aria-pressed',String(enabled));
-        expand.title=enabled?tr('Afficher le menu','Show sidebar'):tr('Masquer le menu','Hide sidebar');
-        expand.setAttribute('aria-label',expand.title);
-        expand.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M'+(enabled?'13 9l3 3-3 3':'17 9l-3 3 3 3')+'"/></svg>';
-      }
-      focusMode(matchMedia('(min-width: 900px)').matches);
-      expand.onclick=()=>focusMode(!root.classList.contains('tb-reading'));
       const panels=[picker,chords,analysis].filter(Boolean);
       document.addEventListener('click',event=>{
         for(const panel of panels)if(!panel.contains(event.target))panel.open=false;
@@ -545,8 +534,8 @@
           tools.insertBefore(analysis,closeSettings);
           if(current.zoom)tools.insertBefore(current.zoom,analysis);
         }else{
-          chosen.insertBefore(analysis,expand);
-          if(current?.zoom)chosen.insertBefore(current.zoom,expand);
+          chosen.insertBefore(analysis,dockLearn);
+          if(current?.zoom)chosen.insertBefore(current.zoom,dockLearn);
         }
         for (const card of cards) {
           const keys = card.keyboard ??= card.element.querySelector('.sp-keyboard');
@@ -601,7 +590,7 @@
           if(document.body.classList.contains('cmp-settings-open')){openSettings(false);settings.focus();return;}
           const opened=panels.find(p=>p.open);
           if(opened){opened.open=false;opened.querySelector('summary').focus();return;}
-          focusMode(false);
+          if(document.body.classList.contains('sidebar-open'))return;
         }
         if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.defaultPrevented||
            event.target.closest('input,textarea,select,button,a,summary,[contenteditable],[role="dialog"]')||
@@ -705,7 +694,6 @@
           if(!card.zoom)continue;
           if(card!==current&&home&&card.zoom.parentElement!==home)home.append(card.zoom);
         }
-        if(picking)focusMode(false);
         chosen.hidden = !current;
         change.hidden = !item || single;
         const learnLink = document.querySelector('.score-bar .score-learn');

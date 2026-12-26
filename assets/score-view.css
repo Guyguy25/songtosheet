@@ -35,7 +35,8 @@
 .score-bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;min-height:58px;margin:0 -28px 20px;padding:9px 20px;border-bottom:1px solid #e9e5f0;background:#fff}
 .score-bar-btn{flex:none;width:36px;height:36px;border:0;border-radius:9px;background:transparent;color:#4e475e;font-size:18px;line-height:1}
 .score-bar-btn:hover{background:#f2edff;color:#5a36c4}
-.score-bar-menu{display:none}
+.score-bar-menu{display:inline-grid;place-items:center;padding:0}
+#workspace.track-guest .score-bar-menu{display:none}
 .score-bar-title{flex:0 1 250px;min-width:90px}
 .score-bar-title h1{margin:0;overflow:hidden;font-size:14px;font-weight:750;line-height:1.35;letter-spacing:0;text-overflow:ellipsis;white-space:nowrap}
 .score-bar-title p{margin:0;overflow:hidden;color:#6f6880;font-size:12px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
@@ -118,7 +119,6 @@
   .score-bar-controls{flex:1 0 100%;order:5;flex-wrap:wrap;row-gap:8px}
 }
 @media(max-width:650px){
-  .score-bar-menu{display:block}
   .score-bar{margin-inline:-14px;padding-inline:10px}
   #result-page.is-score #result-content{padding:0 14px 40px}
   .score-download summary{padding-inline:11px}
@@ -221,7 +221,7 @@
 #result-page.is-score .cmp-chosen summary::-webkit-details-marker{display:none}
 #result-page.is-score .cmp-chosen summary::after{content:'';border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);width:6px;height:6px;margin:-3px 2px 0}
 #result-page.is-score .cmp-chosen details[open] summary::after{transform:rotate(225deg);margin:3px 2px 0}
-#result-page.is-score .cmp-chosen :is(details[open] summary,button:hover,summary:hover,.tb-focus[aria-pressed=true]){color:#6033c5;background:#f2ecff;border-color:#cdbdf9}
+#result-page.is-score .cmp-chosen :is(details[open] summary,button:hover,summary:hover){color:#6033c5;background:#f2ecff;border-color:#cdbdf9}
 #result-page.is-score .cmp-chosen :is(.guitar-chord-list,.tb-insights){
  position:absolute;top:calc(100% + 6px);left:0;max-width:100%;width:fit-content;padding:14px;background:white;border-radius:14px;border:1px solid #e7e1ef;box-shadow:0 12px 32px #27124d1c
 }
@@ -232,10 +232,16 @@
 .cmp-chosen .sp-zoom{margin-left:auto;background:white;height:38px}
 .cmp-chosen .sp-zoom button{display:grid;place-items:center;background:transparent;border:0;color:#6233c3;padding:0;width:36px;height:34px;cursor:pointer;border-radius:8px}
 .cmp-chosen .sp-zoom svg{width:18px;height:18px}
-#result-page.is-score .cmp-chosen button.tb-focus{width:38px;padding:0}
-@media(min-width:721px){
- #workspace:has(#result-page:not(.hidden) .tb-reading)>.sidebar{display:none}
+/* Keep the score width stable when opening navigation. */
+#workspace:has(#result-page.is-score:not(.hidden))>.sidebar:not(.mobile-open){display:none}
+#workspace:not(.track-guest):has(#result-page.is-score:not(.hidden))>.sidebar.mobile-open{
+ display:flex;position:fixed;inset:0 auto 0 0;transform:none;width:min(300px,84vw);z-index:90;
+ overflow-y:auto;overscroll-behavior:contain;box-shadow:12px 0 40px #1510264d
 }
+.sidebar.mobile-open .sidebar-close{display:grid;place-items:center;position:absolute;top:17px;right:10px;width:38px;height:38px;border:0;border-radius:10px;background:#f4f1fa;color:#4e475e;cursor:pointer}
+.sidebar.mobile-open + .sidebar-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:89;background:#1d173352;backdrop-filter:blur(2px)}
+body.sidebar-open .ts-mini{pointer-events:none}
+body.sidebar-open .app-scroll{overflow:hidden}
 /* The sidebar remains in flow between the menu and player breakpoints. */
 @media(min-width:651px) and (max-width:720px){
  #result-page.is-score .guitar-comparison:not(.is-picking) .cmp-dock,
@@ -269,7 +275,7 @@
  #result-page.is-score .score-bar-title h1{font-size:15px}
  #result-page.is-score .score-bar-title p{font-size:11px}
  #result-page.is-score .score-bar .score-download summary{width:40px;height:40px;min-height:40px;padding:0;justify-content:center}
- #result-page.is-score .score-download .score-download-label,.cmp-chosen .sp-zoom span,#result-page.is-score .cmp-chosen button.tb-focus,#result-page.is-score .cmp-chosen .cmp-chosen-name{display:none}
+ #result-page.is-score .score-download .score-download-label,.cmp-chosen .sp-zoom span,#result-page.is-score .cmp-chosen .cmp-chosen-name{display:none}
  #result-page.is-score .score-download-menu{width:min(290px,calc(100vw - 32px))}
  #result-page.is-score .guitar-comparison:not(.is-picking) .cmp-chosen:not([hidden]){gap:6px;margin:0 0 9px}
  #result-page.is-score .cmp-chosen :is(select,summary,button:not([data-zoom])){min-height:40px;padding:0 10px;font-size:12px}
@@ -380,4 +386,4 @@
  #result-page .ts-video:before{content:"";display:block;width:21px;height:15px;margin:auto;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Crect width='24' height='16' rx='4' fill='%23df263c'/%3E%3Cpath d='M10 4l7 4-7 4z' fill='white'/%3E%3C/svg%3E")}
  .ts-editor select{min-width:0;width:calc(100% - 96px)}
 }
-@media(max-width:720px){#result-page .ts-bar .ts-focus{display:none}}
+

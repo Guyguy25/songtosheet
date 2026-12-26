@@ -115,16 +115,6 @@
     title.title=title.textContent;
     const detail=el(meta,'small','');
     const controls=el(bar,'div','ts-tools');
-    if(!root.closest('#guitar-comparison')&&matchMedia('(min-width:900px)').matches){
-      const focus=el(controls,'button','ts-focus');
-      const setFocus=on=>{
-        root.classList.toggle('tb-reading',on);
-        focus.textContent=on?t('Afficher le menu','Show menu'):t('Masquer le menu','Hide menu');
-        focus.setAttribute('aria-pressed',String(on));
-      };
-      setFocus(true);focus.onclick=()=>setFocus(!root.classList.contains('tb-reading'));
-      signal.addEventListener('abort',()=>root.classList.remove('tb-reading'),{once:true});
-    }
     const views=el(controls,'div','ts-views');
     let view=matchMedia('(min-width: 900px)').matches?'both':'tab';
     let doc,raw,rows=[],choice=0,changes={},history=[],mapped=[],track,cacheKey;

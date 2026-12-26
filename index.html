@@ -91,7 +91,7 @@
   <script src="/backend/web/track-onboarding.js?v=36" defer></script>
   <link rel="stylesheet" href="/backend/web/score-player.css?v=32" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
-  <script src="/assets/score-studio.js?v=2" defer></script>
+  <script src="/assets/score-studio.js?v=3" defer></script>
   <script src="/backend/web/score-player.js?v=43" defer></script>
   <link rel="stylesheet" href="/assets/guitar-comparison.css?v=19" />
   <script src="/assets/guitar-result-comparison.js?v=40" defer></script>
@@ -2638,7 +2638,9 @@
     dialog.classList.toggle('has-offers',offers);
     $('unlock-intro').hidden=offers;
     $('unlock-offers').hidden=!offers;
-    $('unlock-dialog-title').textContent=offers?L('Débloquer le relevé complet','Unlock the full transcription'):L('Tu veux jouer le morceau entier ?','Want to play the full song?');
+    $('unlock-dialog-title').textContent=offers&&dialog.dataset.intent==='edit'
+      ?L('Débloque l’édition des notes','Unlock note editing')
+      :offers?L('Débloquer le relevé complet','Unlock the full transcription'):L('Tu veux jouer le morceau entier ?','Want to play the full song?');
     dialog.scrollTop=0;
     if(dialog.open)$('unlock-dialog-title').focus({preventScroll:true});
   }
@@ -2668,7 +2670,11 @@
       return true;
     }
   }
-  async function openUnlock(trigger,{ended=false}={}){
+  window.TablurioUnlockEditor=(button,id)=>{
+    if(!button.isConnected||state.activePage!=='result'||state.currentTrack?.id!==id||state.resultId!==id)return;
+    return openUnlock(button,{editing:true});
+  };
+  async function openUnlock(trigger,{ended=false,editing=false}={}){
     clearTimeout(previewPromptTimer);
     previewPromptTimer=null;
     const dialog=$('unlock-dialog');
@@ -2676,7 +2682,7 @@
     paywallSurveyEpoch++;paywallSurveyContext=null;
     const previewJob=trigger.closest('#result-page')&&state.currentTrack?.preview_limit&&state.currentTrack.id===state.resultId;
     const bought=Boolean(previewJob&&state.currentTrack.song_purchase);
-    const paid=(state.user?.plan||'free')!=='free'||bought;
+    const paid=!editing&&((state.user?.plan||'free')!=='free'||bought);
     // Starter whose song of the day is used: explain the wait (or the Pro) instead of the offers page.
     if(paid&&previewJob&&!bought&&state.user?.plan==='starter'&&starterLeft()){openQuotaDialog();return;}
     if(paid&&previewJob){
@@ -2689,6 +2695,7 @@
     if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});
     if(dialog.open||!trigger.isConnected)return;
     unlockTrigger=trigger;
+    dialog.dataset.intent=editing?'edit':'full';
     const format=trigger.dataset.unlock==='tablature'?'tablature':'partition';
     const track=$('unlock-track');
     track.textContent=trigger.closest('#result-page')?.querySelector('.score-bar-title h1,.guest-ready-title')?.textContent.trim()
@@ -2714,6 +2721,7 @@
     const recap=$('unlock-offers-recap');
     recap.textContent=[ended?L('Ton aperçu gratuit est terminé.','Your free preview has ended.'):'',track.textContent?`« ${track.textContent} »`:'',
       heard?`${L('Tu as écouté','You heard')} ${$('unlock-heard-text').textContent}.`:''].filter(Boolean).join(' ');
+    if(editing)recap.textContent=track.textContent;
     recap.hidden=!recap.textContent;
     // Après la lecture : question sans prix. Un clic manuel sur le CTA va directement aux offres.
     showUnlockStep(false);
@@ -2850,6 +2858,13 @@
     container.querySelectorAll('[data-song-hint]').forEach(hint=>hint.hidden=!show);
     const copy=container.querySelector('.unlock-offers-copy');
     if(copy)copy.textContent=show?SONG_COPY:'Choisis ton offre : partition complète, lecture du morceau entier, mode Apprendre et exports PDF, MIDI, MusicXML.';
+    if(copy&&container.dataset.intent==='edit'){
+      copy.textContent=show
+        ?L('Pour modifier les notes, débloque la partition complète de ce morceau en un seul paiement ou choisis un abonnement pour éditer tous tes morceaux.',
+           'To edit notes, unlock the full score for this song with a one-time purchase or subscribe to edit all your songs.')
+        :L('Choisis un abonnement pour modifier les notes de cette tablature et de tes autres morceaux.',
+           'Subscribe to edit the notes in this tab and your other songs.');
+    }
     renderCredit(container);
   }
   async function loadSongCredit(){

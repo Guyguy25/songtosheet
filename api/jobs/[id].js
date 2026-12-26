@@ -7,6 +7,7 @@ const {serial}=require('../../lib/generations');
 const {serialTrack,JOB_FIELDS,PREVIEW_SECONDS}=require('../../lib/track-jobs');
 const {previewEta}=require('../../lib/track-eta');
 const {purchaseOf}=require('../../lib/song-purchase');
+const {effectiveTier}=require('../../lib/billing');
 const {previewLocked}=require('../../lib/free-previews');
 const {recommendedVariant}=require('../../lib/full-song');
 module.exports=async(req,res)=>{
@@ -31,7 +32,17 @@ module.exports=async(req,res)=>{
         // A song bought once for this preview: « Générer la suite » instead of the offers.
         const bought=track.preview_limit&&!track.variant?await purchaseOf(db,user._id,track._id):null;
         const locked=previewLocked(user,track,bought);
-        return json(res,200,{...serialTrack(track),preview_locked:locked,
+        // A full version inherits the active purchase of its parent preview.
+        // Never grant editing from a client flag, a checkout redirect or a full job alone.
+        let canEdit=false;
+        if(!locked&&track.status==='completed'&&track.instrument==='guitare'){
+          canEdit=effectiveTier(user)!=='free'||Boolean(bought);
+          if(!canEdit&&track.variant&&track.parent_id){
+            const receipt=await purchaseOf(db,user._id,track.parent_id);
+            canEdit=Boolean(receipt&&(!receipt.variant||receipt.variant===track.variant));
+          }
+        }
+        return json(res,200,{...serialTrack(track),preview_locked:locked,can_edit:canEdit,
           ...(locked?{downloads:[],unlock_variant:recommendedVariant(track)}:{}),
           eta:await previewEta(db,track),...(bought?{song_purchase:{variant:bought.variant||null}}:{})});
       }

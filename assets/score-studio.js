@@ -120,7 +120,14 @@
     let doc,raw,rows=[],choice=0,changes={},history=[],mapped=[],track,cacheKey;
     const labels={tab:t('Tablature','Tab'),score:t('Solfège','Sheet'),both:t('Les deux','Both')};
     const edit=el(controls,'button','ts-edit',t('Éditer','Edit'));
-    const editor=document.createElement('div');editor.className='ts-editor';editor.hidden=true;bar.after(editor);
+    const allowed=job.can_edit===true;
+    if(!allowed){
+      edit.setAttribute('aria-haspopup','dialog');
+      edit.title=t('Débloquer l’édition des notes','Unlock note editing');
+    }
+    const editor=document.createElement('div');editor.className='ts-editor';editor.hidden=true;
+    if(allowed)bar.after(editor);
+    else root.querySelector('.sp-sheet').style.overflowX='auto';
     const prev=el(editor,'button','','‹'),select=el(editor,'select',''),next=el(editor,'button','','›');
     select.setAttribute('aria-label',t('Note à corriger','Note to edit'));
     prev.title=t('Note précédente','Previous note');next.title=t('Note suivante','Next note');
@@ -132,7 +139,7 @@
     const hint=el(editor,'small','');hint.setAttribute('role','status');
     function update(){
       for(const b of views.children)b.setAttribute('aria-pressed',String(view===b.dataset.mode));
-      edit.setAttribute('aria-pressed',String(!editor.hidden));
+      if(allowed)edit.setAttribute('aria-pressed',String(!editor.hidden));
       edit.textContent=editor.hidden?t('Éditer','Edit')+(Object.keys(changes).length?' •':''):t('Terminer','Done');
     }
     for(const [mode,label] of Object.entries(labels)){
@@ -162,6 +169,12 @@
       move(idx);
     }
     edit.onclick=()=>{
+      if(!allowed){
+        const variant=root.querySelector('.sp-lock-cta')?.dataset.variant;
+        if(variant)edit.dataset.variant=variant;
+        window.TablurioUnlockEditor?.(edit,job.id);
+        return;
+      }
       editor.hidden=!editor.hidden;
       engraving.classList.toggle('ts-pick',!editor.hidden);
       if(!editor.hidden){
@@ -202,6 +215,7 @@
       mapped.forEach((n,i)=>{if(n)n.midi=rows[i].midi+(changes[i]??rows[i].base)-rows[i].base});
     }
     function commit(value){
+      if(!allowed||editor.hidden)return;
       pause();changes=value;syncAudio();
       try{localStorage.setItem(cacheKey,JSON.stringify(changes))}
       catch{hint.textContent=t('Enregistrement local indisponible','Local storage unavailable')}
@@ -227,6 +241,10 @@
       detail.textContent=[job.instrument==='piano'?'Piano':t('Guitare','Guitar'),tuning,job.capo?'Capo '+job.capo:'',beats&&unit?beats+'/'+unit:'',bpm?Math.round(bpm)+' BPM':''].filter(Boolean).join(' · ');
       if(job.instrument!=='guitare'||doc.querySelectorAll('part').length!==1||doc.querySelector('clef sign')?.textContent!=='TAB')return;
       views.hidden=false;
+      if(!allowed){
+        edit.hidden=!doc.querySelector('note technical fret');
+        update();return;
+      }
       let hash=0;for(let i=0;i<source.length;i++)hash=(Math.imul(hash,31)+source.charCodeAt(i))|0;
       cacheKey='ts:1:'+job.id+':'+url.split('download=').pop()+':'+hash;
       const timed=tabNotes(source,bpm||120,true);

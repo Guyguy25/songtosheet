@@ -288,6 +288,9 @@ def smart_intro_enabled(job):
 def fetch_audio(call, job, directory):
     started = time.monotonic()
     try:
+        if job.get("parallel_preview") and job.get("youtube_id") and job.get("preview_limit") == 30:
+            import preview_transfer
+            return preview_transfer.receive(job, directory, lambda: _fetch_audio(call, job, directory))
         return _fetch_audio(call, job, directory)
     finally:
         job["fetch_ms"] = round((time.monotonic() - started) * 1000)
@@ -296,7 +299,7 @@ def fetch_audio(call, job, directory):
 def _fetch_audio(call, job, directory):
     """Download or receive the job's audio into directory. Returns (audio, section)."""
     section = None
-    if job.get("youtube_id") and job.get("preview_limit") and os.getenv("TRACK_YOUTUBE_SECTIONS", "1") != "0":
+    if not job.get("skip_slow_section") and job.get("youtube_id") and job.get("preview_limit") and os.getenv("TRACK_YOUTUBE_SECTIONS", "1") != "0":
         # A preview needs only 30 s: fetch that part instead of the whole video.
         begin = (job.get("excerpt") or {}).get("start_ms", 0) / 1000
         stop = begin + job["preview_limit"]
@@ -423,6 +426,8 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                     audio_hash = file_digest(stream, "sha256").hexdigest()
             print(f"{job['id']}: audio récupéré à {time.monotonic() - job_started:.1f}s", flush=True)
             preview_metadata = {"fetch_ms": job.get("fetch_ms")}
+            if job.get("audio_stats"):
+                preview_metadata["audio_stats"] = job["audio_stats"]
             selected_excerpt = job.get('excerpt')
             if smart_intro_enabled(job):
                 offset = inspect_audio(audio)

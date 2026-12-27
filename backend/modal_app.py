@@ -109,14 +109,27 @@ GPUS = ["L4", "A10G", "T4", "L40S"]
 FALLBACK_GPUS = ["T4", "A10G", "L40S"]
 # Shared state: is a GPU call waiting or running? Read by the dispatcher (no duplicate calls).
 state = modal.Dict.from_name("songtosheet-engine-state", create_if_missing=True)
-QUEUE_OPTIONS = dict(image=engine, cpu=8.0, memory=16384, timeout=600, scaledown_window=20,
+QUEUE_OPTIONS = dict(image=engine, cpu=8.0, memory=16384, timeout=600, scaledown_window=60,
                      max_containers=2, secrets=[secret, proxy_secret])
+
+
+# One short-lived partition per job. Only the authenticated wake endpoint starts a fetch.
+clips = modal.Queue.from_name("songtosheet-preview-v3", create_if_missing=True)
+
+
+@app.function(image=engine, cpu=2, memory=2048, secrets=[proxy_secret],
+              timeout=45, max_containers=4, scaledown_window=5)
+def prepare_clip(payload):
+    from preview_transfer import prefetch
+    prefetch(clips, payload)
 
 
 def serve_queue(idle_wait, spawned_at, request):
     from engine_cloud import announce_start, update_engine
     import time
 
+    import preview_transfer
+    preview_transfer.queue = clips
     announce_start(state, request, spawned_at)
     try:
         def on_job(job_id):
@@ -182,6 +195,13 @@ def wake(request: Request):
     # ?warm=1: woken when a link is pasted; waits up to 90 s for the job to arrive.
     warm = request.query_params.get("warm") == "1"
     dispatch.spawn(idle_wait=90 if warm else 0)
+    raw = request.headers.get("x-preview-job")
+    if raw and not warm:
+        try:
+            import json
+            prepare_clip.spawn(json.loads(raw))
+        except Exception as exc:
+            print("prefetch unavailable", type(exc).__name__, flush=True)
     print("wake: moteur préchauffé" if warm else "wake: moteur lancé", flush=True)
     return {"started": True, "warm": warm}
 

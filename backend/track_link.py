@@ -221,7 +221,7 @@ def race(commands, outputs, timeout, env=None):
     return winner, results
 
 
-def download_youtube_section(video_id, directory, start, end):
+def download_youtube_section(video_id, directory, start, end, timeout=35):
     """Fetch only [start, end] seconds of a video's audio (much faster for previews).
 
     With a residential proxy, two attempts race through two different exit IPs: some IPs
@@ -250,7 +250,7 @@ def download_youtube_section(video_id, directory, start, end):
         ])
     environment = {key: value for key, value in os.environ.items() if key != "TRACK_WORKER_TOKEN"}
     try:
-        winner, results = race(commands, outputs, timeout=35, env=environment)
+        winner, results = race(commands, outputs, timeout=timeout, env=environment)
     except OSError:
         return None
     if winner is None or outputs[winner].stat().st_size > MAX_BYTES:

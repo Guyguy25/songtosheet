@@ -145,7 +145,7 @@ def run_drain(cache=Path("/tmp/songtosheet-cache"), time_budget=570, idle_wait=0
     with session:
         taken = drain(call, loaded, cache, time_budget=time_budget - (time.monotonic() - started),
                       warm=warming.join, idle_wait=idle_wait, **({"on_job": on_job} if on_job else {}))
-    seconds = time.monotonic() - started + 20  # + the 20 s idle window before shutdown
+    seconds = time.monotonic() - started + 60  # upper estimate including the 60 s idle window if not reused
     # L4 + 8 cores + 16 GiB ≈ 0.000362 $/s (A10: ~25 % more); container boot not included.
     print(f"process_queue: {seconds:.0f}s de machine pour {taken} demande(s), coût estimé "
           f"{100 * seconds * 0.000362:.2f} centime(s) de dollar (hors démarrage du conteneur)", flush=True)

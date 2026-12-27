@@ -636,6 +636,10 @@ module.exports=async(req,res)=>{
     const uploadAction=req.method==='POST'&&['begin','chunk','queue','cancel'].includes(body.action);
     const owner=user||(uploadAction&&guestSession(req,res,body.action==='begin'));
     if(!owner)return json(res,401,{detail:'Connexion requise.'});
+    if(req.method==='GET'&&req.query.unlock==='availability'&&user){
+      res.setHeader('Cache-Control','private, no-store');
+      return json(res,200,await songOffer(await database(),user,req.query.id,new Date(),true));
+    }
     if(req.method==='GET'&&req.query.unlock==='1'&&user){
       // Fenêtre « Tu veux jouer la suite ? » : chiffres réels (morceaux de la semaine, aperçus gratuits restants).
       // + le test « morceau à l'unité » : groupe du compte, offre pour cet aperçu, crédit de 4,99 € en cours.

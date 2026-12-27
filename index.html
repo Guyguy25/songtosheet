@@ -939,7 +939,25 @@
 @media(max-width:1100px){.radar-video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.radar-overview{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.radar-page-head{align-items:flex-start;flex-direction:column}.radar-page-head .btn{width:100%}.radar-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.radar-video-grid{grid-template-columns:1fr}.radar-filters>*{max-width:none;flex:1;min-width:calc(50% - 5px)}.radar-filters input{min-width:100%}.radar-source-note{align-items:flex-start;flex-wrap:wrap}.radar-source-note #radar-updated-at{margin-left:18px}.radar-detail-panel{padding:25px 18px}.radar-tabs{margin-right:-10px}}
 </style>
-</head>
+<style>
+#unlock-dialog:not(.has-offers){width:min(460px,calc(100% - 28px));padding:30px 30px 21px;background:radial-gradient(ellipse 96% 55% at 0 0,#35265f,transparent),#171226;letter-spacing:0}
+#unlock-dialog:not(.has-offers) h2{font-size:26px;letter-spacing:-.8px;margin:0 12px 0 0;line-height:1.16;font-weight:750}
+#unlock-dialog:not(.has-offers) h2 strong{display:block;color:#c5abff;font-size:36px;letter-spacing:-1.3px}#unlock-intro .artist{font-size:14px;color:#ddd3f3;margin:7px 0 22px}#unlock-intro .meter{border:1px solid #ffffff1a;background:#ffffff06;padding:16px;border-radius:14px}#unlock-intro .times{display:flex;justify-content:space-between;font-size:13px;color:#d6c9e7}#unlock-intro .times b{color:#fff}#unlock-intro .meter i{height:7px;background:linear-gradient(to right,#af85ff 11.67%,#ffffff21 11.67%);border-radius:8px;display:block;margin:10px 0 11px}#unlock-intro .rem{font-size:15px;font-weight:550}#unlock-intro .rem b{color:#c6a9ff}
+#unlock-dialog:not(.has-offers) ul{list-style:none;padding:0;display:grid;gap:12px;margin:22px 0 24px;font-size:14px;line-height:1.4}
+#unlock-dialog:not(.has-offers) li{display:flex;gap:10px;align-items:center}
+#unlock-dialog:not(.has-offers) li:before{content:'✓';font-weight:800;border-radius:50%;background:#32d9a51c;color:#62e8bc;font-size:13px;text-align:center;flex:none;width:20px;line-height:20px}#unlock-intro .action{display:flex;justify-content:center;align-items:center;gap:10px;background:linear-gradient(115deg,#8452f6,#6938df);color:white;font-size:16px;font-weight:700;width:100%;border:0;border-radius:12px;height:52px;box-shadow:0 6px 22px #6638e030}
+#unlock-dialog:not(.has-offers) .unlock-reassure{color:#d5c9e9;font-size:13px}
+#unlock-dialog:not(.has-offers) .unlock-later{text-decoration:none;color:#c9bddf}
+@media(max-width:500px){#unlock-dialog:not(.has-offers){padding:23px 18px 16px}#unlock-dialog:not(.has-offers) h2{font-size:21px}#unlock-dialog:not(.has-offers) h2 strong{font-size:31px}#unlock-dialog:not(.has-offers) ul{font-size:13.5px;gap:10px;margin:18px 0}#unlock-dialog:not(.has-offers) .unlock-reassure{font-size:12px}#unlock-intro .action{font-size:14px;gap:6px}#unlock-intro .meter{padding:13px}#unlock-intro .artist{font-size:13px;margin-bottom:16px}}
+
+#unlock-dialog h2 strong,#unlock-track{overflow-wrap:anywhere}
+#unlock-dialog h2 strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#unlock-intro .action{height:auto;min-height:52px;padding:10px;cursor:pointer;line-height:1.25}
+#unlock-intro .action:hover{filter:brightness(1.09)}
+#unlock-intro .action svg{flex:none}
+#unlock-intro .meter i{background:linear-gradient(to right,#af85ff var(--heard),#ffffff21 var(--heard))}
+#unlock-intro .rem b{white-space:nowrap}
+</style></head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <dialog id="quota-dialog" class="quota-dialog" aria-labelledby="quota-dialog-title">
@@ -1449,24 +1467,17 @@
   <button class="unlock-close" type="button" data-unlock-close aria-label="Fermer">×</button>
   <h2 id="unlock-dialog-title" tabindex="-1">Tu veux jouer la suite ?</h2>
   <div id="unlock-intro">
-    <p class="unlock-ended" id="unlock-ended" hidden>Ton aperçu de 30 s est terminé.</p>
-    <p class="unlock-track" id="unlock-track" hidden></p>
-    <div class="unlock-heard" id="unlock-heard" hidden>
-      <p><span>Tu as écouté</span> <b id="unlock-heard-text"></b></p>
-      <div class="unlock-heard-bar" aria-hidden="true"><span id="unlock-heard-bar"></span></div>
+    <div id="unlock-track" class="artist"></div>
+    <div id="unlock-heard" class="meter" hidden>
+      <div class="times"><span id="unlock-heard-text"></span><span id="unlock-percent"></span></div>
+      <i aria-hidden="true" id="unlock-heard-bar"></i>
+      <div class="rem" id="unlock-remaining"></div>
     </div>
-    <div class="unlock-includes">
-      <p>Ce que tu vas débloquer</p>
-      <ul>
-        <li><span aria-hidden="true">🔒</span><span id="unlock-notation">Ta partition complète</span></li>
-        <li><span aria-hidden="true">🔒</span> La lecture du morceau entier</li>
-        <li><span aria-hidden="true">🔒</span> Le mode Apprendre sur tout le morceau</li>
-        <li><span aria-hidden="true">🔒</span> Les exports PDF, MIDI et MusicXML</li>
-      </ul>
-    </div>
+    <ul id="unlock-benefits"></ul>
     <p class="unlock-proof" id="unlock-proof" hidden></p>
-    <button type="button" id="unlock-continue" class="unlock-primary">Débloquer la partition complète</button>
-    <p class="unlock-reassure" id="unlock-reassure">Tu peux consulter les offres sans engagement.</p><button type="button" class="unlock-later" data-unlock-later>Plus tard</button>
+    <button type="button" class="action" id="unlock-continue"><span id="unlock-action"></span><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 10H17M11 4L17 10L11 16" stroke="white" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <p class="unlock-reassure" id="unlock-reassure"></p>
+    <button type="button" class="unlock-later" data-unlock-later></button>
     <p class="unlock-left" id="unlock-left" hidden></p>
   </div>
   <div id="unlock-offers" hidden>
@@ -2640,7 +2651,12 @@
     $('unlock-offers').hidden=!offers;
     $('unlock-dialog-title').textContent=offers&&dialog.dataset.intent==='edit'
       ?L('Débloque l’édition des notes','Unlock note editing')
-      :offers?L('Débloquer le relevé complet','Unlock the full transcription'):L('Tu veux jouer le morceau entier ?','Want to play the full song?');
+      :offers?L('Débloquer le relevé complet','Unlock the full transcription'):L('Continue d’apprendre','Keep learning');
+    if(!offers){
+      const name=document.createElement('strong');
+      name.textContent=dialog.dataset.songTitle||L('ton morceau','your song');
+      $('unlock-dialog-title').append(name);
+    }
     dialog.scrollTop=0;
     if(dialog.open)$('unlock-dialog-title').focus({preventScroll:true});
   }
@@ -2701,27 +2717,48 @@
     track.textContent=trigger.closest('#result-page')?.querySelector('.score-bar-title h1,.guest-ready-title')?.textContent.trim()
       ||trigger.closest('#flow-preview')?.querySelector('#flow-preview-source')?.textContent.trim()||'';
     track.hidden=!track.textContent;
-    $('unlock-ended').hidden=!ended;
-    // What was heard against the whole song (real durations of this preview).
     const current=trigger.closest('#result-page')&&state.currentTrack?.id===state.resultId?state.currentTrack:null;
-    const heard=current?.preview_limit&&!current.preview_locked&&current.duration>(current.preview_duration||0)+1?current:null;
+    const originalTitle=current?.title?.trim()||track.textContent;
+    const parts=originalTitle.split(/\s+[–—-]\s+/);
+    const artist=current?.artist?.trim()||(parts.length===2?parts[0]:'');
+    dialog.dataset.songTitle=artist&&parts.length===2&&artist===parts[0]?parts[1]:originalTitle;
+    const tab=format==='tablature';
+    const instrument=({guitare:current?.guitar_sound==='nylon'?L('Guitare classique','Classical guitar'):L('Guitare acoustique','Acoustic guitar'),
+      piano:'Piano',basse:L('Basse','Bass'),voix:L('Voix','Vocals')})[current?.instrument]||L(tab?'Tablature':'Partition',tab?'Guitar tab':'Sheet music');
+    track.textContent=[artist,instrument].filter(Boolean).join(' · ');
+    track.hidden=false;
+    const total=Math.round(current?.duration),seconds=Math.round(current?.preview_duration||current?.preview_limit);
+    const heard=current?.preview_limit&&!current.preview_locked&&current.duration_verified!==false&&Number.isFinite(total)&&seconds>0&&total>seconds;
     $('unlock-heard').hidden=!heard;
     if(heard){
-      $('unlock-heard-text').textContent=`${timeFmt(Math.round(heard.preview_duration||heard.preview_limit))} ${L('sur','of')} ${timeFmt(Math.round(heard.duration))}`;
-      $('unlock-heard-bar').style.width=Math.max(4,Math.min(100,(heard.preview_duration||heard.preview_limit)/heard.duration*100))+'%';
+      const pct=seconds/total*100,left=total-seconds;
+      const duration=left<60?left+' s':Math.floor(left/60)+' min'+(left%60?' '+String(left%60).padStart(2,'0')+' s':'');
+      const bold=value=>{const el=document.createElement('b');el.textContent=value;return el};
+      $('unlock-heard-text').replaceChildren(bold(timeFmt(seconds)),L(' sur ',' of ')+timeFmt(total));
+      $('unlock-percent').textContent=Math.round(pct)+L(' % écoutés','% played');
+      $('unlock-heard-bar').style.setProperty('--heard',pct+'%');
+      $('unlock-remaining').replaceChildren(L('Il te reste ',''),bold(duration),L(' à découvrir.',' left to discover.'));
     }
-    // Ne pas demander les statistiques ici : /api/track?unlock=1 inscrit au test tarifaire.
-    // L'inscription au test ne doit avoir lieu qu'à l'affichage volontaire des offres.
     $('unlock-proof').hidden=$('unlock-left').hidden=true;
-    $('unlock-ended').textContent=L('Ton aperçu gratuit est terminé.','Your free preview has ended.');
-    $('unlock-notation').textContent=L('Ta '+format+' complète',format==='tablature'?'Your full guitar tab':'Your full sheet music');
-    $('unlock-continue').textContent=L('Voir les offres de déblocage','See unlock options');
+    $('unlock-benefits').replaceChildren(...[
+      tab?L('Joue la tablature en entier','Play the full tab'):L('Joue la partition en entier','Play the full score'),
+      L('Ralentis les passages difficiles','Slow down tricky passages'),
+      L('Modifie les notes à ta convenance','Edit notes to suit your playing'),
+      L('Exporte en PDF, MIDI et MusicXML','Export to PDF, MIDI and MusicXML')
+    ].map(label=>{const li=document.createElement('li');li.textContent=label;return li}));
+    $('unlock-action').textContent=tab?L('Débloquer ma tablature complète','Unlock my full tab'):L('Débloquer ma partition complète','Unlock my full score');
     $('unlock-reassure').textContent=L('Tu peux consulter les offres sans engagement.','See the options with no commitment.');
-    dialog.querySelector('[data-unlock-later]').textContent=L('Plus tard','Maybe later');
+    dialog.querySelector('[data-unlock-later]').textContent=L('Continuer avec mon aperçu gratuit','Continue with my free preview');
+    if(ended&&current?.id){
+      api('/api/track?unlock=availability&id='+encodeURIComponent(current.id)).then(result=>{
+        if(result.available&&dialog.open&&state.currentTrack===current&&!$('unlock-intro').hidden)
+          $('unlock-reassure').textContent=L('Achat à l’unité disponible · Sans abonnement','One-time purchase available · No subscription required');
+      }).catch(()=>{});
+    }
     const recap=$('unlock-offers-recap');
-    recap.textContent=[ended?L('Ton aperçu gratuit est terminé.','Your free preview has ended.'):'',track.textContent?`« ${track.textContent} »`:'',
+    recap.textContent=[ended?L('Ton aperçu gratuit est terminé.','Your free preview has ended.'):'',originalTitle?`« ${originalTitle} »`:'',
       heard?`${L('Tu as écouté','You heard')} ${$('unlock-heard-text').textContent}.`:''].filter(Boolean).join(' ');
-    if(editing)recap.textContent=track.textContent;
+    if(editing)recap.textContent=originalTitle;
     recap.hidden=!recap.textContent;
     // Après la lecture : question sans prix. Un clic manuel sur le CTA va directement aux offres.
     showUnlockStep(false);

@@ -239,12 +239,15 @@ async function begin(db,req,res,user,body){
       isolated:body.source==null?body.isolated===true:['voice','instrument'].includes(body.source),status:link?'queued':'uploading',active:true,
       ...(link?{queued_at:now}:{}),
       created_at:now,authorized_at:now,expires_at:new Date(now.getTime()+(link?AUDIO_RETENTION_MS:UPLOAD_MS))};
+    if(doc.youtube_id&&doc.preview_limit===30&&process.env.TRACK_PARALLEL_PREVIEW!=='0')doc.parallel_preview=true;
     doc.cache_key=cacheKey(doc);
     const result=await jobs.insertOne(doc);
     // Already generated (same video and settings): copied at once, the engine is not woken.
     const cached=link&&await reuseCached(db,{_id:result.insertedId,cache_key:doc.cache_key,status:doc.status},now);
     // A warm request is not a heartbeat. Modal deduplicates actual running workers.
-    if(link&&!cached)await scheduleWake();
+    if(link&&!cached)await scheduleWake(false,doc.parallel_preview?{
+      id:String(result.insertedId),youtube_id:doc.youtube_id,excerpt:doc.excerpt,smart_intro:!!doc.smart_intro
+    }:null);
     return json(res,201,{id:String(result.insertedId),chunk_bytes:CHUNK_BYTES,...(cached?{cached:true}:{}),...(direct?{direct:true}:{})});
   }catch(error){
     if(error.code===11000)return json(res,409,{detail:'Une transcription est déjà en cours. Retrouve-la dans ta bibliothèque.'});
@@ -328,7 +331,7 @@ async function worker(db,res,body){
         claimed_at:now,stage_at:{audio:now},pipeline_version:body.pipeline_version===2?2:1},
         $min:{first_claimed_at:now}},
       {sort:{created_at:1},returnDocument:'after'});
-    return json(res,200,{job:job?{id:String(job._id),lease,title:job.title,instrument:job.instrument,
+    return json(res,200,{job:job?{id:String(job._id),lease,title:job.title,instrument:job.instrument,parallel_preview:job.parallel_preview===true,
       excerpt:job.excerpt,smart_intro:job.smart_intro===true,isolated:job.isolated,source_content:job.source_content,preview_limit:job.preview_limit,guitar_goal:job.guitar_goal,
       guitar_compare:job.guitar_compare===true,guitar_judge:job.guitar_judge===true,guitar_vocals:job.guitar_vocals===true,
       piano_vocals:job.piano_vocals===true,...(job.variant?{variant:job.variant}:{}),...(job.full_vocals?{full_vocals:true}:{}),
@@ -493,7 +496,16 @@ async function worker(db,res,body){
         }
       }
     }
-    const updated=await jobs.updateOne(filter,{$set:{...(Number.isInteger(body.fetch_ms)&&body.fetch_ms>=0&&body.fetch_ms<=PROCESSING_MS?{fetch_ms:body.fetch_ms}:{}),
+    const stats=body.audio_stats;
+    const audio={};
+    if(stats&&['parallel','reuse','local','fallback','timeout','unavailable'].includes(stats.route)){
+      audio.route=stats.route;
+      for(const field of ['cpu_ms','handoff_ms']){
+        if(Number.isInteger(stats[field])&&stats[field]>=0&&stats[field]<=PROCESSING_MS)audio[field]=stats[field];
+      }
+      if(stats.full===true)audio.full=true;
+    }
+    const updated=await jobs.updateOne(filter,{$set:{...(audio.route?{audio_stats:audio}:{}),...(Number.isInteger(body.fetch_ms)&&body.fetch_ms>=0&&body.fetch_ms<=PROCESSING_MS?{fetch_ms:body.fetch_ms}:{}),
       duration,note_count,exports,downloads:Object.keys(exports),diagnostic,stage:'pdf',...capo,...engine,...preview,...comparisonData,...pianoData},
       $unset:{...(!comparisonData.solo_engine?{solo_engine:''}:{}),...(!engine.engine?{engine:''}:{}),
         ...(!comparisonData.auto_recommendation?{auto_recommendation:''}:{}),

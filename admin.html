@@ -330,6 +330,34 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     return `<div class="kpis sub-kpis" style="margin:14px 0">${items.map(([key,label])=>kpi(label,num(s[key]),`${pct(Math.round(s[key]/s.total*1000)/10)} des aperçus`)).join('')}</div>`;
   }
   const latency=s=>s==null?'—':s.toLocaleString('fr-FR',{maximumFractionDigits:1})+' s';
+  function speedComparison(){
+    const groups=data.preview_speed||[];
+    if(!groups.length)return '';
+    const line=(label,x)=>`<tr><td>${label}</td><td class="n"><b>${latency(x.avg)}</b></td>
+      <td class="n">${x.fastRate==null?'—':pct(x.fastRate)} <span class="muted">(${x.fast}/${x.n})</span></td>
+      <td class="n">${latency(x.median)}</td><td class="n">${latency(x.p90)}</td>
+      <td class="n">${latency(x.wait)}</td><td class="n">${latency(x.retryTime)}</td>
+      <td class="n">${latency(x.prep)}</td><td class="n">${latency(x.compute)}</td>
+      <td class="n">${x.retries}</td><td class="n">${x.failed} / ${x.closed}</td></tr>`;
+    return `<h3>Aperçus YouTube de 30 s</h3>
+      <p>Durée entre la demande et le résultat prêt sur le serveur, relances incluses. Les temps et le taux sous la minute portent sur les réussites chronométrées hors cache.</p>
+      ${groups.map(({group,before,after,diff,change})=>`
+        <h3>${esc(group)} · ${diff==null?'Comparaison en attente':diff===0?'Moyenne stable':
+          latency(Math.abs(diff))+(diff<0?' de moins':' de plus')+' ('+(change>0?'+':'')+pct(change)+')'}</h3>
+        ${Math.min(before.n,after.n)<30?'<p class="muted">Échantillon limité. Pour comparer, sélectionne une période couvrant la mise à jour.</p>':''}
+        <div class="table-wrap"><table><thead><tr><th>Version</th><th>Moyenne</th><th>Moins de 60 s</th>
+        <th>Médiane</th><th>P90</th><th>Attente</th><th>Temps de relance¹</th><th>Préparation</th>
+        <th>Traitement</th><th>Relancées</th><th>Échecs / terminées</th></tr></thead>
+        <tbody>${line('Avant',before)}${line('Après',after)}</tbody></table></div>
+        <p>Après · ${after.active} en cours · ${after.measured} réussites avec suivi audio sur ${after.n} · ${after.parallel} extraits préparés en parallèle · ${after.reused} réutilisés · ${after.fallback} retours au moteur classique · ${after.full} téléchargements complets.</p>
+        <p class="muted">Téléchargement anticipé moyen ${latency(after.cpu)} · Attente audio moyenne après prise en charge ${latency(before.fetch)} avant et ${latency(after.fetch)} après.</p>`).join('')}
+      <p class="note">¹ Moyenne sur les réussites mesurées, zéro sans relance. La préparation inclut l’attente audio résiduelle. Le téléchargement anticipé peut chevaucher le démarrage du moteur. Le P90 est le délai dans lequel 90 % des résultats sont prêts.</p>`;
+  }
+  function audioDetail(p){
+    if(!p.parallel)return '';
+    const route={parallel:'Extrait anticipé',reuse:'Audio réutilisé',local:'Moteur déjà disponible',fallback:'Secours classique',timeout:'Délai dépassé',unavailable:'Transfert indisponible'}[p.route];
+    return `<br>${route||'Parcours sans mesure audio'}${p.fullFallback?' · fichier complet':''}<br>Récupération anticipée ${latency(p.cpu)} · Transfert et attente ${latency(p.handoff)} · Relances ${latency(p.retryTime)}`;
+  }
   function performanceTable(groups){
     const row=(group,period,x,change)=>{
       const rate=x.closed?pct(Math.round(1000*x.failed/x.closed)/10):'—';
@@ -352,17 +380,19 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     const active=groups.reduce((n,g)=>n+g.before.active+g.after.active,0);
     return `<div class="panel" style="margin-top:14px" id="performances">
       <h2>Performance des moteurs</h2><p>${num(active)} en cours · ${num(data.generations.filter(r=>r.cached).length)} en cache, hors comparaison · Période sélectionnée</p>
+      ${speedComparison()}
+      <details><summary style="cursor:pointer">Historique des moteurs · versions 1 et 2</summary>
       ${performanceTable(groups)}
       <p class="note">Avant et après la mise à jour, selon la version du moteur. La variation compare les moyennes des réussites, relances comprises. Le P90 indique le délai sous lequel 90 % des résultats sont prêts. Un tiret indique une mesure absente.</p>
       <details><summary style="cursor:pointer">Détail par moteur principal et lecture des temps</summary>
       <p>Attente de la première prise en charge depuis la demande, envoi du fichier inclus. Préparation jusqu’à la première étape signalée, puis traitement jusqu’à la fin. Ces deux durées couvrent le dernier essai. Les moyennes par étape utilisent uniquement les mesures disponibles. Les aperçus temporaires disparaissent avec les données visiteurs.</p>
       <p>Plusieurs modèles peuvent travailler ensemble. Le moteur indiqué est celui du résultat principal. Une erreur en amont peut laisser le moteur inconnu.</p>
-      ${performanceTable(data.by_engine||[])}</details></div>`;
+      ${performanceTable(data.by_engine||[])}</details></details></div>`;
   }
   function performanceDetail(p){
     if(!p)return '';
-    return `<details class="muted"><summary style="cursor:pointer">${p.after?'Après':'Avant'} · ${esc(p.source)}${p.retry?' · relancée':''}</summary>
-      ${esc(p.engine)}<br>Attente ${latency(p.wait)} · Audio ${latency(p.fetch)}<br>Préparation ${latency(p.prep)} · Traitement ${latency(p.compute)}</details>`;
+    return `<details class="muted"><summary style="cursor:pointer">${p.parallel?'Après · audio parallèle':p.speedGroup?'Avant':p.after?'V2':'V1'} · ${esc(p.source)}${p.retry?' · relancée':''}</summary>
+      ${esc(p.engine)}<br>Attente ${latency(p.wait)} · Audio ${latency(p.fetch)}<br>Préparation ${latency(p.prep)} · Traitement ${latency(p.compute)}${audioDetail(p)}</details>`;
   }
   function generations(rows){
     if(!rows.length)return '<p class="muted">Aucune génération sur cette période.</p>';

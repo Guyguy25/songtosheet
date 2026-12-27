@@ -629,7 +629,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       const dropLine=drop&&!row.muted?`<div class="tun-drop${row.key===worst&&drop.lost?' leak':''}"><span></span><div>↓ ${num(drop.lost)} partis (${rateText(drop.share)})${row.key===worst&&drop.lost?' · plus grosse fuite':''}</div><span></span></div>`:'';
       return `${dropLine}<div class="tun-row ${row.key}${row.muted?' muted':''}"><div class="tun-name">${row.name}<small>${row.sub}</small></div>
         <div class="tun-bar"><span style="width:${width(row.value,row.key)}%">${num(row.value)}</span></div>
-        <div class="tun-rate">${row.rate?rateText(row.rate.v):'—'}<small>${row.rate?row.rate.of:'point de départ'}</small>${row.key==='paywall'&&row.value?'<button type="button" class="tun-who" data-show-paywall>Voir qui →</button>':''}</div></div>`;
+        <div class="tun-rate">${row.rate?rateText(row.rate.v):'—'}<small>${row.rate?row.rate.of:'point de départ'}</small>${['paywall','checkout'].includes(row.key)&&row.value?`<button type="button" class="tun-who" data-show-users="${row.key}">Voir qui →</button>`:''}</div></div>`;
     }).join('')}</div>
     <p class="note">Chaque personne est comptée une fois, robots exclus. Le paywall compte les comptes inscrits ayant consulté les prix (fenêtre ou page Tarifs), ou dont un clic paiement/achat confirme le passage. L’invitation sans prix ne compte pas comme paywall. Jusqu’au 23 décembre 2026, les prix ont aussi pu s’ouvrir automatiquement ; ces vues historiques restent incluses. « A généré un son » est mesuré à côté (on peut créer son compte avant ou après), comme « Aperçu écouté en entier » (comptes gratuits dont la lecture est allée au bout des 30 s ; on peut voir le paywall sans aller au bout).</p>`;
     $('tunnel-facts').innerHTML=`<h2>À retenir</h2><p>Sur la période.</p><ul class="facts">
@@ -654,6 +654,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     ['period','Inscrits sur la période',u=>new Date(u.created_at)>=new Date(data.since)],
     ['paying','Clients payants',u=>u.is_paying===true],
     ['paywall','Paywall vu sur la période',u=>(data.tunnel?.paywall_users||[]).includes(u.id)],
+    ['checkout-period','Clic Payer sur la période',u=>(data.tunnel?.checkout_users||[]).includes(u.id)],
     ['checkout','Clic Payer sans achat',u=>u.checkout_clicked&&!u.is_paying],
     ['gift','Offres gratuites',u=>u.is_gift&&!u.is_paying],
     ['back','Revenus',u=>u.return_days>0],
@@ -717,10 +718,24 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       ${events.length?events.map(e=>`<div style="padding:7px 0;border-bottom:1px solid #e8e5ee"><b>${esc(e.label)}</b><div class="line2">${esc(date(e.at))} · ${esc(e.detail)}</div></div>`).join(''):'Aucun événement enregistré.'}
       </div>${u.event_count>events.length?'<p>100 événements les plus récents affichés.</p>':''}</details>`;
   }
+  const money=n=>n==null?'—':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n);
+  function planSection(){
+    const p=data.plans;
+    if(!p)return '';
+    return `<div class="panel" style="margin-bottom:16px"><h2>Abonnements et accès à vie · ${num(p.rows.length)}</h2>
+      <p>${money(p.revenue)} ${p.estimated?'estimés au tarif catalogue':'avant frais'} sur la période${p.partial?' · montant incomplet':''}.</p>
+      ${p.unavailable?'<p>Historique Whop indisponible. Seules les premières activations encore actives sont affichées. Les renouvellements peuvent manquer.</p>':''}
+      ${p.rows.map(r=>`<div style="border-top:1px solid #e8e5ee;padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><b>${esc(PLAN_LABEL[r.tier])} ${({annual:'annuel',monthly:'mensuel',once:'à vie'})[r.period]||'· fréquence inconnue'}</b>${r.renewal?' · Renouvellement':''}
+        <div class="line2">${esc(r.email)} · ${esc(date(r.paid_at))}</div></div>
+        <div><b>${r.amount==null?'Montant inconnu':money(r.amount)}</b><div class="line2">${r.estimated?'Estimation · activation':'Paiement Whop'}</div></div>
+        <button class="btn" type="button" data-client="${esc(r.user_id)}">Voir la fiche client →</button></div>`).join('')||'<p>Aucune vente retrouvée sur la période.</p>'}
+      </div>`;
+  }
   function salesSection(){
     const sales=data.sales||[], users=new Map((data.users||[]).map(u=>[u.id,u]));
     const euros=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n);
-    return `<div class="panel"><h2>Ventes à l’unité</h2><p>Achats actifs enregistrés sur la période, hors comptes admin. Attribution : première visite connue avant achat, pas une preuve de causalité.</p>
+    return `${planSection()}<div class="panel"><h2>Ventes à l’unité</h2><p>Achats actifs enregistrés sur la période, hors comptes admin. Attribution : première visite connue avant achat, pas une preuve de causalité.</p>
     <div class="kpis sub-kpis">${kpi('Achats',num(sales.length),'Achats actifs')}${kpi('Acheteurs',num(new Set(sales.map(s=>s.user_id)).size),'Comptes distincts')}${kpi('Montant brut',euros(sales.reduce((n,s)=>n+(s.amount||0),0)),'Avant frais et taxes')}</div>
     ${sales.length?sales.map(s=>{const u=users.get(s.user_id);return `<div style="border-top:1px solid #e8e5ee;padding:16px 0">
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>${esc(s.title)}</b><div class="line2">${esc(s.email)} · ${esc(s.instrument||'Instrument inconnu')} · ${esc(date(s.paid_at))}</div></div><b>${s.amount==null?'Montant inconnu':esc(euros(s.amount))}</b></div>
@@ -767,12 +782,12 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     $('content').innerHTML=`
       <section class="section" id="ventes" style="margin-top:6px">${salesSection()}</section><section class="section" id="apercu" style="margin-top:6px">
       <div class="kpis">
-        ${kpi('Revenu à l’unité',new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(k.songs_revenue||0),'Montant brut des achats sur la période',true)}
-        ${kpi('Clients payants sur la période',k.period_paying==null?'—':num(k.period_paying),`${num(k.all_paying||0)} clients payants au total · achats et premiers abonnements`,true)}
+        ${kpi(data.plans?.partial||data.plans?.unavailable&&!data.plans?.estimated?'Revenu partiel':data.plans?.estimated?'Revenu estimé':'Revenu total',money((k.songs_revenue||0)+(data.plans?.revenue||0)),`${money(k.songs_revenue||0)} à l’unité · ${money(data.plans?.revenue||0)} abonnements et accès à vie${data.plans?.estimated?' (est.)':''}`,true)}
+        ${kpi('Clients payants sur la période',k.period_paying==null?'—':num(k.period_paying),`${num(k.all_paying||0)} clients payants au total · achats et abonnements`,true)}
         ${kpi('Conversion inscription → achat',pct(k.signup_to_paid),'Nouveaux inscrits devenus payants')}
-        ${kpi('MRR estimé',num(k.mrr)+' €','Total actuel · abonnements mensuels actifs, prix pleins')}
+        ${kpi('MRR estimé',money(k.mrr),'Tarifs catalogue · abonnements annuels divisés par 12')}
       </div>
-      <div class="overview-actions"><a href="#ventes"><b>Voir les ventes →</b><span>Morceaux achetés et livraison</span></a><a href="#utilisateurs"><b>Explorer les clients →</b><span>Profils, activité et satisfaction</span></a><a href="#tunnel"><b>Analyser la conversion →</b><span>Paywall, clics et paiements</span></a></div>
+      <div class="overview-actions"><a href="#ventes"><b>Voir les ventes →</b><span>Abonnements, accès à vie et morceaux</span></a><a href="#utilisateurs"><b>Explorer les clients →</b><span>Profils, activité et satisfaction</span></a><a href="#tunnel"><b>Analyser la conversion →</b><span>Paywall, clics et paiements</span></a></div>
       <h2 class="overview-label">Acquisition & utilisation</h2><div class="kpis">
         ${kpi('Visiteurs réels',num(k.visitors),`${num(k.bots)} robots filtrés (aucune interaction)`)}
         ${kpi('Inscriptions',num(k.signups),`${pct(k.visit_to_signup)} des visiteurs · ${num(k.total_users)} comptes au total`)}
@@ -896,8 +911,9 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     if(event.target.closest('#close-drawer')){$('client-drawer').close();return;}
     const chip=event.target.closest('[data-days]');
     if(chip){setDays(Number(chip.dataset.days));load();return;}
-    if(event.target.closest('[data-show-paywall]')&&data){
-      userView.filter='paywall';userView.query='';userView.shown=50;$('user-search').value='';
+    const showUsers=event.target.closest('[data-show-users]');
+    if(showUsers&&data){
+      userView.filter=showUsers.dataset.showUsers==='checkout'?'checkout-period':'paywall';userView.query='';userView.shown=50;$('user-search').value='';
       paintUsers();location.hash='#utilisateurs';return;
     }
     const filterButton=event.target.closest('[data-user-filter]');

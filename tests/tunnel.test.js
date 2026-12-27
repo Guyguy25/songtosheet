@@ -87,7 +87,9 @@ test('toutes les inscriptions de la période sont dans le tunnel, même sans vis
  test('deux navigateurs du même acheteur et un clic sans achat ne créent pas de clients supplémentaires',()=>{
  const users=[{_id:'a',created_at:NOW},{_id:'b',created_at:NOW},{_id:'c',created_at:NOW}];
  const visitors=['a','a','b','c'].map((id,i)=>({_id:String(i),user_id:id,first_seen:NOW,human:true,source:'youtube',steps:{pricing:1,checkout:1}}));
- const t=tunnel(visitors,{userById:new Map(users.map(u=>[u._id,u])),jobsOf:new Map(),paying:u=>u._id!=='c'},{channelOf,users,signups:users,now:NOW}).all;
+ const result=tunnel(visitors,{userById:new Map(users.map(u=>[u._id,u])),jobsOf:new Map(),paying:u=>u._id!=='c'},{channelOf,users,signups:users,now:NOW});
+ const t=result.all;
+ assert.deepEqual(result.checkout_users.sort(),['a','b','c']);
  assert.equal(t.account,3);assert.equal(t.checkout,3);assert.equal(t.paid,2);assert.equal(t.checkout_unpaid,1);
  });
 
@@ -226,6 +228,8 @@ test('la liste « qui a vu le paywall » correspond exactement au chiffre du tun
   const t=scenario();
   assert.deepEqual([...t.paywall_users].sort(),['a','b']);
   assert.equal(t.paywall_users.length,t.all.paywall);
+  assert.deepEqual(t.checkout_users,['b']);
+  assert.equal(t.checkout_users.length,t.all.checkout);
   // Compte sans visite sur la période : ajouté depuis la base, il doit être dans la liste aussi.
   const u={_id:'z',created_at:NOW};
   const z=tunnel([],{userById:new Map([['z',u]]),jobsOf:new Map(),paying:()=>false},

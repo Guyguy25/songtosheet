@@ -239,7 +239,7 @@ def encode_review_audio(original, stems, destination):
             print(f"Piste de diagnostic {kind} indisponible : {type(error).__name__}", flush=True)
 
 
-def prepare_preview(audio, directory, limit, excerpt=None):
+def prepare_preview(audio, directory, limit, excerpt=None, allow_short_tail=False):
     input_options = ["-protocol_whitelist", "file", "-f", AUDIO_FORMATS[audio.suffix.lower()], "-i", str(audio)]
     duration = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                           "-of", "default=noprint_wrappers=1:nokey=1", *input_options], timeout=20))
@@ -249,6 +249,8 @@ def prepare_preview(audio, directory, limit, excerpt=None):
     if excerpt:
         start = excerpt["start_ms"] / 1000
         end = excerpt["end_ms"] / 1000
+        if allow_short_tail and end > duration and duration-start >= .5:
+            end = duration
         if end > duration + .1 or min(duration, end) - start < .5:
             raise ValueError("L’extrait dépasse la durée de l’audio ou dure moins de 0,5 seconde.")
         limit = min(limit, end - start, duration - start)
@@ -287,6 +289,8 @@ def smart_intro_enabled(job):
 
 def fetch_audio(call, job, directory):
     started = time.monotonic()
+    if job.get("youtube_id"):
+        job["audio_trace"] = []
     try:
         if job.get("parallel_preview") and job.get("youtube_id") and job.get("preview_limit") == 30:
             import preview_transfer
@@ -294,12 +298,16 @@ def fetch_audio(call, job, directory):
         return _fetch_audio(call, job, directory)
     finally:
         job["fetch_ms"] = round((time.monotonic() - started) * 1000)
+        stats = job.get("audio_stats") or {}
+        if stats.get("route") in ("reuse", "timeout", "unavailable"):
+            job.setdefault("audio_trace", []).append(dict(method="transfer", ms=stats.get("handoff_ms", 0),
+                error=None if stats["route"] == "reuse" else stats["route"]))
 
 
 def _fetch_audio(call, job, directory):
     """Download or receive the job's audio into directory. Returns (audio, section)."""
     section = None
-    if not job.get("skip_slow_section") and job.get("youtube_id") and job.get("preview_limit") and os.getenv("TRACK_YOUTUBE_SECTIONS", "1") != "0":
+    if not job.get("force_full") and not job.get("skip_slow_section") and job.get("youtube_id") and job.get("preview_limit") and os.getenv("TRACK_YOUTUBE_SECTIONS", "1") != "0":
         # A preview needs only 30 s: fetch that part instead of the whole video.
         begin = (job.get("excerpt") or {}).get("start_ms", 0) / 1000
         stop = begin + job["preview_limit"]
@@ -307,18 +315,19 @@ def _fetch_audio(call, job, directory):
             stop = min(stop, job["excerpt"]["end_ms"] / 1000)
         extension = MAX_SHIFT if smart_intro_enabled(job) else 0
         section_started = time.monotonic()
-        section = download_youtube_section(job["youtube_id"], directory, begin, stop + extension + .5)
+        section = download_youtube_section(job["youtube_id"], directory, begin, stop + extension + .5, timeout=24, trace=job.get("audio_trace"))
         # A quick failure may be a short video. After a stall go straight to
         # the full-stream fallback, which also supports intro detection.
         if section is None and extension and time.monotonic() - section_started < 15:
-            section = download_youtube_section(job["youtube_id"], directory, begin, stop + .5)
+            section = download_youtube_section(job["youtube_id"], directory, begin, stop + .5, timeout=18, trace=job.get("audio_trace"), method="short")
         if section is None:
             print(f"{job['id']}: extrait YouTube indisponible, téléchargement complet", flush=True)
     if section is not None:
         audio = section[0]
     elif job.get("youtube_id"):
         # A preview only needs its 30 s analysed: the light stream comes twice as fast.
-        audio = download_youtube(job["youtube_id"], directory, light=bool(job.get("preview_limit")))
+        job.setdefault("audio_stats", {"route":"local"})["full"] = True
+        audio = download_youtube(job["youtube_id"], directory, light=bool(job.get("preview_limit")), trace=job.get("audio_trace"))
     elif job.get("audio_url"):
         audio = download_track(job["audio_url"], directory)
     else:
@@ -417,6 +426,7 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
             directory = Path(temporary)
             audio, section = (fetched.result() if fetched is not None
                               else fetch_audio(call, job, directory))
+            job["audio_phase"] = "prepare"
             capo = job.get("capo", 0)
             review = directory / "review"
             source_duration = None
@@ -446,9 +456,10 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
                 audio, _ = prepare_preview(audio, directory, limit, relative)
                 source_duration = limit if excerpt else max(section[1], limit)
             elif job.get("preview_limit"):
-                audio, source_duration = prepare_preview(audio, directory, job["preview_limit"], selected_excerpt)
+                audio, source_duration = prepare_preview(audio, directory, job["preview_limit"], selected_excerpt, allow_short_tail=bool(job.get("youtube_id")))
 
             if job.get("preview_limit"):
+                job["audio_phase"] = "transcribe"
                 attach_reference(preview_metadata, audio, job)
 
             # Probing, intro detection and cutting use no models. Let them
@@ -650,6 +661,11 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
 
 
 def send_finish(call, identity, payload, job):
+    if job.get("youtube_id"):
+        payload["audio_phase"] = job.get("audio_phase", "fetch")
+        payload["audio_trace"] = job.get("audio_trace", [])[:16]
+        payload["audio_stats"] = job.get("audio_stats") or {}
+        payload["fetch_ms"] = job.get("fetch_ms")
     for attempt in range(3):
         try:
             call("finish", **identity, **payload)

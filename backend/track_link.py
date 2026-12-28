@@ -178,6 +178,27 @@ def youtube_options():
     return options
 
 
+def reason(result):
+    # Only these categories leave the downloader. Never forward raw output or URLs.
+    raw = ((result.stderr or b"") + (result.stdout or b"")).decode("utf8", "ignore").lower()
+    for code, tokens in [
+        ("private", ("private video",)), ("unavailable", ("video unavailable", "removed by")),
+        ("auth", ("sign in to confirm", "login required")), ("quota", ("429", "too many requests")),
+        ("forbidden", ("403 forbidden", "http error 403")), ("timeout", ("timed out", "timeout")),
+        ("network", ("connection reset", "connection refused", "network is unreachable", "unable to connect")),
+        ("size", ("larger than max-filesize", "file is larger than")),
+        ("format", ("requested format is not available", "no video formats")),
+        ("decode", ("ffmpeg exited", "invalid data found"))]:
+        if any(t in raw for t in tokens):
+            return code
+    return "download"
+
+
+def record(trace, method, ms, error=None):
+    if trace is not None:
+        trace.append(dict(method=method, ms=max(0, round(ms)), error=error))
+
+
 def race(commands, outputs, timeout, env=None):
     """Run the commands at the same time; the first to exit 0 with its output file (>= 1 KB)
     wins and the others are stopped.  Returns (winner index or None, CompletedProcess list)."""
@@ -186,6 +207,8 @@ def race(commands, outputs, timeout, env=None):
 
     logs = [tempfile.TemporaryFile() for _ in commands]
     processes = []
+    started = time.monotonic()
+    finished = {}
     try:
         for command, log in zip(commands, logs):
             processes.append(subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, env=env))
@@ -195,6 +218,8 @@ def race(commands, outputs, timeout, env=None):
             running = False
             for index, process in enumerate(processes):
                 code = process.poll()
+                if code is not None:
+                    finished.setdefault(index, time.monotonic())
                 if code is None:
                     running = True
                 elif code == 0 and Path(outputs[index]).is_file() and Path(outputs[index]).stat().st_size >= 1024:
@@ -217,11 +242,14 @@ def race(commands, outputs, timeout, env=None):
     for command, process, log in zip(commands, processes, logs):
         log.seek(0)
         results.append(subprocess.CompletedProcess(command, process.returncode, b"", log.read()))
+        index = len(results)-1
+        results[-1].elapsed_ms = (finished.get(index, time.monotonic()) - started)*1000
+        results[-1].stopped = index not in finished
         log.close()
     return winner, results
 
 
-def download_youtube_section(video_id, directory, start, end, timeout=35):
+def download_youtube_section(video_id, directory, start, end, timeout=35, trace=None, method="section"):
     """Fetch only [start, end] seconds of a video's audio (much faster for previews).
 
     With a residential proxy, two attempts race through two different exit IPs: some IPs
@@ -252,34 +280,49 @@ def download_youtube_section(video_id, directory, start, end, timeout=35):
     try:
         winner, results = race(commands, outputs, timeout=timeout, env=environment)
     except OSError:
+        record(trace, method, 0, "system")
         return None
+    for index, result in enumerate(results):
+        if index != winner:
+            error = ("cancelled" if winner is not None else "timeout") if getattr(result, "stopped", False) else reason(result)
+            record(trace, method, getattr(result, "elapsed_ms", 0), error)
+    elapsed = getattr(results[winner], "elapsed_ms", 0) if winner is not None else 0
     if winner is None or outputs[winner].stat().st_size > MAX_BYTES:
+        if winner is not None:
+            record(trace, method, elapsed, "size")
         for result in results:
             log_failure("extrait", result)
         return None
     try:
         duration = float(infos[winner].read_text(encoding="utf-8").split()[0])
     except (OSError, ValueError, IndexError):
+        record(trace, method, elapsed, "metadata")
         return None
+    record(trace, method, elapsed)
     audio = directory / "section.m4a"
     outputs[winner].replace(audio)
     return audio, duration
 
 
-def download_youtube(video_id, directory, light=False):
+def download_youtube(video_id, directory, light=False, trace=None):
     """Whole audio of a video; with a residential proxy, a failure (blocked or crawling exit IP,
     e.g. HTTP 429) is retried once through another IP."""
     attempts = 2 if os.getenv("TRACK_YTDLP_PROXY") else 1
     for attempt in range(attempts):
         try:
-            return _download_youtube_once(video_id, directory, light)
-        except TrackLinkError:
-            if attempt == attempts - 1:
+            started = time.monotonic()
+            audio = _download_youtube_once(video_id, directory, light, 25 if light and attempts > 1 and not attempt else None)
+            record(trace, "full", (time.monotonic()-started)*1000)
+            return audio
+        except TrackLinkError as exc:
+            code = getattr(exc, "category", "timeout" if isinstance(exc.__cause__, subprocess.TimeoutExpired) else "download")
+            record(trace, "full", (time.monotonic()-started)*1000, code)
+            if code in ("private", "size") or attempt == attempts - 1:
                 raise
             print("yt-dlp (complet) : nouvel essai via une autre IP", flush=True)
 
 
-def _download_youtube_once(video_id, directory, light=False):
+def _download_youtube_once(video_id, directory, light=False, timeout=None):
     """Whole audio of a video. light: a small Opus stream (~70 kb/s, half the bytes through the
     proxy) kept as is, enough for analysing a preview; otherwise the best m4a."""
     if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
@@ -297,20 +340,26 @@ def _download_youtube_once(video_id, directory, light=False):
     ]
     environment = {key: value for key, value in os.environ.items() if key != "TRACK_WORKER_TOKEN"}
     try:
-        result = subprocess.run(command, capture_output=True, timeout=45 if light else 120, check=False, env=environment)
+        result = subprocess.run(command, capture_output=True, timeout=timeout or (45 if light else 120), check=False, env=environment)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise TrackLinkError("La récupération de l’audio YouTube a échoué. Réessaie dans un instant.") from error
     audio = directory / ("input.opus" if light else "input.m4a")
     if result.returncode or not audio.is_file():
         log_failure("complet", result)
         details = (result.stderr + result.stdout).decode("utf-8", errors="replace").lower()
-        if "private video" in details or "video unavailable" in details:
-            raise TrackLinkError("Cette vidéo YouTube est privée ou indisponible. Vérifie que le lien s’ouvre sans connexion.")
+        def failure(message):
+            error = TrackLinkError(message)
+            error.category = reason(result)
+            return error
+        if "video unavailable" in details and "private video" not in details:
+            raise failure("YouTube ne fournit pas cette vidéo pour le moment. Réessaie ou importe ton audio.")
+        if "private video" in details:
+            raise failure("Cette vidéo YouTube est privée ou indisponible. Vérifie que le lien s’ouvre sans connexion.")
         if "sign in to confirm" in details:
-            raise TrackLinkError("YouTube bloque l’accès à l’audio de cette vidéo. Tu peux importer le fichier audio directement.")
+            raise failure("YouTube bloque l’accès à l’audio de cette vidéo. Tu peux importer le fichier audio directement.")
         if "larger than max-filesize" in details or "file is larger than" in details:
-            raise TrackLinkError("L’audio YouTube dépasse la limite de 25 Mo.")
-        raise TrackLinkError("Impossible de récupérer l’audio YouTube pour le moment. Réessaie ou importe le fichier audio.")
+            raise failure("L’audio YouTube dépasse la limite de 25 Mo.")
+        raise failure("Impossible de récupérer l’audio YouTube pour le moment. Réessaie ou importe le fichier audio.")
     if not 1024 <= audio.stat().st_size <= MAX_BYTES:
         raise TrackLinkError("La taille de l’audio YouTube doit être comprise entre 1 Ko et 25 Mo.")
     return audio

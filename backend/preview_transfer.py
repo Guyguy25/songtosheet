@@ -17,12 +17,16 @@ def key(job):
             (job.get("excerpt") or {}).get("end_ms", 30000), bool(job.get("smart_intro")))
 
 
+def partition(job):
+    return job["id"] + ("-retry" if job.get("fresh_audio") else "")
+
+
 def put(bus, job, data):
-    bus.put((key(job), data), partition=job["id"], partition_ttl=TTL, block=False)
+    bus.put((key(job), data), partition=partition(job), partition_ttl=TTL, block=False)
 
 
 def get(bus, job, timeout=0):
-    item = bus.get(partition=job["id"], block=bool(timeout), timeout=timeout or None)
+    item = bus.get(partition=partition(job), block=bool(timeout), timeout=timeout or None)
     if item and item[0] == key(job):
         return item[1]
 
@@ -49,23 +53,32 @@ def prefetch(bus, job):
     started = time.monotonic()
     put(bus, job, dict(running=time.time()))
     result = None
+    trace = []
     try:
         extra = MAX_SHIFT if smart and start == 0 and end == 30000 else 0
         with tempfile.TemporaryDirectory() as folder:
-            section = download_youtube_section(video, Path(folder), start/1000, end/1000 + extra + .5, timeout=22)
+            section = download_youtube_section(video, Path(folder), start/1000, end/1000 + extra + .5, timeout=22, trace=trace, method="cpu")
             if section and math.isfinite(section[1]) and section[1] > 0:
                 result = pack(section[0], section, "parallel", round((time.monotonic()-started)*1000))
     finally:
-        put(bus, job, result or dict(miss=True, elapsed=round((time.monotonic()-started)*1000)))
+        packet = result or dict(miss=True, elapsed=round((time.monotonic()-started)*1000))
+        packet["trace"] = trace
+        put(bus, job, packet)
 
 
 def receive(job, directory, original):
-    if queue is None or os.getenv("TRACK_YOUTUBE_SECTIONS", "1") == "0":
+    if queue is None or job.get("force_full") or os.getenv("TRACK_YOUTUBE_SECTIONS", "1") == "0":
         return original()
     stats = job["audio_stats"] = {"route": "local"}
     started = time.monotonic()
     try:
         data = get(queue, job)
+        if not data and job.get("prefetch_expected") and not job.get("force_full"):
+            # A warm worker can beat the CPU marker by a few hundred milliseconds.
+            try:
+                data = get(queue, job, .75)
+            except Empty:
+                pass
         if data and data.get("local"):
             data = get(queue, job)
         if data and "running" in data:
@@ -75,6 +88,8 @@ def receive(job, directory, original):
         elif not data:
             # Warm GPU got here before the CPU. Skip the redundant CPU request.
             put(queue, job, dict(local=True))
+        if data and data.get("trace"):
+            job.setdefault("audio_trace", []).extend(data["trace"])
         if data and "elapsed" in data:
             stats["cpu_ms"] = data["elapsed"]
         if data and data.get("miss"):
@@ -84,7 +99,7 @@ def receive(job, directory, original):
             audio.write_bytes(data["blob"])
             stats["route"] = data["route"]
             try:
-                put(queue, job, dict(data, route="reuse"))
+                put(queue, job, dict(data, route="reuse", trace=[]))
             except Exception:
                 pass
             return audio, (audio, data["duration"]) if data["duration"] is not None else None
@@ -95,7 +110,8 @@ def receive(job, directory, original):
         print("preview handoff", type(exc).__name__, flush=True)
     finally:
         stats["handoff_ms"] = round((time.monotonic()-started)*1000)
-    if stats.get("cpu_ms", 0) >= 15000 or stats["route"] == "timeout":
+    if stats.get("cpu_ms", 0) >= 15000 or stats["route"] == "timeout" or (
+            stats["route"] == "fallback" and not job.get("smart_intro")):
         job["skip_slow_section"] = True
     audio, section = original()
     stats["full"] = section is None

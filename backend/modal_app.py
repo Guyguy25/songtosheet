@@ -118,7 +118,7 @@ clips = modal.Queue.from_name("songtosheet-preview-v3", create_if_missing=True)
 
 
 @app.function(image=engine, cpu=2, memory=2048, secrets=[proxy_secret],
-              timeout=45, max_containers=4, scaledown_window=5)
+              timeout=45, max_containers=4, scaledown_window=60)
 def prepare_clip(payload):
     from preview_transfer import prefetch
     prefetch(clips, payload)
@@ -194,14 +194,19 @@ def wake(request: Request):
         raise HTTPException(status_code=403, detail="Accès refusé.")
     # ?warm=1: woken when a link is pasted; waits up to 90 s for the job to arrive.
     warm = request.query_params.get("warm") == "1"
-    dispatch.spawn(idle_wait=90 if warm else 0)
     raw = request.headers.get("x-preview-job")
     if raw and not warm:
-        try:
-            import json
-            prepare_clip.spawn(json.loads(raw))
-        except Exception as exc:
-            print("prefetch unavailable", type(exc).__name__, flush=True)
+        from concurrent.futures import ThreadPoolExecutor
+        import json
+        with ThreadPoolExecutor(1) as pool:
+            launch = pool.submit(lambda: prepare_clip.spawn(json.loads(raw)))
+            dispatch.spawn(idle_wait=0)
+            try:
+                launch.result()
+            except Exception as exc:
+                print("prefetch unavailable", type(exc).__name__, flush=True)
+    else:
+        dispatch.spawn(idle_wait=90 if warm else 0)
     print("wake: moteur préchauffé" if warm else "wake: moteur lancé", flush=True)
     return {"started": True, "warm": warm}
 

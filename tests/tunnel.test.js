@@ -120,6 +120,7 @@ test('par période : jours, semaines (lundi) et mois à l’heure de Paris, trou
   assert.equal(bucketOf(new Date('2026-11-26T10:00:00Z'),'week'),'2026-11-23','jeudi 26 → semaine du lundi 23');
   assert.equal(bucketOf(new Date('2026-11-23T00:30:00Z'),'week'),'2026-11-23');
   assert.equal(bucketOf(new Date('2026-11-30T23:30:00Z'),'month'),'2026-12');
+  assert.equal(bucketOf(new Date('2026-06-30T22:30:00Z'),'month'),'2026-07');
   const p=scenario().periods;
   const days=p.day.rows.map(r=>r.key);
   assert.deepEqual(days,['2026-11-20','2026-11-21','2026-11-22','2026-11-23','2026-11-24','2026-11-25','2026-11-26']);
@@ -236,4 +237,23 @@ test('la liste « qui a vu le paywall » correspond exactement au chiffre du tun
     {channelOf,users:[u],signups:[u],now:NOW,visitorOf:new Map([['z',{source:'tiktok',steps:{pricing:1}}]])});
   assert.deepEqual(z.paywall_users,['z']);
   assert.equal(z.all.paywall,1);
+});
+
+test('revenus par date de paiement, indépendamment des visites et sans mensualiser les ventes annuelles',()=>{
+  const {periodsOf}=require('../lib/tunnel');
+  const sale=(day,amount)=>({paid_at:new Date('2026-12-'+day+'T12:00:00Z'),amount});
+  const p=periodsOf([{at:sale(15).paid_at,revenue:999}],new Date('2026-12-28T10:00:00Z'),
+    new Date('2026-12-14T00:00:00Z'),[sale(13,10),sale(27,4.99),sale(29,10)],
+    [sale(27,148.20),sale(26,19),{...sale(16,99),estimated:true},sale(17,null)]);
+  const day=d=>p.day.rows.find(r=>r.key==='2026-12-'+d);
+  assert.equal(day(15).revenue,0);
+  assert.equal(day(16).estimated,true);
+  assert.equal(day(17).incomplete,true);
+  assert.equal(day(27).revenue,153.19);
+  assert.equal(day(27).songs_revenue,4.99);
+  assert.equal(day(27).plans_revenue,148.20);
+  assert.equal(p.week.best.revenue,'2026-12-21');
+  assert.equal(p.week.rows[1].revenue,172.19);
+  assert.equal(p.month.rows[0].revenue,271.19);
+  assert.equal(periodsOf([],new Date('2026-12-28'),null,[],[sale(27,19)]).day.rows[0].revenue,19);
 });

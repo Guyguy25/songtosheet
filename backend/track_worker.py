@@ -414,10 +414,18 @@ def process_job(call, job, data, guitar_engine=None, solo_engine=None, piano_eng
     start_job()
     direct_published = False
 
+    snapshot_pending = bool(job.get("youtube_id"))
+
     def report(stage):
+        nonlocal snapshot_pending
         print(f"{job['id']}: étape {stage} à {time.monotonic() - job_started:.1f}s", flush=True)
         try:
-            call("progress", **identity, stage=stage)
+            snapshot = {}
+            if snapshot_pending:
+                snapshot = dict(audio_trace=job.get("audio_trace", [])[:16], audio_stats=job.get("audio_stats") or {},
+                                fetch_ms=job.get("fetch_ms"), audio_phase="transcribe")
+            call("progress", **identity, stage=stage, **snapshot)
+            snapshot_pending = False
         except requests.RequestException:
             print(f"{job['id']}: étape {stage} non publiée", flush=True)
 

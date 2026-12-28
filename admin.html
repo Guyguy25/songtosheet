@@ -338,24 +338,49 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       <td class="n">${latency(x.median)}</td><td class="n">${latency(x.p90)}</td>
       <td class="n">${latency(x.wait)}</td><td class="n">${latency(x.retryTime)}</td>
       <td class="n">${latency(x.prep)}</td><td class="n">${latency(x.compute)}</td>
-      <td class="n">${x.retries}</td><td class="n">${x.failed} / ${x.closed}</td></tr>`;
+      <td class="n">${x.retries} · ${x.retryRate==null?'—':pct(x.retryRate)}</td><td class="n">${x.failed} / ${x.closed} · ${x.failureRate==null?'—':pct(x.failureRate)}</td></tr>`;
     return `<h3>Aperçus YouTube de 30 s</h3>
       <p>Durée entre la demande et le résultat prêt sur le serveur, relances incluses. Les temps et le taux sous la minute portent sur les réussites chronométrées hors cache.</p>
-      ${groups.map(({group,before,after,diff,change})=>`
+      ${groups.map(({group,current,before,after,diff,change})=>`
         <h3>${esc(group)} · ${diff==null?'Comparaison en attente':diff===0?'Moyenne stable':
           latency(Math.abs(diff))+(diff<0?' de moins':' de plus')+' ('+(change>0?'+':'')+pct(change)+')'}</h3>
         ${Math.min(before.n,after.n)<30?'<p class="muted">Échantillon limité. Pour comparer, sélectionne une période couvrant la mise à jour.</p>':''}
         <div class="table-wrap"><table><thead><tr><th>Version</th><th>Moyenne</th><th>Moins de 60 s</th>
         <th>Médiane</th><th>P90</th><th>Attente</th><th>Temps de relance¹</th><th>Préparation</th>
         <th>Traitement</th><th>Relancées</th><th>Échecs / terminées</th></tr></thead>
-        <tbody>${line('Avant',before)}${line('Après',after)}</tbody></table></div>
+        <tbody>${line(current?'Avant · V3':'Avant · V2',before)}${line(current?'Après · V4':'Après · V3',after)}</tbody></table></div>
+        ${current?reliability(after):''}
         <p>Après · ${after.active} en cours · ${after.measured} réussites avec suivi audio sur ${after.n} · ${after.parallel} extraits préparés en parallèle · ${after.reused} réutilisés · ${after.fallback} retours au moteur classique · ${after.full} téléchargements complets.</p>
         <p class="muted">Téléchargement anticipé moyen ${latency(after.cpu)} · Attente audio moyenne après prise en charge ${latency(before.fetch)} avant et ${latency(after.fetch)} après.</p>`).join('')}
       <p class="note">¹ Moyenne sur les réussites mesurées, zéro sans relance. La préparation inclut l’attente audio résiduelle. Le téléchargement anticipé peut chevaucher le démarrage du moteur. Le P90 est le délai dans lequel 90 % des résultats sont prêts.</p>`;
   }
+  function audioLabel(key){
+    const labels={private:'Vidéo privée',unavailable:'Indisponible',auth:'Connexion demandée par YouTube',quota:'Trop de requêtes',forbidden:'Accès refusé',timeout:'Délai dépassé',network:'Réseau',size:'Taille hors limite',format:'Format indisponible',decode:'Décodage',download:'Récupération audio',system:'Démarrage impossible',metadata:'Durée inconnue',cancelled:'Arrêt après succès concurrent',prepare:'Préparation audio',transcribe:'Transcription',unknown:'Cause inconnue',cpu:'Extrait anticipé',section:'Extrait classique',short:'Extrait sans marge',full:'Fichier complet',transfer:'Transfert',parallel:'En parallèle',local:'Classique',reuse:'Réutilisé',fallback:'Secours'};
+    return Object.hasOwn(labels,key)?labels[key]:'Non renseigné';
+  }
+  function attemptDetail(p){
+    const duration=ms=>ms==null?'—':latency(ms/1000);
+    const rows=(p.attempts||[]).map(a=>`<div style="margin-top:8px;white-space:normal;min-width:190px">
+      <b>${a.number===1?'Essai initial':'Relance'} · ${a.ok?'Réussi':a.ok===null&&!a.failure?'En cours':audioLabel(a.failure)}</b>
+      <br>${duration(a.ms)} au total · audio ${duration(a.fetch)}${a.route?' · '+audioLabel(a.route):''}
+      ${a.steps.map(s=>`<br>${audioLabel(s.method)} · ${duration(s.ms)} · ${s.error?audioLabel(s.error):'OK'}`).join('')}
+    </div>`).join('');
+    return rows+(p.expired?'<br>Délai dépassé sans rapport final.':'');
+  }
+  function reliability(x){
+    const rate=v=>v==null?'—':pct(v);
+    const failures=Object.entries(x.errors||{}).map(([k,v])=>audioLabel(k)+' ('+v+')').join(' · ');
+    return `<p><b>${rate(x.delivered)}</b> livrées en moins de 60 s, échecs compris · <b>${rate(x.failureRate)}</b> d’échecs · ${rate(x.retryRate)} de relances · ${x.recovered}/${x.retryClosed} relances réussies.</p>
+      <p>Extraits anticipés parmi les réussites · ${x.parallel}/${x.n} (${rate(x.n?Math.round(1000*x.parallel/x.n)/10:null)}) · ${x.traced}/${x.closed} demandes terminées avec historique.</p>
+      ${x.breakdown?.length?`<details><summary style="cursor:pointer">Détail des tentatives audio</summary>
+      <p>Chaque méthode est comptée à chaque essai. Les téléchargements arrêtés après un succès concurrent sont exclus. Les durées peuvent se chevaucher.</p>
+      <div class="table-wrap"><table><thead><tr><th>Méthode</th><th>Réussies / tentées</th><th>Échecs</th><th>Durée moyenne</th></tr></thead>
+      <tbody>${x.breakdown.map(b=>`<tr><td>${audioLabel(b.method)}</td><td>${b.ok} / ${b.total}</td><td>${b.total-b.ok}</td><td>${latency(b.avg)}</td></tr>`).join('')}</tbody></table></div></details>`:''}
+      ${failures?'<p>Causes finales · '+failures+'</p>':''}`;
+  }
   function audioDetail(p){
     if(!p.parallel)return '';
-    const route={parallel:'Extrait anticipé',reuse:'Audio réutilisé',local:'Moteur déjà disponible',fallback:'Secours classique',timeout:'Délai dépassé',unavailable:'Transfert indisponible'}[p.route];
+    const route={parallel:'Extrait anticipé',reuse:'Audio réutilisé',local:'Récupération classique',fallback:'Secours classique',timeout:'Délai dépassé',unavailable:'Transfert indisponible'}[p.route];
     return `<br>${route||'Parcours sans mesure audio'}${p.fullFallback?' · fichier complet':''}<br>Récupération anticipée ${latency(p.cpu)} · Transfert et attente ${latency(p.handoff)} · Relances ${latency(p.retryTime)}`;
   }
   function performanceTable(groups){
@@ -391,8 +416,8 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
   }
   function performanceDetail(p){
     if(!p)return '';
-    return `<details class="muted"><summary style="cursor:pointer">${p.parallel?'Après · audio parallèle':p.speedGroup?'Avant':p.after?'V2':'V1'} · ${esc(p.source)}${p.retry?' · relancée':''}</summary>
-      ${esc(p.engine)}<br>Attente ${latency(p.wait)} · Audio ${latency(p.fetch)}<br>Préparation ${latency(p.prep)} · Traitement ${latency(p.compute)}${audioDetail(p)}</details>`;
+    return `<details class="muted"><summary style="cursor:pointer">${p.speedGroup?'V'+p.revision:p.after?'V2':'V1'} · ${esc(p.source)}${p.retry?' · relancée':''}</summary>
+      ${esc(p.engine)}<br>Attente ${latency(p.wait)} · Audio ${latency(p.fetch)}<br>Préparation ${latency(p.prep)} · Traitement ${latency(p.compute)}${audioDetail(p)}${attemptDetail(p)}</details>`;
   }
   function generations(rows){
     if(!rows.length)return '<p class="muted">Aucune génération sur cette période.</p>';

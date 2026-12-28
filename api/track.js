@@ -13,6 +13,7 @@ const {database}=require('../lib/mongodb');
 const {authenticated,json}=require('../lib/session');
 const {method,fail}=require('../lib/authorization');
 const audioSource=require('../assets/audio-source');
+const {audioReport,previewRequest,retryFields}=require('../lib/audio-attempts');
 const {scheduleWake,warmEngine}=require('../lib/engine-wake');
 const {engineStats}=require('../lib/engine-stats');
 const {createFullSong}=require('../lib/full-song');
@@ -239,15 +240,13 @@ async function begin(db,req,res,user,body){
       isolated:body.source==null?body.isolated===true:['voice','instrument'].includes(body.source),status:link?'queued':'uploading',active:true,
       ...(link?{queued_at:now}:{}),
       created_at:now,authorized_at:now,expires_at:new Date(now.getTime()+(link?AUDIO_RETENTION_MS:UPLOAD_MS))};
-    if(doc.youtube_id&&doc.preview_limit===30&&process.env.TRACK_PARALLEL_PREVIEW!=='0')doc.parallel_preview=true;
+    if(doc.youtube_id&&doc.preview_limit===30&&process.env.TRACK_PARALLEL_PREVIEW!=='0'){doc.parallel_preview=true;doc.preview_revision=4;}
     doc.cache_key=cacheKey(doc);
     const result=await jobs.insertOne(doc);
     // Already generated (same video and settings): copied at once, the engine is not woken.
     const cached=link&&await reuseCached(db,{_id:result.insertedId,cache_key:doc.cache_key,status:doc.status},now);
     // A warm request is not a heartbeat. Modal deduplicates actual running workers.
-    if(link&&!cached)await scheduleWake(false,doc.parallel_preview?{
-      id:String(result.insertedId),youtube_id:doc.youtube_id,excerpt:doc.excerpt,smart_intro:!!doc.smart_intro
-    }:null);
+    if(link&&!cached)await scheduleWake(false,previewRequest(doc,result.insertedId));
     return json(res,201,{id:String(result.insertedId),chunk_bytes:CHUNK_BYTES,...(cached?{cached:true}:{}),...(direct?{direct:true}:{})});
   }catch(error){
     if(error.code===11000)return json(res,409,{detail:'Une transcription est déjà en cours. Retrouve-la dans ta bibliothèque.'});
@@ -332,6 +331,7 @@ async function worker(db,res,body){
         $min:{first_claimed_at:now}},
       {sort:{created_at:1},returnDocument:'after'});
     return json(res,200,{job:job?{id:String(job._id),lease,title:job.title,instrument:job.instrument,parallel_preview:job.parallel_preview===true,
+      fresh_audio:!!job.fresh_audio,force_full:!!job.force_full,prefetch_expected:!!previewRequest(job,job._id),
       excerpt:job.excerpt,smart_intro:job.smart_intro===true,isolated:job.isolated,source_content:job.source_content,preview_limit:job.preview_limit,guitar_goal:job.guitar_goal,
       guitar_compare:job.guitar_compare===true,guitar_judge:job.guitar_judge===true,guitar_vocals:job.guitar_vocals===true,
       piano_vocals:job.piano_vocals===true,...(job.variant?{variant:job.variant}:{}),...(job.full_vocals?{full_vocals:true}:{}),
@@ -345,7 +345,8 @@ async function worker(db,res,body){
     $nor:[expiredProcessing(now)]};
   if(body.action==='progress'){
     if(!PROGRESS_STAGES.has(body.stage))return json(res,400,{detail:'Étape invalide.'});
-    const updated=await jobs.updateOne(filter,{$set:{stage:body.stage},$addToSet:{stages:body.stage},$min:{['stage_at.'+body.stage]:now}});
+    const partial=Array.isArray(body.audio_trace)?audioReport({youtube_id:true},body,now).audio_attempts[0]:null;
+    const updated=await jobs.updateOne(filter,{$set:{stage:body.stage,...(partial?{audio_checkpoint:partial}:{})},$addToSet:{stages:body.stage},$min:{['stage_at.'+body.stage]:now}});
     return updated.matchedCount?json(res,200,{ok:true}):json(res,409,{detail:'Traitement expiré ou déjà terminé.'});
   }
   const job=await jobs.findOne(filter,{projection:{exports:0}});
@@ -515,6 +516,7 @@ async function worker(db,res,body){
     if(!updated.matchedCount)return json(res,409,{detail:'Traitement expiré ou déjà terminé.'});
     return json(res,200,{ok:true});
   }
+  const report=audioReport(job,body,now);
   let outcome;
   if(finishingPreview){
     outcome={status:'completed',pdf_error:!job.preview_limit&&!exports.pdf,downloads:[...new Set([...job.downloads,...Object.keys(exports)])]};
@@ -525,15 +527,17 @@ async function worker(db,res,body){
   }else{
     // First failure: a second try on its own, the person keeps waiting without noticing.
     const message=typeof body.error==='string'?body.error:'';
-    if(shouldRetry(job,message,now)&&await requeue(db,filter,job,message,now)){
+    const fields=retryFields(job,report);
+    const reason=report.audio_attempts?.at(-1)?.failure;
+    if(!['private','size'].includes(reason)&&shouldRetry(job,message,now)&&await requeue(db,filter,job,message,now,fields)){
       console.warn('Nouvelle tentative :',String(job._id),message.slice(0,160));
-      await scheduleWake();
+      await scheduleWake(false,previewRequest({...job,...fields,retries:1},job._id));
       return json(res,200,{ok:true,retried:true});
     }
     outcome={status:'failed',error_message:typeof body.error==='string'?body.error.slice(0,300):'La transcription a échoué.',
       ...(typeof body.error_detail==='string'?{error_detail:body.error_detail.slice(0,500)}:{})};
   }
-  const updated=await jobs.updateOne(filter,{$set:{...outcome,active:false,finished_at:now},$unset:{lease:'',lease_until:'',audio_url:''}});
+  const updated=await jobs.updateOne(filter,{$set:{...report,...outcome,active:false,finished_at:now},$unset:{audio_checkpoint:'',lease:'',lease_until:'',audio_url:''}});
   if(!updated.modifiedCount)return json(res,409,{detail:'Traitement expiré ou déjà terminé.'});
   await chunks.deleteMany({job_id:job._id});
   if(outcome.status==='failed')await alertAdmins(db,job,outcome.error_detail||outcome.error_message);

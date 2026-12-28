@@ -157,6 +157,7 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
     id: 'youtube-tablature',
     tools: ['tablature-guitare', 'youtube-en-partition'],
     date: '2026-11-24',
+    updated: '2026-12-28',
     minutes: 6,
     fr: {
       slug: 'transformer-video-youtube-en-tablature',
@@ -191,6 +192,7 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
         ['Quelle méthode choisir ?', `<ul><li><strong>Morceau très connu</strong> : commence par chercher une tab existante.</li>
 <li><strong>Tu veux travailler ton oreille</strong> : relève-le toi-même, en ralentissant la vidéo.</li>
 <li><strong>Morceau rare, reprise, live, ou pas le temps</strong> : génère la tab, puis corrige les quelques passages qui le demandent.</li></ul>
+<p>Le morceau n’est pas sur YouTube (une répétition, un live enregistré au téléphone, un MP3 acheté) ? Importe directement le fichier : voir <a href="/mp3-en-partition">MP3 en partition ou en tablature</a> (MP3, WAV, M4A ou FLAC).</p>
 <p>Pas encore à l’aise avec les tabs ? Lis d’abord notre guide <a href="/apprendre/lire-une-tablature-guitare">pour lire une tablature guitare</a>.</p>`],
       ],
       faq: [
@@ -234,6 +236,7 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
         ['Which method should you pick?', `<ul><li><strong>A very famous song</strong>: start by searching for an existing tab.</li>
 <li><strong>You want to train your ear</strong>: work it out yourself, with the video slowed down.</li>
 <li><strong>A rare song, a cover, a live version, or no time</strong>: generate the tab, then fix the few passages that need it.</li></ul>
+<p>Song not on YouTube (a rehearsal, a live show recorded on your phone, an MP3 you bought)? Upload the file instead: see <a href="/en/mp3-to-sheet-music">MP3 and audio to sheet music or tabs</a> (MP3, WAV, M4A or FLAC).</p>
 <p>Not comfortable with tabs yet? Start with our guide on <a href="/en/learn/how-to-read-guitar-tabs">how to read guitar tabs</a>.</p>`],
       ],
       faq: [
@@ -434,6 +437,7 @@ ${tab(['e|--0-----------0--', 'B|--1---------1----', 'G|--0-------0------', 'D|-
     id: 'partition-ou-tablature',
     tools: ['tablature-guitare', 'partition-piano'],
     date: '2026-11-30',
+    updated: '2026-12-28',
     minutes: 7,
     fr: {
       slug: 'partition-ou-tablature',
@@ -479,7 +483,7 @@ ${tab(['e|-----0-----0-----', 'B|---1-----1-------', 'G|-0-----0---------', 'D|-
 <li><strong>Joue avec l’audio</strong> : suivre la partition pendant que le morceau défile, en ralentissant si besoin, aide énormément à associer ce que tu vois à ce que tu entends.</li></ul>
 <p>Pour récupérer la partition d’une chanson que tu entends sur YouTube ou Spotify, regarde notre page <a href="/partition-piano">partition piano</a>.</p>`],
         ['Et si ton morceau n’existe ni en tab ni en partition ?', `<p>C’est souvent là que ça coince : la tab trouvée est fausse, la partition est payante à l’unité, ou le morceau (une reprise, un live, un titre peu connu) n’a tout simplement rien.</p>
-<p>Avec Tablurio, tu colles le lien YouTube, Spotify ou Deezer du morceau, tu choisis ton instrument, puis <strong>la tablature ou la partition</strong> selon ce que tu sais lire. Tu peux lire le résultat pendant que le morceau joue, et le ralentir. C’est une transcription automatique : vérifie toujours les passages chargés à l’oreille. Tu veux voir comment ça marche sur un exemple ? Lis <a href="/apprendre/transformer-video-youtube-en-tablature">comment transformer une chanson YouTube en tablature</a>.</p>`],
+<p>Avec Tablurio, tu colles le lien YouTube, Spotify ou Deezer du morceau (ou tu <a href="/mp3-en-partition">importes son fichier audio</a> : MP3, WAV, M4A, FLAC), tu choisis ton instrument, puis <strong>la tablature ou la partition</strong> selon ce que tu sais lire. Tu peux lire le résultat pendant que le morceau joue, et le ralentir. C’est une transcription automatique : vérifie toujours les passages chargés à l’oreille. Tu veux voir comment ça marche sur un exemple ? Lis <a href="/apprendre/transformer-video-youtube-en-tablature">comment transformer une chanson YouTube en tablature</a>.</p>`],
       ],
       faq: [
         ['Faut-il apprendre le solfège pour jouer de la guitare ?', 'Non. La tablature suffit pour jouer la plupart des morceaux rock, pop ou folk. Apprendre à lire le rythme reste très utile, et c’est la partie du solfège qui sert le plus aux guitaristes.'],
@@ -533,7 +537,7 @@ ${tab(['e|-----0-----0-----', 'B|---1-----1-------', 'G|-0-----0---------', 'D|-
 <li><strong>Play along with the audio</strong>: following the score while the song plays, slowed down if needed, helps you connect what you see with what you hear.</li></ul>
 <p>To get the sheet music of a song you heard on YouTube or Spotify, see our <a href="/en/piano-sheet-music">piano sheet music</a> page.</p>`],
         ['What if your song has neither a tab nor a score?', `<p>That’s often where it gets stuck: the tab you found is wrong, the sheet music costs money for a single song, or the track (a cover, a live version, a lesser-known song) simply has nothing.</p>
-<p>With Tablurio, you paste the song’s YouTube, Spotify or Deezer link, pick your instrument, then <strong>tab or standard notation</strong> depending on what you read. You can follow the result while the song plays, and slow it down. It’s an automatic transcription, so always check busy passages by ear. Want to see it on an example? Read <a href="/en/learn/youtube-to-guitar-tabs">how to turn a YouTube song into guitar tabs</a>.</p>`],
+<p>With Tablurio, you paste the song’s YouTube, Spotify or Deezer link (or <a href="/en/mp3-to-sheet-music">upload its audio file</a>: MP3, WAV, M4A, FLAC), pick your instrument, then <strong>tab or standard notation</strong> depending on what you read. You can follow the result while the song plays, and slow it down. It’s an automatic transcription, so always check busy passages by ear. Want to see it on an example? Read <a href="/en/learn/youtube-to-guitar-tabs">how to turn a YouTube song into guitar tabs</a>.</p>`],
       ],
       faq: [
         ['Do I need to read music to play guitar?', 'No. Tab is enough to play most rock, pop and folk songs. Learning to read rhythm is still very useful, and it’s the part of music reading guitarists use the most.'],

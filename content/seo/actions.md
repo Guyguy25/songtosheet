@@ -38,3 +38,13 @@ Format : voir l'étape G du skill `tablurio-article-hebdo`.
 - Avant : non relevé (Search Console inaccessible ce jour) ; à reprendre depuis l'instantané du 21/12 dans `historique-seo.md`.
 - J14 (04/01/2027) : (à remplir) · J28 (18/01/2027) : (à remplir) · J60 (19/02/2027) : (à remplir). Ne pas retoucher avant J28.
 - Mesures arrivées à échéance ce jour : aucune (premières J14 le 29/12).
+
+## 2026-12-28 — Maillage interne — /en/mp3-to-sheet-music et /mp3-en-partition (liens depuis 2 guides FR + 2 guides EN)
+- Mot-clé principal (page cible) : audio to sheet music / mp3 to sheet music ; FR : mp3 en partition.
+- Intention : transactionnelle (page cible) ; guides sources : « YouTube en tablature » et « partition ou tablature » (lecteurs qui veulent jouer un morceau précis).
+- Score : 61/100 (détail : ICP 20, intention 15, demande 8, position 3, valeur 0, produit 10, effort 5). Intention 15 : le lien part d'un guide informationnel vers une page transactionnelle. Demande = volume externe estimé de la page cible (880/mois, audit OpenSEO du 14/12, non vérifié en live) ; Search Console inaccessible ; position non vérifiée = 3.
+- Pourquoi cette action plutôt qu'une autre : seul candidat ≥ 60 sans critère bloquant. O2 (générateur de tabs) bloqué faute de capture réelle (aucune valeur originale possible) ; #5 Songscription (56) et #7 tab introuvable (41) sous le seuil sans données Search Console ; O1 (56) touche l'accueil. Constat vérifié dans le HTML généré : aucun guide EN ne liait la page MP3 ailleurs que dans le pied de page.
+- Modifications : 1 phrase dans « Quelle méthode choisir ? » (FR/EN) du guide YouTube → tablature, et une parenthèse « ou importe son fichier audio » dans la dernière section de « Partition ou tablature » (FR/EN), avec lien vers la page MP3 de la langue. `updated: 2026-12-28` sur ces 2 articles (sitemap et dateModified). La page MP3 elle-même n'est pas modifiée (champ `tools` inchangé) pour ne pas fausser sa mesure J28 du 18/01/2027 ; les nouveaux liens entrants s'y ajoutent néanmoins : en tenir compte en lisant cette mesure.
+- Avant : non relevé (Search Console inaccessible ce jour : dépôt privé non attaché à la tâche planifiée).
+- J14 (11/01/2027) : (à remplir) · J28 (25/01/2027) : (à remplir) · J60 (26/02/2027) : (à remplir).
+- Mesures arrivées à échéance ce jour : aucune (J14 des actions du 15/12 le 29/12 → à remplir le 04/01).

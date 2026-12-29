@@ -48,3 +48,15 @@ test('Telemetry outage cannot block checkout',async()=>{
  const run=withOrigin(async()=>true,async()=>{throw Error();},user,{plan:'starter',learn:{id:'job',session}});
  assert.equal(await run('/checkout_configurations',{body:{metadata:{}}}),true);
 });
+test('Direct sale distinguishes prior play from opening, listening or playing after checkout',()=>{
+ const checkout={...event('checkout',6),membership:'mem',plan:'pro'};
+ const run=steps=>summarize({...data,since:new Date(5000),plans:{rows:[sale]}},[...steps,checkout]).people[0];
+ assert.equal(run([event('train',2)]).counts.directPlayed,1);
+ for(const step of [event('listen'),event('open'),event('challenge',7)]){
+   const r=run([step]);assert.equal(r.counts.direct,1);assert.equal(r.counts.directPlayed,undefined);
+ }
+});
+test('Previous window click can explain a later purchase without inflating period clicks',()=>{
+ const r=summarize({...data,since:new Date(5000),plans:{rows:[sale]}},[event('unlock')]).people[0];
+ assert.equal(r.counts.afterClick,1);assert.equal(r.counts.unlock,undefined);
+});

@@ -26,13 +26,18 @@
     return {url,provider,youtubeId};
   }
 
+  function blockedImport(platform){
+    try{window.tbTrack?.('social_import_error',{platform});}catch{}
+    throw new Error(`Les liens ${platform} seront disponibles à partir du 10 janvier.`);
+  }
+
   function parseForImport(value){
     const source=parse(value);
     const host=source?.url.hostname.replace(/\.$/,'');
     if(/(^|\.)tiktok\.com$/.test(host))
-      throw new Error('Les liens TikTok seront disponibles à partir du 10 janvier.');
+      blockedImport('TikTok');
     if(/(^|\.)(instagram\.com|instagr\.am)$/.test(host))
-      throw new Error('Les liens Instagram seront disponibles à partir du 10 janvier.');
+      blockedImport('Instagram');
     return source;
   }
 

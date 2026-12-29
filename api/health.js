@@ -50,7 +50,7 @@ async function collectRoute(req,res){
     const db=await database();
     // A script flooding the statistics is cut off; a real visitor sends a few reports a minute.
     if(!await allow(db,`collect:${clientIp(req)}`,120,60000)){res.statusCode=204;return res.end();}
-    const user=body?.step==='identify'?await authenticated(req):null;
+    const user=(body?.step==='identify'||body?.step==='social_import_error')?await authenticated(req):null;
     const result=await collect(db,req,body||{},user);
     res.statusCode=result.status;
     return res.end();
@@ -93,6 +93,9 @@ async function statsRoute(req,res){
   const days=Math.min(365,Math.max(1,Number.parseInt(req.query?.days,10)||30));
   const db=await database();
   const data=await stats(db,{days});
+  data.socialDemand=await require('../lib/social-demand').report(db,days).catch(error=>{
+    console.error('social import stats:',error.message);return null;
+  });
   // Mode Apprentissage : un incident ici ne doit pas priver l'admin des autres KPI.
   data.learn=await learnStats(db,new Date(Date.now()-days*86400000)).catch(()=>null);
   if(data.learn){

@@ -87,7 +87,7 @@
   <link rel="stylesheet" href="/assets/site-ui.css?v=7" />
   <link rel="stylesheet" href="/assets/account.css?v=10" />
   <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=20" />
-  <script src="/assets/audio-source.js?v=8" defer></script>
+  <script src="/assets/audio-source.js?v=9" defer></script>
   <script src="/backend/web/track-onboarding.js?v=37" defer></script>
   <link rel="stylesheet" href="/backend/web/score-player.css?v=32" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
@@ -1594,6 +1594,7 @@
       if(howMode==='link'){
         const value=$('how-link').value.trim();
         if(!value){howError('Colle un lien musical pour continuer, ou choisis « Importer un audio ».');return;}
+        window.SongToSheetAudioSource.parseForImport(value);
         await window.SongToSheetFlow.prepareSource({kind:'link',value});
         state.link=value;
         state.file=null;

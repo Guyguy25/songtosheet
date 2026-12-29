@@ -95,6 +95,10 @@ async function statsRoute(req,res){
   const data=await stats(db,{days});
   // Mode Apprentissage : un incident ici ne doit pas priver l'admin des autres KPI.
   data.learn=await learnStats(db,new Date(Date.now()-days*86400000)).catch(()=>null);
+  if(data.learn){
+    data.learn.detail=await require('../lib/game-events').report(db,data).catch(error=>{console.error('game stats',error.message);return null;});
+  }
+  for(const row of data.plans?.rows||[]){delete row.membership_id;delete row.learn_ref;}
   // Notes données au retour (pop-up « Combien tu notes ta génération ? »).
   const admins=new Set((await db.collection('users').find({role:'admin'},{projection:{_id:1}}).toArray()).map(u=>String(u._id)));
   data.ratings=await ratingStats(db,new Date(Date.now()-days*86400000),admins).catch(()=>null);

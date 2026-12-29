@@ -143,6 +143,13 @@
   function mount(root,{job,version,backHref}){
     const controller=new AbortController(),{signal}=controller;
     const src=sources(job,version);
+    const session=window.crypto?.randomUUID?.();
+    function track(event,extra={}){
+      if(!session)return;
+      fetch('/api/learn',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'event',id:job.id,version:src.version,session,event,...extra})}).catch(()=>{});
+    }
+    track('open');
     const guitar=job.instrument==='guitare';
     const previewEnd=job.preview_limit?Number(job.preview_duration||job.preview_limit):Infinity;
     const lockedRest=Number.isFinite(previewEnd)&&(job.excerpt||Number(job.duration)>previewEnd+.5);
@@ -166,7 +173,9 @@
         levels=Core.buildLevels(notes,xml?measureTimes(xml,bpm):[],{previewEnd});
         if(!levels.length){showError(t('Aucune note à apprendre dans ce relevé.'));return;}
         await loadProgress();
+        if(signal.aborted)return;
         renderMap();
+        track('map');
       }catch(error){if(!signal.aborted)showError(t('Le jeu ne peut pas charger ce morceau.'));}
     }
     async function loadProgress(){
@@ -176,6 +185,7 @@
       }catch{/* Sans progression enregistrée, la carte part de zéro. */}
     }
     function showError(message){
+      track('error');
       root.innerHTML=`<div class="learn-loading"><p>${esc(message)}</p><a class="learn-btn learn-btn-light" href="${esc(backHref)}">${t('Retour à la partition')}</a></div>`;
     }
 
@@ -243,7 +253,10 @@
         ${lock}
       </div></div>`;
       root.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>openLevel(levels[Number(b.dataset.level)])));
-      root.querySelector('[data-learn-unlock]')?.addEventListener('click',()=>{
+      const unlock=root.querySelector('[data-learn-unlock]');
+      if(unlock)unlock.learnFlow={session,id:job.id,version:src.version,track};
+      unlock?.addEventListener('click',()=>{
+        if(session){track('unlock');return;}
         fetch('/api/learn',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({action:'unlock',id:job.id,version:src.version})}).catch(()=>{});
       });
@@ -619,6 +632,7 @@
         if(!isAlive())return;
         cancelAnimationFrame(raf);silence();resetRun();
         mode=newMode;running=true;
+        track(newMode,{level:level.index,mic:!!micOn});
         const rate=newMode==='listen'?Core.LISTEN_SPEED:speed;
         songTime=level.start-(newMode==='train'?.8:LEAD);
         const ac=audioContext();
@@ -749,7 +763,7 @@
         let saved=null,failed=false;
         try{
           const r=await fetch('/api/learn',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({action:'result',id:job.id,version:src.version,level:level.index,boss:level.boss,notes:attacks.length,
+            body:JSON.stringify({action:'result',session,id:job.id,version:src.version,level:level.index,boss:level.boss,notes:attacks.length,
               accuracy,speed,mic:withMic,day:today(),end:level.end,total:levels.length})});
           if(r.ok)saved=await r.json();else failed=true;
         }catch{failed=true;}

@@ -2005,7 +2005,7 @@
   function learnScript(file){
     if(!learnScripts.has(file))learnScripts.set(file,new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='/backend/web/'+file+'?v=3';script.onload=resolve;
+      script.src='/backend/web/'+file+'?v=4';script.onload=resolve;
       script.onerror=()=>{learnScripts.delete(file);script.remove();reject(new Error('Jeu indisponible.'));};
       document.head.append(script);
     }));
@@ -2239,10 +2239,10 @@
     const pressed=link.closest('#pricing-view,#unlock-dialog')?.querySelector('[data-cycle][aria-pressed="true"]');
     return pressed?.dataset.cycle==='annual'?'annual':'monthly';
   }
-  async function startCheckout(plan,period,fallback){
+  async function startCheckout(plan,period,fallback,origin={}){
     try{
       window.tbTrack?.('checkout');
-      const {url}=await post('/api/billing',{action:'checkout',plan,period});
+      const {url}=await post('/api/billing',{action:'checkout',plan,period,...origin});
       sessionStorage.removeItem(checkoutKey);
       location.href=url;
     }catch(e){
@@ -2271,7 +2271,7 @@
       return;
     }
     link.setAttribute('aria-busy','true');
-    await startCheckout(plan,period,link.href);
+    await startCheckout(plan,period,link.href,gameCheckout(link,plan,period));
     link.removeAttribute('aria-busy');
   }
   const accountDate=value=>value?new Date(value).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'}):'';
@@ -2621,6 +2621,12 @@
   }
 
   let unlockTrigger;
+  function gameCheckout(link,plan,period){
+    const game=link.closest('#unlock-dialog')?.open&&unlockTrigger?.learnFlow;
+    if(!game)return {};
+    game.track('pay',{plan,period});
+    return {learn:{id:game.id,session:game.session}};
+  }
   let previewPromptTimer=null;
   let paywallSurveyContext=null,paywallSurveyEpoch=0;
   const surveyReasons=[["quality","La transcription n’est pas assez fidèle","The transcription is not accurate enough"],["price","Le prix est trop élevé","The price is too high"],["subscription","Je ne veux pas d’abonnement","I don't want a subscription"],["trust","Je doute de la qualité du morceau complet","I'm unsure about the quality of the full song"],["free","L’extrait gratuit me suffit","The free preview is enough"],["curiosity","Je voulais simplement tester l’outil","I was just trying the tool"],["other","Autre raison","Another reason"]];
@@ -2849,6 +2855,7 @@
     showUnlockStep(true);
     if(dialog.open){
       if(state.user?.id&&(state.user.plan||'free')==='free'&&state.activePage==='result'&&state.currentTrack?.preview_limit&&!state.currentTrack.song_purchase&&state.currentTrack.id===state.resultId)paywallSurveyContext={userId:state.user.id,jobId:state.resultId};
+      unlockTrigger?.learnFlow?.track('offers');
       window.tbTrack?.('pricing'); // les prix sont réellement affichés après une action volontaire
       fillUnlockStats(); // attribution A/B uniquement à ce stade
     }
@@ -2921,7 +2928,7 @@
       window.tbTrack?.('checkout');
       // La version de la carte où l'on a cliqué « Débloquer » : sa suite se lancera toute seule au retour.
       const variant=unlockTrigger?.isConnected?fullVariantFor(unlockTrigger):null;
-      const {url}=await post('/api/billing',{action:'checkout',plan:'song',preview,...(variant?{variant}:{})});
+      const {url}=await post('/api/billing',{action:'checkout',plan:'song',preview,...gameCheckout(link,'song','once'),...(variant?{variant}:{})});
       location.href=url;
     }catch(e){
       toast(e.message||'Le paiement n’a pas pu démarrer.',true);
@@ -3921,6 +3928,7 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
     });
     unlockDialog.addEventListener('close',()=>{
       if(unlockDialog.open)return;
+      unlockTrigger?.learnFlow?.track('close');
       if(unlockTrigger?.isConnected)unlockTrigger.focus({preventScroll:true});
       const ctx=unlockDialog.classList.contains('has-offers')?paywallSurveyContext:null;
       paywallSurveyContext=null;

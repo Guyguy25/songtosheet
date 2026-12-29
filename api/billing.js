@@ -13,6 +13,7 @@ const {fail}=require('../lib/authorization');
 const {verifyWebhook,entitlement}=require('../lib/billing');
 const store=require('../lib/billing-store');
 const songs=require('../lib/song-purchase');
+const game=require('../lib/game-events');
 
 const CHECKOUT_PLANS={
   starter:{monthly:'plan_IDC4CtmdcNpi7',annual:'plan_tSyrCMbVC4Tc5'},
@@ -63,6 +64,8 @@ async function webhook(req,res){
   }
   // Metadata set at checkout (the account id) is kept even if the API copy lacks it.
   const merged={...membership,metadata:{...(object?.metadata||{}),...(membership?.metadata||{})}};
+  // Signed callback only. Joining the ID does not itself count as a sale.
+  await game.link(db,merged).catch(()=>{});
   // One song bought once (4,99 €): recorded apart from the subscriptions.
   if(await songs.applySongMembership(db,merged,{whop:process.env.WHOP_API_KEY?store.whop:null})){
     await db.collection('billing_events').updateOne({_id:eventId},{$set:{processed:true,
@@ -81,8 +84,9 @@ async function webhook(req,res){
 
 async function checkout(req,res,user){
   const {plan,period}=req.body||{};
+  const whop=game.withOrigin(store.whop,database,user,req.body);
   if(plan==='song'){
-    const result=await songs.songCheckout(await database(),user,req.body?.preview,{whop:store.whop,variant:req.body?.variant});
+    const result=await songs.songCheckout(await database(),user,req.body?.preview,{whop,variant:req.body?.variant});
     return json(res,result.status,result.body);
   }
   // Lifetime is no longer sold to new customers (its cost per song is not yet known);
@@ -97,7 +101,7 @@ async function checkout(req,res,user){
     return json(res,409,{detail:plan===current?'Tu as déjà cette offre.':'Ton offre actuelle inclut déjà celle-ci.',reason:'already_included'});
   }
   const origin='https://tablurio.com';
-  const configuration=await store.whop('/checkout_configurations',{method:'POST',body:{
+  const configuration=await whop('/checkout_configurations',{method:'POST',body:{
     account_id:'biz_7EpgzhL8mQlG1B',mode:'payment',variant_id:planId,metadata:{user_id:String(user._id)},redirect_url:origin+'/app?abonnement=merci'}});
   const target=String(configuration?.purchase_url||'');
   let url=null;

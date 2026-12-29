@@ -27,6 +27,12 @@ h1{margin:6px 0 4px;font-size:clamp(28px,4vw,40px);letter-spacing:-.045em}
 .state{margin-top:24px;padding:28px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--muted)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
 .learn-kpis{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:0}
+.game-account{display:grid;grid-template-columns:minmax(0,32%) 1fr;gap:14px;padding:15px 0;border-top:1px solid #ebe8f1;overflow-wrap:anywhere}
+.game-account .client-link{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.game-account summary{cursor:pointer;font-weight:700;color:#5838ae}
+.game-step{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:10px}
+.game-step time{color:var(--muted)}
+@media(max-width:720px){.game-account{grid-template-columns:1fr}.game-account .client-link{display:block}}
 .learn-ret{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;min-width:0}
 .kpi span{display:block;font-size:12px;font-weight:750;color:var(--muted)}
@@ -248,6 +254,59 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
   }
 
   // Rétention du mode jeu : les joueurs reviennent-ils plus que les autres comptes ?
+  const gameLabels={noPlay:'Achat sans partie identifiée avant paiement',noPlayActivation:'Activation sans partie identifiée',open:'Ouverture',map:'Carte chargée',error:'Erreur de chargement',listen:'Écoute',train:'Entraînement',challenge:'Défi',won:'Niveau validé',failed:'Défi non validé',legacy:'Niveau validé (historique)',unlock:'Débloquer',offers:'Offres affichées',close:'Offres fermées',pay:'Clic Payer',checkout:'Demande de paiement',direct:'Vente depuis le jeu',after:'Achat après une partie',activation:'Activation après une partie'};
+  const gameFilters=[['all','Tous'],['open','Ouvertures'],['play','Joueurs'],['won','Niveaux validés'],['unlock','Débloquer'],['offers','Offres vues'],['pay','Clics Payer'],['direct','Ventes du jeu'],['after','Achats après jeu'],['activation','Activations'],['unlinked','Achats ou activations sans partie'],['old','Anciens clics'],['error','Erreurs']];
+  const gameCount=(r,key)=>key==='all'?1:key==='unlinked'?(r.counts.noPlay||r.counts.noPlayActivation):key==='old'?r.legacy:key==='play'?['train','challenge','won','failed','legacy'].some(k=>r.counts[k]):key==='won'?(r.counts.won||0)+(r.counts.legacy||0):r.counts[key]||0;
+  let gameFilter='all',gameQuery='';
+  function gameRows(){
+    const users=new Map(data.users.map(u=>[u.id,u]));
+    const people=data.learn.detail.people.filter(r=>{
+      const u=users.get(r.id);
+      return gameCount(r,gameFilter)&&u&&[u.email,u.pseudo,...r.history.map(h=>h.title)].join(' ').toLowerCase().includes(gameQuery.trim().toLowerCase());
+    });
+    const describe=h=>[gameLabels[h.event],h.level!=null?'niveau '+(h.level+1):'',h.mic?'micro':'',h.plan==='song'?'À l’unité':PLAN_LABEL[h.plan],({monthly:'mensuel',annual:'annuel'})[h.period],h.amount!=null?(h.event==='activation'||h.event==='noPlayActivation'?'≈ ':'')+money(h.amount):'',h.title,h.instrument].filter(Boolean).join(' · ');
+    return people.length?`<p>${num(people.length)} compte(s) · Clique sur le parcours pour afficher les étapes de la plus récente à la plus ancienne.</p>
+    ${people.map(r=>{
+      const u=users.get(r.id),c=r.counts;
+      return `<article class="game-account"><div><button type="button" class="client-link" data-client="${esc(r.id)}">${esc(u.email||u.pseudo)}</button>
+        <span class="line2">${esc(u.pseudo||'')} · ${esc(u.source)} · ${esc(u.device)} · ${num(r.songs)} morceau(x) · ${num(r.sessions)} session(s) suivie(s)</span></div>
+        <details><summary>${[gameCount(r,'play')?'A joué':'Jeu non confirmé',gameCount(r,'won')?gameCount(r,'won')+' validations':'',c.unlock?c.unlock+' clic(s) Débloquer':'',c.offers?'Offres vues':'',c.pay?'Payer cliqué':'',c.direct?'✓ Achat depuis le jeu':'',c.after?'Achat après jeu':'',c.activation?'Activation après jeu':'',c.noPlay?'Achat sans partie préalable identifiée':'',c.noPlayActivation?'Activation sans partie préalable identifiée':'',r.legacy?r.legacy+' ancien(s) clic(s) Débloquer sans date':''].filter(Boolean).join(' · ')}</summary>
+        ${r.history.map(h=>`<div class="game-step"><time>${esc(date(h.at))}</time><span>${esc(describe(h))}</span></div>`).join('')}
+        ${r.total>100?'<p>100 dernières étapes affichées.</p>':''}</details></article>`;
+    }).join('')}`:'<p>Aucun compte pour ce filtre sur la période.</p>';
+  }
+  function gameReport(d){
+    if(!d)return '<div class="state">Détail du jeu indisponible.</div>';
+    const count=k=>d.people.filter(r=>gameCount(r,k)).length;
+    const total=k=>d.people.reduce((n,r)=>n+gameCount(r,k),0);
+    const card=(k,label,hint)=>kpi(label,num(count(k)),hint);
+    return `<div class="kpis learn-ret">
+      ${card('open','Jeu ouvert',total('open')+' ouvertures · '+total('error')+' erreurs')}
+      ${card('play','Joueurs',count('train')+' en entraînement · '+count('challenge')+' en défi')}
+      ${card('won','Joueurs ayant réussi',total('won')+' validations · '+total('failed')+' défis non validés')}
+      ${card('unlock','Ont cliqué sur Débloquer',total('unlock')+' clics datés depuis le jeu')}
+      ${card('offers','Ont vu les offres',total('close')+' fermetures de fenêtre')}
+      ${card('pay','Ont cliqué sur Payer',total('pay')+' clics · '+total('checkout')+' demandes de paiement')}
+      ${kpi('Ventes depuis le jeu',money(d.revenue),total('direct')+' vente(s) · '+count('direct')+' acheteur(s)'+(d.unknown?' · montant incomplet':''),true)}
+      ${card('after','Autres acheteurs après jeu','Sous 7 jours · origine non prouvée')}
+    </div>
+    <div class="panel" style="margin-top:14px"><h2>Parcours des joueurs</h2>
+      <p><b>${num(d.songs)} morceau(x) avec niveau validé</b> · ${num(d.completions)} validations dont ${num(d.micWins)} au micro (${d.completions?pct(Math.round(100*d.micWins/d.completions)):'—'}).</p>
+      <p>Un joueur a lancé un entraînement ou un défi, ou enregistré un résultat. L’écoute seule ne compte pas. Une vente directe exige un paiement relié à la fenêtre du jeu sous 7 jours, hors renouvellements.</p>
+      <p>Avant le suivi détaillé, seuls les premiers niveaux validés et certains clics sont datés. L’absence de trace ne prouve pas l’absence de jeu. Les anciens clics cumulés des progressions mises à jour sur la période sont indiqués à part.</p>
+      ${d.whopUnavailable?'<p>Historique Whop indisponible. Les activations estimées sont exclues des ventes confirmées.</p>':''}
+      <div class="toolbar"><input id="game-query" type="search" aria-label="Rechercher un joueur ou un morceau" placeholder="E-mail, pseudo ou morceau" value="${esc(gameQuery)}">
+      <select id="game-filter" aria-label="Filtrer les parcours">${gameFilters.map(([k,label])=>`<option value="${k}" ${k===gameFilter?'selected':''}>${label} (${count(k)})</option>`).join('')}</select></div>
+      <div id="game-rows">${gameRows()}</div></div>`;
+  }
+  document.addEventListener('input',e=>{
+    if(e.target.id!=='game-query')return;
+    gameQuery=e.target.value;$('game-rows').innerHTML=gameRows();
+  });
+  document.addEventListener('change',e=>{
+    if(e.target.id!=='game-filter')return;
+    gameFilter=e.target.value;$('game-rows').innerHTML=gameRows();
+  });
   function learnRetention(r){
     const cell=(m,key)=>m[key+'_cohort']?pct(m[key]):'—';
     const vs=(key)=>`${num(r.players[key+'_back'])} sur ${num(r.players[key+'_cohort'])} joueurs · autres comptes : ${cell(r.others,key)} (${num(r.others[key+'_back'])} sur ${num(r.others[key+'_cohort'])})`;
@@ -851,13 +910,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
         <div class="panel" id="breakdown">${breakdown()}</div></section>
       <section class="section" id="jeu"><div class="section-head"><h2>Mode jeu</h2><p>Joueurs et niveaux terminés sur la période.</p></div>
         ${data.learn?`
-          <div class="kpis learn-kpis">
-            ${kpi('Joueurs',num(data.learn.players),'Comptes ayant terminé au moins un niveau')}
-            ${kpi('Niveaux terminés',num(data.learn.levels_done),'Avec étoiles ou validés sans micro')}
-            ${kpi('Morceaux joués',num(data.learn.songs),'Morceaux ouverts en mode jeu avec un niveau terminé')}
-            ${kpi('Part au micro',pct(Math.round(data.learn.mic_share*100)),'Niveaux réussis en jouant au micro')}
-            ${kpi('Clics « Débloquer »',num(data.learn.unlock_clicks),'Depuis la carte du jeu (comptes gratuits)',true)}
-          </div>
+          ${gameReport(data.learn.detail)}
           ${data.learn.retention?learnRetention(data.learn.retention):''}`:'<div class="state">Pas encore de donnée.</div>'}</section>
       <section class="section" id="liens"><div class="section-head"><h2>Liens à suivre</h2><p>Mets ces liens dans ta bio ou sous tes vidéos pour savoir lesquelles ramènent du monde.</p></div><div class="panel">${links()}</div></section>`;
     $('nav-users').textContent=num((data.users||[]).length);

@@ -8,6 +8,8 @@ Objectif : des clients payants venus du SEO. Pas de pages, d'impressions ou de t
 2. ✅ Instantané Search Console gratuit en service depuis le 15/12 (dépôt privé `Guyguy25/tablurio-seo-data`, chaque lundi 5 h 40, accès OAuth lecture seule : voir `README-gsc.md`).
 3. ✅ Agent du 21/12 : O4 fait (« audio to sheet music » sur `/en/mp3-to-sheet-music`, 71/100). Search Console non lue : le dépôt privé `tablurio-seo-data` n'est pas attaché à la tâche planifiée (à corriger par Tanguy).
 4. Agent du 28/12 : candidats : O5 (maillage vers la page MP3, 63), O2 si les captures sont fournies (71), #7 trouver une tab introuvable. Ne pas retoucher `/en/mp3-to-sheet-music` avant le 18/01/2027. Les J14 des actions du 15/12 (échéance 29/12) se remplissent à l’exécution du 04/01.
+5. ✅ 29/12 (hors agent, demande de Tanguy) : `/apprendre/songsterr-vs-tablurio` + `/en/learn/songsterr-vs-tablurio` (remplace `alternative-songsterr` / `songsterr-alternative`, redirigées en 301) et `/apprendre/tablature-introuvable` + `/en/learn/make-tabs-for-any-song` (backlog #7). Ne pas retoucher ces 4 pages avant le 26/01/2027 (J28), sauf erreur factuelle. Liste des intentions couvertes : `content/editorial/calendrier.md`.
+6. ⚠️ `main` a 10 tests en échec qui ne viennent pas du SEO (8 × `result-controls`, `score-meter`, copies `outils/app/*.html` non régénérées) : c'est ce qui bloque le merge automatique de la PR #149 (agent du 28/12).
 
 ## Diagnostic de la baisse du 8 décembre
 - **Aucune régression technique introduite entre le 5 et le 9 décembre.** Les seuls commits sur les pages SEO dans cette période (8/12 : prix 4,99 €, retrait du Lifetime, traduction du paiement) ont modifié le JSON-LD et des textes d'offres, pas les titres, canonicals, robots ou hreflang.

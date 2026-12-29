@@ -257,3 +257,24 @@ test('revenus par date de paiement, indépendamment des visites et sans mensuali
   assert.equal(p.month.rows[0].revenue,271.19);
   assert.equal(periodsOf([],new Date('2026-12-28'),null,[],[sale(27,19)]).day.rows[0].revenue,19);
 });
+
+test('un achat tardif compte parmi les acheteurs, sans gonfler le taux de conversion des nouvelles inscriptions',()=>{
+  const now=new Date('2026-12-29T22:00:00Z'),since=new Date(now.getTime()-86400000);
+  const old={_id:'old',created_at:new Date('2026-12-28T00:16:00Z')};
+  const fresh={_id:'fresh',created_at:new Date('2026-12-29T17:54:00Z')};
+  const users=[old,fresh];
+  const visitors=[{user_id:'fresh',first_seen:new Date('2026-12-29T17:48:00Z'),human:true,source:'google',steps:{pricing:1}}];
+  const planRows=[{user_id:'old',paid_at:new Date('2026-12-29T16:02:00Z'),amount:78},{user_id:'fresh',paid_at:new Date('2026-12-29T20:08:00Z'),amount:78},
+    {user_id:'old',paid_at:new Date('2026-12-27T16:00:00Z'),amount:10},{user_id:'unknown',paid_at:now,amount:10},{user_id:'old',paid_at:new Date('2026-12-30T00:00:00Z'),amount:10}];
+  const ctx={userById:new Map(users.map(u=>[u._id,u])),jobsOf:new Map(),paying:()=>true,planRows,songRows:[]};
+  const settings={channelOf,users,now,since,signups:[fresh]};
+  const t=tunnel(visitors,ctx,settings);
+  assert.equal(t.all.paid,1);
+  assert.deepEqual(t.paid_users,['fresh']);
+  assert.deepEqual(t.payment_activity.buyer_users,['old','fresh']);
+  assert.deepEqual(t.payment_activity.older_buyer_users,['old']);
+  assert.equal(t.payment_activity.payments,2);
+  const repeat=tunnel(visitors,{...ctx,songRows:[{user_id:'fresh',paid_at:now,amount:4.99}]},settings);
+  assert.equal(repeat.payment_activity.payments,3);
+  assert.equal(repeat.payment_activity.buyer_users.length,2);
+});

@@ -1,6 +1,6 @@
 # Backlog SEO Tablurio (priorisé, dédupliqué)
 
-Mis à jour le 2026-12-21 (agent hebdo) ; créé le 2026-12-15 à partir de l'audit OpenSEO (14/12), des pages existantes et de la Search Console.
+Mis à jour le 2026-12-28 (agent hebdo) ; créé le 2026-12-15 à partir de l'audit OpenSEO (14/12), des pages existantes et de la Search Console.
 Ce n'est **pas** une autorisation de créer ces pages : chaque lundi, l'agent score 3 à 5 candidats (`scoring.md`) et n'en traite qu'un.
 Statuts : `à scorer`, `prêt` (scoré ≥ 60), `en cours`, `fait AAAA-MM-JJ`, `bloqué (raison)`, `fusionné → X`.
 
@@ -9,10 +9,10 @@ Statuts : `à scorer`, `prêt` (scoré ≥ 60), `en cours`, `fait AAAA-MM-JJ`, `
 | # | Action | Page | Pourquoi | Statut |
 |---|---|---|---|---|
 | O1 | Différencier l'accueil EN et le générateur de tabs | `/en` vs `/en/guitar-tab-generator` | Les deux apparaissent sur « ai tab generator » / « tab generator ». L'accueil vise « AI Sheet Music & Guitar Tab Generator » : le recentrer sur la marque + « sheet music & tabs from any song », et laisser « guitar tab generator » à la page dédiée (ancres internes comprises). | à scorer après la core update (56/100 le 21/12 : touche l'accueil, effort/risque 0) |
-| O2 | Renforcer `/en/guitar-tab-generator` | `/en/guitar-tab-generator` | « guitar tab generator » 3 600/mois (KD 3, non vérifié en live), « ai guitar tab generator » 390, « audio to guitar tab » 110. Ajouter : exemple réel (capture riff + tab générée), sources acceptées dont MP3, limites réelles, différence génération / tab écrite à la main, CTA de génération directe. | prêt sous réserve (71/100 le 21/12) : attend 2–3 captures réelles de Tanguy (riff → tab) ; sans capture, valeur originale 0 |
+| O2 | Renforcer `/en/guitar-tab-generator` | `/en/guitar-tab-generator` | « guitar tab generator » 3 600/mois (KD 3, non vérifié en live), « ai guitar tab generator » 390, « audio to guitar tab » 110. Ajouter : exemple réel (capture riff + tab générée), sources acceptées dont MP3, limites réelles, différence génération / tab écrite à la main, CTA de génération directe. | prêt sous réserve (71/100 le 21/12) : attend 2–3 captures réelles de Tanguy (riff → tab) ; sans capture, valeur originale 0 → bloqué le 28/12 (toujours aucune capture) |
 | O3 | Preuves sur `/en/youtube-to-sheet-music` | `/en/youtube-to-sheet-music` | Meilleure page commerciale (position ~13 stable). Titre et description rendus honnêtes le 15/12 (« Free Preview »). Prochaine étape : un exemple avant/après réel (guitare et piano), sans réécrire la page. Attendre J28 (12/01/2027) avant de retoucher. | en cours (titre fait 2026-12-15) |
 | O4 | « Audio to sheet music » sur la page MP3 | `/en/mp3-to-sheet-music` | « audio to sheet music » 880/mois (KD 26). La page parle de MP3/WAV/M4A : élargir titre et intro à « audio » sans créer de nouvelle page. | fait 2026-12-21 (title, meta, H1, intro, 1 FAQ ; J28 le 18/01/2027) |
-| O5 | Lien vers la page MP3 dans le bloc « Every way to get your notes » des guides EN | guides `/en/learn/*` | Le bloc d'outils des guides ne liste pas `/en/mp3-to-sheet-music`. | prêt (63/100 le 21/12) |
+| O5 | Lien vers la page MP3 dans le bloc « Every way to get your notes » des guides EN | guides `/en/learn/*` | Le bloc d'outils des guides ne liste pas `/en/mp3-to-sheet-music`. | fait 2026-12-28 (61/100) : liens contextuels depuis les guides YouTube → tablature et partition ou tablature (FR + EN) ; les autres guides EN ont moins de 28 jours ou sont des comparatifs modifiés le 15/12, à relier après le 12/01/2027 si J14 positif |
 | O6 | Comparatif Songsterr à jour | `/apprendre/alternative-songsterr`, `/en/learn/songsterr-alternative` | Songsterr AI (YouTube/audio, Plus 9,99 $, 50 transcriptions) n'était pas mentionné. | fait 2026-12-15 |
 
 ## 2. Nouvelles pages candidates (dédupliquées)
@@ -23,9 +23,9 @@ Statuts : `à scorer`, `prêt` (scoré ≥ 60), `en cours`, `fait AAAA-MM-JJ`, `
 | 2 | YouTube to Guitar Tabs (page outil) | `/en/youtube-to-guitar-tabs` | Le guide `/en/learn/youtube-to-guitar-tabs` existe. « youtube to tabs » ressort déjà sur `/en/youtube-to-sheet-music` (pos. ~9). D'abord optimiser le guide (CTA vers l'outil, exemple réel) ; page outil seulement si la Search Console montre une intention transactionnelle que le guide ne capte pas. | fusionné → optimiser le guide |
 | 3 | MP3 en tablature | `/mp3-en-tablature` | FR : aucune demande mesurée. Attendre que #1 prouve l'intérêt en EN. | à scorer plus tard |
 | 4 | YouTube en tablature | `/youtube-en-tablature` | Le guide FR `transformer-video-youtube-en-tablature` et `/tablature-guitare` couvrent l'intention. | fusionné → guide FR |
-| 5 | Songscription Alternative | `/en/learn/songscription-alternative` | Songscription est n°1 sur nos requêtes principales : ceux qui le comparent sont l'ICP. Vérifier ses offres le jour même (les sources tierces se contredisent sur ses prix). | à scorer |
+| 5 | Songscription Alternative | `/en/learn/songscription-alternative` | Songscription est n°1 sur nos requêtes principales : ceux qui le comparent sont l'ICP. Vérifier ses offres le jour même (les sources tierces se contredisent sur ses prix). | à scorer (56/100 le 28/12 sans Search Console) |
 | 6 | Ultimate Guitar Alternative | `/en/learn/ultimate-guitar-alternative` | 50/mois, KD 12. Intention « bibliothèque » : angle « quand la tab n'est pas sur UG ». Proche de #7. | à scorer |
-| 7 | Trouver une tab introuvable / How to Find Tabs for Any Song | `/apprendre/trouver-tablature-introuvable` + `/en/learn/find-tabs-for-any-song` | #7 et #14 fusionnés : une seule page bilingue. Intention très ICP. Déjà en tête de « À faire » dans le calendrier. | à scorer |
+| 7 | Trouver une tab introuvable / How to Find Tabs for Any Song | `/apprendre/trouver-tablature-introuvable` + `/en/learn/find-tabs-for-any-song` | #7 et #14 fusionnés : une seule page bilingue. Intention très ICP. Déjà en tête de « À faire » dans le calendrier. | à scorer (41/100 le 28/12 : demande inconnue, informationnel, pas de test réel possible) |
 | 8 | Spotify to Guitar Tabs | `/en/spotify-to-guitar-tabs` | `/en/spotify-to-sheet-music` existe ; demande inconnue. | à scorer plus tard |
 | 9 | Guitar Riff to Tab | `/en/learn/guitar-riff-to-tab` | Proche de #15. Fusion possible « riff ou solo ». | à scorer |
 | 10 | Vocal to Sheet Music | `/en/vocal-to-sheet-music` | 20/mois. Faible demande. | à scorer plus tard |

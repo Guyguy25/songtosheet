@@ -1,13 +1,14 @@
 # SEO Tablurio — suivi du chantier
 
-Fichier de reprise : permet de continuer sans refaire l'analyse. Dernière mise à jour : 2026-12-21 (agent hebdo, branche `seo/2026-12-21-audio-to-sheet-music`).
+Fichier de reprise : permet de continuer sans refaire l'analyse. Dernière mise à jour : 2026-12-28 (agent hebdo, branche `seo/2026-12-28-maillage-audio`).
 Objectif : des clients payants venus du SEO. Pas de pages, d'impressions ou de trafic qui ne convertit pas.
 
 ## Prochaine action
 1. ✅ PR #140 mergée et vérifiée en production le 15/12.
 2. ✅ Instantané Search Console gratuit en service depuis le 15/12 (dépôt privé `Guyguy25/tablurio-seo-data`, chaque lundi 5 h 40, accès OAuth lecture seule : voir `README-gsc.md`).
 3. ✅ Agent du 21/12 : O4 fait (« audio to sheet music » sur `/en/mp3-to-sheet-music`, 71/100). Search Console non lue : le dépôt privé `tablurio-seo-data` n'est pas attaché à la tâche planifiée (à corriger par Tanguy).
-4. Agent du 28/12 : candidats : O5 (maillage vers la page MP3, 63), O2 si les captures sont fournies (71), #7 trouver une tab introuvable. Ne pas retoucher `/en/mp3-to-sheet-music` avant le 18/01/2027. Les J14 des actions du 15/12 (échéance 29/12) se remplissent à l’exécution du 04/01.
+4. ✅ Agent du 28/12 : O5 fait (liens vers les pages MP3 depuis 2 guides FR + 2 EN, 61/100). Search Console toujours non lue (dépôt privé non attaché à la tâche planifiée : Tanguy doit l'ajouter aux dépôts de la tâche). PR laissée ouverte : 9 tests échouent déjà sur main (8 `result-controls`, 1 copies `outils/app` pas à jour avec `index.html`), sans lien avec le SEO.
+5. Agent du 04/01 : remplir les J14 des actions du 15/12 et du 21/12 (si Search Console accessible). Candidats : O2 si captures fournies (71), #5 Songscription si la Search Console montre de la demande, O1 après la core update. Ne pas retoucher `/en/mp3-to-sheet-music` avant le 18/01/2027, ni les guides YouTube → tablature et partition ou tablature avant le 25/01/2027.
 
 ## Diagnostic de la baisse du 8 décembre
 - **Aucune régression technique introduite entre le 5 et le 9 décembre.** Les seuls commits sur les pages SEO dans cette période (8/12 : prix 4,99 €, retrait du Lifetime, traduction du paiement) ont modifié le JSON-LD et des textes d'offres, pas les titres, canonicals, robots ou hreflang.

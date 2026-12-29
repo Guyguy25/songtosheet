@@ -38,3 +38,22 @@ Format : voir l'étape G du skill `tablurio-article-hebdo`.
 - Avant : non relevé (Search Console inaccessible ce jour) ; à reprendre depuis l'instantané du 21/12 dans `historique-seo.md`.
 - J14 (04/01/2027) : (à remplir) · J28 (18/01/2027) : (à remplir) · J60 (19/02/2027) : (à remplir). Ne pas retoucher avant J28.
 - Mesures arrivées à échéance ce jour : aucune (premières J14 le 29/12).
+
+## 2026-12-29 — Création (remplacement + nouvelle page) — /apprendre/songsterr-vs-tablurio, /en/learn/songsterr-vs-tablurio (hors agent, demande de Tanguy)
+- Mot-clé principal : songsterr vs tablurio / songsterr ou tablurio ; secondaires : alternative songsterr, songsterr IA, transcription songsterr.
+- Intention : comparaison d'outils, commerciale (visiteurs qui connaissent déjà Songsterr et découvrent Tablurio sur TikTok / Instagram : ~90 % des commentaires citant un concurrent citent Songsterr, d'après Tanguy).
+- Score indicatif : 61/100 (ICP 20, intention 15, demande 3 : aucune requête « songsterr » en Search Console sur la fenêtre du 12–25/12, signal social seulement ; position 3 ; valeur 5 : comparatif vérifié le jour même ; produit 10 ; effort 5). Action décidée par Tanguy, hors grille hebdo.
+- Pourquoi une nouvelle URL plutôt qu'une seconde page : l'ancien comparatif visait déjà « Songsterr ou Tablurio ». Deux pages auraient cannibalisé ; l'ancien contenu était en partie faux (Songsterr transcrit aussi piano, voix et partitions, app en français, export MusicXML). Fusion : nouvelle URL alignée sur la requête, redirections 301 depuis `/apprendre/alternative-songsterr` et `/en/learn/songsterr-alternative` (2 impressions sur 14 jours, rien à perdre).
+- Modifications : nouvel article FR/EN (tableau daté du 29/12/2026, points forts de Songsterr, vrais avantages de Tablurio : liens Spotify/Deezer, achat d'un seul morceau, plusieurs versions comparées, mode Apprendre) ; ancienne entrée retirée de `dev/articles.mjs` ; `EN_LINKS` mis à jour ; redirections dans `vercel.json`.
+- Avant : `/apprendre/alternative-songsterr` 2 impressions, position 7, 0 clic (12–25/12).
+- J14 (12/01/2027) : (à remplir) · J28 (26/01/2027) : (à remplir) · J60 (27/02/2027) : (à remplir). Vérifier aussi dans l'admin (Tunnel → Pages SEO) si la page amène des générations et des paiements.
+
+## 2026-12-29 — Création — /apprendre/tablature-introuvable, /en/learn/make-tabs-for-any-song (hors agent, demande de Tanguy)
+- Mot-clé principal : tablature introuvable / créer une tablature d'une chanson ; EN : how to make guitar tabs for a song, tabs for a song not online ; secondaires : faire la tab d'une chanson, logiciel gratuit tablature.
+- Intention : informationnelle à forte intention produit (la tab n'existe pas → il faut la créer), alimente `/tablature-guitare` et `/en/guitar-tab-generator`.
+- Score indicatif : 51/100 (ICP 20, intention 5, demande 0 : inconnue, position 3, valeur 5 : exemple original « générer puis corriger », produit 10, effort 3 → plafonné par l'absence de demande mesurée). L'agent l'avait noté 41 le 28/12 ; publié à la demande de Tanguy (questions répétées en commentaires).
+- Déduplication : distinct de `transformer-video-youtube-en-tablature` (source YouTube uniquement, 3 méthodes) et de `relever-un-morceau-a-l-oreille` (méthode à l'oreille) : cette page part de la recherche infructueuse, couvre toutes les sources (Spotify, Deezer, fichier, propre enregistrement) et la correction d'une tab générée ; elle renvoie vers les deux guides au lieu de les répéter. Backlog #7, #11, #14 couverts.
+- Modifications : nouvel article FR/EN ; liens entrants : bloc « guides » de `/tablature-guitare` et `/en/guitar-tab-generator`, hubs, comparatif Songsterr. Page MP3 volontairement non liée (J28 le 18/01/2027).
+- Avant : page inexistante.
+- J14 (12/01/2027) : (à remplir) · J28 (26/01/2027) : (à remplir) · J60 (27/02/2027) : (à remplir).
+

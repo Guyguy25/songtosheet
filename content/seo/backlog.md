@@ -13,7 +13,7 @@ Statuts : `à scorer`, `prêt` (scoré ≥ 60), `en cours`, `fait AAAA-MM-JJ`, `
 | O3 | Preuves sur `/en/youtube-to-sheet-music` | `/en/youtube-to-sheet-music` | Meilleure page commerciale (position ~13 stable). Titre et description rendus honnêtes le 15/12 (« Free Preview »). Prochaine étape : un exemple avant/après réel (guitare et piano), sans réécrire la page. Attendre J28 (12/01/2027) avant de retoucher. | en cours (titre fait 2026-12-15) |
 | O4 | « Audio to sheet music » sur la page MP3 | `/en/mp3-to-sheet-music` | « audio to sheet music » 880/mois (KD 26). La page parle de MP3/WAV/M4A : élargir titre et intro à « audio » sans créer de nouvelle page. | fait 2026-12-21 (title, meta, H1, intro, 1 FAQ ; J28 le 18/01/2027) |
 | O5 | Lien vers la page MP3 dans le bloc « Every way to get your notes » des guides EN | guides `/en/learn/*` | Le bloc d'outils des guides ne liste pas `/en/mp3-to-sheet-music`. | prêt (63/100 le 21/12) |
-| O6 | Comparatif Songsterr à jour | `/apprendre/alternative-songsterr`, `/en/learn/songsterr-alternative` | Songsterr AI (YouTube/audio, Plus 9,99 $, 50 transcriptions) n'était pas mentionné. | fait 2026-12-15 |
+| O6 | Comparatif Songsterr à jour | `/apprendre/songsterr-vs-tablurio`, `/en/learn/songsterr-vs-tablurio` | Songsterr AI (YouTube/audio, piano, voix, partitions, Plus 9,99 $, 50 transcriptions) ; app en français. Ancienne URL `alternative-songsterr` redirigée en 301. | fait 2026-12-15, refait 2026-12-29 (nouvelle URL ; J28 le 26/01/2027) |
 
 ## 2. Nouvelles pages candidates (dédupliquées)
 
@@ -24,12 +24,12 @@ Statuts : `à scorer`, `prêt` (scoré ≥ 60), `en cours`, `fait AAAA-MM-JJ`, `
 | 3 | MP3 en tablature | `/mp3-en-tablature` | FR : aucune demande mesurée. Attendre que #1 prouve l'intérêt en EN. | à scorer plus tard |
 | 4 | YouTube en tablature | `/youtube-en-tablature` | Le guide FR `transformer-video-youtube-en-tablature` et `/tablature-guitare` couvrent l'intention. | fusionné → guide FR |
 | 5 | Songscription Alternative | `/en/learn/songscription-alternative` | Songscription est n°1 sur nos requêtes principales : ceux qui le comparent sont l'ICP. Vérifier ses offres le jour même (les sources tierces se contredisent sur ses prix). | à scorer |
-| 6 | Ultimate Guitar Alternative | `/en/learn/ultimate-guitar-alternative` | 50/mois, KD 12. Intention « bibliothèque » : angle « quand la tab n'est pas sur UG ». Proche de #7. | à scorer |
-| 7 | Trouver une tab introuvable / How to Find Tabs for Any Song | `/apprendre/trouver-tablature-introuvable` + `/en/learn/find-tabs-for-any-song` | #7 et #14 fusionnés : une seule page bilingue. Intention très ICP. Déjà en tête de « À faire » dans le calendrier. | à scorer |
+| 6 | Ultimate Guitar Alternative | `/en/learn/ultimate-guitar-alternative` | 50/mois, KD 12. Intention « bibliothèque » : angle « quand la tab n'est pas sur UG ». Proche de #7. | à scorer seulement si la Search Console montre des requêtes « ultimate guitar » distinctes de #7 (sinon cannibalisation avec `/en/learn/make-tabs-for-any-song`) |
+| 7 | Trouver une tab introuvable / How to Find Tabs for Any Song | `/apprendre/tablature-introuvable` + `/en/learn/make-tabs-for-any-song` | #7, #11 (section « ton propre enregistrement ») et #14 couverts. Publié à la demande de Tanguy (commentaires TikTok/Instagram) malgré un score agent de 41 le 28/12. | fait 2026-12-29 (J28 le 26/01/2027) |
 | 8 | Spotify to Guitar Tabs | `/en/spotify-to-guitar-tabs` | `/en/spotify-to-sheet-music` existe ; demande inconnue. | à scorer plus tard |
 | 9 | Guitar Riff to Tab | `/en/learn/guitar-riff-to-tab` | Proche de #15. Fusion possible « riff ou solo ». | à scorer |
 | 10 | Vocal to Sheet Music | `/en/vocal-to-sheet-music` | 20/mois. Faible demande. | à scorer plus tard |
-| 11 | Transcribe a Live Recording | `/en/learn/transcribe-live-recording` | Très ICP, demande inconnue. Peut devenir une section de #7. | à scorer plus tard |
+| 11 | Transcribe a Live Recording | `/en/learn/transcribe-live-recording` | Très ICP, demande inconnue. Peut devenir une section de #7. | fusionné → #7 (section fichier audio / propre enregistrement) |
 | 12 | Alternative à Songscription (FR) | `/apprendre/alternative-songscription` | Version FR de #5, faite en même temps si #5 est retenu. | fusionné → #5 |
 | 13 | Alternative à Ultimate Guitar (FR) | `/apprendre/alternative-ultimate-guitar` | Version FR de #6. | fusionné → #6 |
 | 14 | Trouver une tablature introuvable | — | voir #7 | fusionné → #7 |

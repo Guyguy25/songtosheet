@@ -63,7 +63,7 @@ Site en HTML statique généré.
 
 ## Étape E — Produire
 
-Avant toute création, vérifie et écris dans la PR : page inexistante (grep des slugs et titres), intention distincte de chaque page proche, absence de cannibalisation (requêtes partagées dans `gsc/latest.md`), fonctionnalité réellement disponible (instruments : guitare, piano, voix ; basse en bêta ; sources : YouTube, Spotify, Deezer, fichier audio), et s'il vaut mieux enrichir une page existante.
+Avant toute création, vérifie et écris dans la PR : page inexistante (grep des slugs et titres, et tableau « Intentions déjà couvertes » de `content/editorial/calendrier.md` : une intention qui y figure ne justifie jamais une nouvelle page), intention distincte de chaque page proche, absence de cannibalisation (requêtes partagées dans `gsc/latest.md`), fonctionnalité réellement disponible (instruments : guitare, piano, voix ; basse en bêta ; sources : YouTube, Spotify, Deezer, fichier audio), et s'il vaut mieux enrichir une page existante.
 
 Recherche, seulement si l'action la demande : `seo-content-brief` (top 5 Google du marché ciblé), `seo-competitor-pages` pour un comparatif. **Toute affirmation sur un concurrent se vérifie sur son site le jour même** et la page indique la date de vérification. Ne dis jamais qu'un concurrent n'a pas une fonctionnalité sans l'avoir vérifié ; dis aussi où il est meilleur.
 

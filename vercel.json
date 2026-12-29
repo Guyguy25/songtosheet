@@ -253,16 +253,16 @@
       "destination": "/outils/blog/apprendre/alternative-klangio.html"
     },
     {
-      "source": "/apprendre/alternative-songsterr",
-      "destination": "/outils/blog/apprendre/alternative-songsterr.html"
+      "source": "/apprendre/songsterr-vs-tablurio",
+      "destination": "/outils/blog/apprendre/songsterr-vs-tablurio.html"
     },
     {
       "source": "/en/learn/klangio-alternative",
       "destination": "/outils/blog/en/learn/klangio-alternative.html"
     },
     {
-      "source": "/en/learn/songsterr-alternative",
-      "destination": "/outils/blog/en/learn/songsterr-alternative.html"
+      "source": "/en/learn/songsterr-vs-tablurio",
+      "destination": "/outils/blog/en/learn/songsterr-vs-tablurio.html"
     },
     {
       "source": "/apprendre/partition-ou-tablature",
@@ -287,6 +287,14 @@
     {
       "source": "/en/learn/learn-songs-by-ear",
       "destination": "/outils/blog/en/learn/learn-songs-by-ear.html"
+    },
+    {
+      "source": "/apprendre/tablature-introuvable",
+      "destination": "/outils/blog/apprendre/tablature-introuvable.html"
+    },
+    {
+      "source": "/en/learn/make-tabs-for-any-song",
+      "destination": "/outils/blog/en/learn/make-tabs-for-any-song.html"
     }
   ],
   "headers": [
@@ -488,6 +496,26 @@
       "source": "/outils/info/:path*",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/apprendre/alternative-songsterr",
+      "destination": "/apprendre/songsterr-vs-tablurio",
+      "permanent": true
+    },
+    {
+      "source": "/en/learn/songsterr-alternative",
+      "destination": "/en/learn/songsterr-vs-tablurio",
+      "permanent": true
+    },
+    {
+      "source": "/outils/blog/apprendre/alternative-songsterr.html",
+      "destination": "/apprendre/songsterr-vs-tablurio",
+      "permanent": true
+    },
+    {
+      "source": "/outils/blog/en/learn/songsterr-alternative.html",
+      "destination": "/en/learn/songsterr-vs-tablurio",
+      "permanent": true
     }
   ]
 }

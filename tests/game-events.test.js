@@ -38,6 +38,12 @@ test('Unit sale via game, activation estimate separate, old progress kept withou
  assert.equal(d.revenue,4.99);assert.equal(d.people[0].counts.activation,1);
  assert.equal(d.people[0].counts.legacy,undefined);assert.equal(d.people[0].legacy,2);
 });
+test('Legacy single unlock followed by a purchase is not a direct sale or proof of play',()=>{
+ const d=summarize({...data,sales:[{id:'song',user_id:'a',paid_at:new Date(10000),amount:4.99}]},[],
+ [{user_id:'a',job_id:'job',levels:{},unlock_clicks:1,created_at:new Date(1000),updated_at:new Date(1000)}]);
+ assert.equal(d.revenue,0);assert.equal(d.people[0].counts.afterClick,1);
+ assert.equal(d.people[0].counts.noPlay,1);assert.equal(d.people[0].history[0].delay,9);
+});
 test('Telemetry outage cannot block checkout',async()=>{
  const run=withOrigin(async()=>true,async()=>{throw Error();},user,{plan:'starter',learn:{id:'job',session}});
  assert.equal(await run('/checkout_configurations',{body:{metadata:{}}}),true);

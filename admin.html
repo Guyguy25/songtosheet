@@ -255,7 +255,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
 
   // Rétention du mode jeu : les joueurs reviennent-ils plus que les autres comptes ?
   const gameLabels={noPlay:'Achat sans partie identifiée avant paiement',noPlayActivation:'Activation sans partie identifiée',open:'Ouverture',map:'Carte chargée',error:'Erreur de chargement',listen:'Écoute',train:'Entraînement',challenge:'Défi',won:'Niveau validé',failed:'Défi non validé',legacy:'Niveau validé (historique)',unlock:'Débloquer',offers:'Offres affichées',close:'Offres fermées',pay:'Clic Payer',checkout:'Demande de paiement',direct:'Vente depuis le jeu',after:'Achat après une partie',activation:'Activation après une partie'};
-  const gameFilters=[['all','Tous'],['open','Ouvertures'],['play','Joueurs'],['won','Niveaux validés'],['unlock','Débloquer'],['offers','Offres vues'],['pay','Clics Payer'],['direct','Ventes du jeu'],['after','Achats après jeu'],['activation','Activations'],['unlinked','Achats ou activations sans partie'],['old','Anciens clics'],['error','Erreurs']];
+  const gameFilters=[['all','Tous'],['open','Ouvertures'],['play','Joueurs'],['won','Niveaux validés'],['unlock','Débloquer'],['offers','Offres vues'],['pay','Clics Payer'],['direct','Ventes du jeu'],['afterClick','Achats après Débloquer'],['after','Achats après jeu'],['activation','Activations'],['unlinked','Achats ou activations sans partie'],['old','Anciens clics'],['error','Erreurs']];
   const gameCount=(r,key)=>key==='all'?1:key==='unlinked'?(r.counts.noPlay||r.counts.noPlayActivation):key==='old'?r.legacy:key==='play'?['train','challenge','won','failed','legacy'].some(k=>r.counts[k]):key==='won'?(r.counts.won||0)+(r.counts.legacy||0):r.counts[key]||0;
   let gameFilter='all',gameQuery='';
   function gameRows(){
@@ -264,13 +264,13 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       const u=users.get(r.id);
       return gameCount(r,gameFilter)&&u&&[u.email,u.pseudo,...r.history.map(h=>h.title)].join(' ').toLowerCase().includes(gameQuery.trim().toLowerCase());
     });
-    const describe=h=>[gameLabels[h.event],h.level!=null?'niveau '+(h.level+1):'',h.mic?'micro':'',h.plan==='song'?'À l’unité':PLAN_LABEL[h.plan],({monthly:'mensuel',annual:'annuel'})[h.period],h.amount!=null?(h.event==='activation'||h.event==='noPlayActivation'?'≈ ':'')+money(h.amount):'',h.title,h.instrument].filter(Boolean).join(' · ');
+    const describe=h=>[gameLabels[h.event],h.level!=null?'niveau '+(h.level+1):'',h.mic?'micro':'',h.plan==='song'?'À l’unité':PLAN_LABEL[h.plan],({monthly:'mensuel',annual:'annuel'})[h.period],h.amount!=null?(h.event==='activation'||h.event==='noPlayActivation'?'≈ ':'')+money(h.amount):'',h.delay!=null?Math.floor(h.delay/60)+' min '+h.delay%60+' s après Débloquer':'',h.title,h.instrument].filter(Boolean).join(' · ');
     return people.length?`<p>${num(people.length)} compte(s) · Clique sur le parcours pour afficher les étapes de la plus récente à la plus ancienne.</p>
     ${people.map(r=>{
       const u=users.get(r.id),c=r.counts;
       return `<article class="game-account"><div><button type="button" class="client-link" data-client="${esc(r.id)}">${esc(u.email||u.pseudo)}</button>
         <span class="line2">${esc(u.pseudo||'')} · ${esc(u.source)} · ${esc(u.device)} · ${num(r.songs)} morceau(x) · ${num(r.sessions)} session(s) suivie(s)</span></div>
-        <details><summary>${[gameCount(r,'play')?'A joué':'Jeu non confirmé',gameCount(r,'won')?gameCount(r,'won')+' validations':'',c.unlock?c.unlock+' clic(s) Débloquer':'',c.offers?'Offres vues':'',c.pay?'Payer cliqué':'',c.direct?'✓ Achat depuis le jeu':'',c.after?'Achat après jeu':'',c.activation?'Activation après jeu':'',c.noPlay?'Achat sans partie préalable identifiée':'',c.noPlayActivation?'Activation sans partie préalable identifiée':'',r.legacy?r.legacy+' ancien(s) clic(s) Débloquer sans date':''].filter(Boolean).join(' · ')}</summary>
+        <details><summary>${[gameCount(r,'play')?'A joué':'Jeu non confirmé',gameCount(r,'won')?gameCount(r,'won')+' validations':'',c.unlock?c.unlock+' clic(s) Débloquer':'',c.offers?'Offres vues':'',c.pay?'Payer cliqué':'',c.direct?'✓ Achat depuis le jeu':'',c.after?'Achat après jeu':'',c.activation?'Activation après jeu':'',c.afterClick?'Achat après Débloquer · origine non prouvée':c.noPlay?'Achat sans partie préalable identifiée':'',c.noPlayActivation?'Activation sans partie préalable identifiée':'',r.legacy?r.legacy+' ancien(s) clic(s) Débloquer sans date':''].filter(Boolean).join(' · ')}</summary>
         ${r.history.map(h=>`<div class="game-step"><time>${esc(date(h.at))}</time><span>${esc(describe(h))}</span></div>`).join('')}
         ${r.total>100?'<p>100 dernières étapes affichées.</p>':''}</details></article>`;
     }).join('')}`:'<p>Aucun compte pour ce filtre sur la période.</p>';
@@ -292,6 +292,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     </div>
     <div class="panel" style="margin-top:14px"><h2>Parcours des joueurs</h2>
       <p><b>${num(d.songs)} morceau(x) avec niveau validé</b> · ${num(d.completions)} validations dont ${num(d.micWins)} au micro (${d.completions?pct(Math.round(100*d.micWins/d.completions)):'—'}).</p>
+      <p><b>${num(count('afterClick'))} compte(s) avec achat après « Débloquer »</b> sous 7 jours sans lien de paiement confirmé avec le jeu. Ce filtre inclut aussi les personnes qui ont cliqué sans jouer.</p>
       <p>Un joueur a lancé un entraînement ou un défi, ou enregistré un résultat. L’écoute seule ne compte pas. Une vente directe exige un paiement relié à la fenêtre du jeu sous 7 jours, hors renouvellements.</p>
       <p>Avant le suivi détaillé, seuls les premiers niveaux validés et certains clics sont datés. L’absence de trace ne prouve pas l’absence de jeu. Les anciens clics cumulés des progressions mises à jour sur la période sont indiqués à part.</p>
       ${d.whopUnavailable?'<p>Historique Whop indisponible. Les activations estimées sont exclues des ventes confirmées.</p>':''}

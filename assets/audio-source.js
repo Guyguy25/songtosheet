@@ -26,6 +26,16 @@
     return {url,provider,youtubeId};
   }
 
+  function parseForImport(value){
+    const source=parse(value);
+    const host=source?.url.hostname.replace(/\.$/,'');
+    if(/(^|\.)tiktok\.com$/.test(host))
+      throw new Error('Les liens TikTok seront disponibles à partir du 10 janvier.');
+    if(/(^|\.)(instagram\.com|instagr\.am)$/.test(host))
+      throw new Error('Les liens Instagram seront disponibles à partir du 10 janvier.');
+    return source;
+  }
+
   function importHint(provider){
     return `Ce morceau ${provider} n’a pas été trouvé sur YouTube. Colle le lien YouTube du morceau, ou importe ton fichier audio.`;
   }
@@ -75,6 +85,6 @@
     return null;
   }
 
-  if(typeof module==='object')module.exports={parse,importHint,needsVersion,resolveVersion,platformLogos,advanceOnPaste};
-  else window.SongToSheetAudioSource={parse,importHint,needsVersion,resolveVersion,platformLogos,advanceOnPaste};
+  if(typeof module==='object')module.exports={parse,parseForImport,importHint,needsVersion,resolveVersion,platformLogos,advanceOnPaste};
+  else window.SongToSheetAudioSource={parse,parseForImport,importHint,needsVersion,resolveVersion,platformLogos,advanceOnPaste};
 })();

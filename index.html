@@ -87,8 +87,8 @@
   <link rel="stylesheet" href="/assets/site-ui.css?v=7" />
   <link rel="stylesheet" href="/assets/account.css?v=10" />
   <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=20" />
-  <script src="/assets/audio-source.js?v=7" defer></script>
-  <script src="/backend/web/track-onboarding.js?v=36" defer></script>
+  <script src="/assets/audio-source.js?v=8" defer></script>
+  <script src="/backend/web/track-onboarding.js?v=37" defer></script>
   <link rel="stylesheet" href="/backend/web/score-player.css?v=32" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
   <script src="/assets/score-studio.js?v=3" defer></script>
@@ -3048,7 +3048,7 @@
       if(state.heroMode==='link'){
         const value=$('hero-link').value.trim();if(!value)throw new Error('Colle un lien musical ou importe un audio.');
         const audioSource=window.SongToSheetAudioSource;
-        const source=audioSource.parse(value);
+        const source=audioSource.parseForImport(value);
         if(!source)throw new Error('Colle un lien HTTPS valide.');
         if(source.provider==='YouTube'&&!source.youtubeId)throw new Error('Colle le lien d’une vidéo YouTube.');
         // L'instrument se choisit dans l'étape dédiée : rien n'est présélectionné depuis l'accueil.

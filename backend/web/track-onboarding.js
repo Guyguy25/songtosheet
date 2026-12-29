@@ -675,7 +675,7 @@
         return true;
       }
       const rawLink=linkInput.value.trim();
-      let source=audioSource.parse(rawLink);
+      let source=audioSource.parseForImport(rawLink);
       if(!source){
         setStatus('Colle un lien HTTPS vers ton morceau.',true);linkInput.focus();return false;
       }

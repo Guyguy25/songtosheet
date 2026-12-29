@@ -26,6 +26,7 @@ function fakeDb(){
         Object.assign(d,u.$set||{});
         for(const [k,v] of Object.entries(u.$inc||{}))d[k]=(d[k]||0)+v;
         for(const [k,v] of Object.entries(u.$min||{})){const [a,b]=k.split('.');d[a]??={};if(!d[a][b]||v<d[a][b])d[a][b]=v;}
+        for(const [k,v] of Object.entries(u.$max||{})){const [a,b]=k.split('.');d[a]??={};if(!d[a][b]||v>d[a][b])d[a][b]=v;}
       }};
   }};
 }
@@ -201,4 +202,23 @@ test('all generations in the period are available for the dashboard show-more co
   const result=await stats(db,{days:7},NOW);
   assert.strictEqual(result.generations.length,65);
   assert.strictEqual(result.excerpts.default,65);
+});
+
+test('a returning account revisiting the paywall counts in period activity, not acquisition',async()=>{
+  const db=fakeDb(),now=new Date('2026-12-29T22:00:00Z'),yesterday=new Date('2026-12-28T15:00:00Z'),today=new Date('2026-12-29T16:00:00Z');
+  const user={_id:new ObjectId(),created_at:yesterday,email:'old@example.test',
+    first_paid_at:today,billing:{tier:'starter',active:true,period_end:new Date('2027-01-29T16:00:00Z')}};
+  db.data.users=[user];
+  const body={visitor:'visitor-returning-0001',step:'pricing',path:'/tarifs'};
+  await collect(db,req(IPHONE),body,user,yesterday);
+  await collect(db,req(IPHONE),body,user,today);
+  const visit=db.data.analytics_visitors[0];
+  assert.strictEqual(visit.steps.pricing,yesterday);
+  assert.strictEqual(visit.last_steps.pricing,today);
+  const r=await stats(db,{days:1},now);
+  assert.strictEqual(r.tunnel.all.account,0);
+  assert.strictEqual(r.tunnel.all.paid,0);
+  assert.deepStrictEqual(r.tunnel.payment_activity.viewed_users,[String(user._id)]);
+  assert.deepStrictEqual(r.tunnel.payment_activity.buyer_users,[String(user._id)]);
+  assert.deepStrictEqual(r.tunnel.payment_activity.older_buyer_users,[String(user._id)]);
 });

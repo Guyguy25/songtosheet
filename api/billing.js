@@ -14,6 +14,7 @@ const {verifyWebhook,entitlement}=require('../lib/billing');
 const store=require('../lib/billing-store');
 const songs=require('../lib/song-purchase');
 const game=require('../lib/game-events');
+const {recordCheckoutCreated}=require('../lib/payment-tracking');
 
 const CHECKOUT_PLANS={
   starter:{monthly:'plan_IDC4CtmdcNpi7',annual:'plan_tSyrCMbVC4Tc5'},
@@ -82,11 +83,12 @@ async function webhook(req,res){
   return json(res,200,{ok:true});
 }
 
-async function checkout(req,res,user){
+async function checkout(req,res,user,db){
   const {plan,period}=req.body||{};
   const whop=game.withOrigin(store.whop,database,user,req.body);
   if(plan==='song'){
-    const result=await songs.songCheckout(await database(),user,req.body?.preview,{whop,variant:req.body?.variant});
+    const result=await songs.songCheckout(db,user,req.body?.preview,{whop,variant:req.body?.variant});
+    if(result.status===200&&result.body?.url)await recordCheckoutCreated(db,user);
     return json(res,result.status,result.body);
   }
   // Lifetime is no longer sold to new customers (its cost per song is not yet known);
@@ -110,6 +112,7 @@ async function checkout(req,res,user){
     if(parsed.origin==='https://whop.com'&&parsed.pathname.startsWith('/checkout/'))url=parsed.href;
   }catch{}
   if(!url)return json(res,502,{detail:'Le service de paiement ne répond pas. Réessaie dans un instant.'});
+  await recordCheckoutCreated(db,user);
   return json(res,200,{url});
 }
 
@@ -125,7 +128,7 @@ module.exports=async(req,res)=>{
       const [summary,songs_bought]=await Promise.all([store.summary(db,user),songs.purchasesOf(db,user._id)]);
       return json(res,200,{...summary,songs_bought});
     }
-    if(req.body?.action==='checkout')return await checkout(req,res,user);
+    if(req.body?.action==='checkout')return await checkout(req,res,user,db);
     return json(res,400,{detail:'Action inconnue.'});
   }catch(error){
     if(error.status&&error.status<600)return json(res,error.status,{detail:error.message});

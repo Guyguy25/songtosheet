@@ -573,12 +573,15 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
   }
   function paymentSummary(activity){
     if(!activity)return '';
-    const buyers=activity.buyer_users||[],older=activity.older_buyer_users||[];
+    const buyers=activity.buyer_users||[],older=activity.older_buyer_users||[],viewed=activity.viewed_users||[],clicked=activity.clicked_users||[],created=activity.created_users||[];
     const who=(key,ids)=>ids.length?`<br><button type="button" class="tun-who" data-show-users="${key}">Voir qui →</button>`:'';
-    return `<div class="panel" style="margin-bottom:14px"><h2>Achats sur la période</h2><p>Selon la date du paiement, quelle que soit la date d’inscription. N’entre pas dans le taux de conversion du tunnel.</p><div class="kpis sub-kpis">
+    return `<div class="panel" style="margin-bottom:14px"><h2>Activité de paiement sur la période</h2><p>Tous les comptes, même inscrits avant la période. Les étapes sont datées séparément : un achat peut avoir lieu sans nouvelle consultation du paywall.</p><div class="kpis sub-kpis">
+      ${kpi('Paywall consulté',num(viewed.length),`Comptes ayant réellement consulté les prix${who('activity-paywall',viewed)}`)}
+      ${kpi('Clic Payer observé',num(clicked.length),`Clics rapportés par le navigateur (comptes uniques)${who('activity-clicked',clicked)}`)}
+      ${kpi('Checkout Whop créé',num(created.length),`Lien de paiement généré par le serveur${who('activity-created',created)}`,true)}
       ${kpi('Acheteurs sur la période',num(buyers.length),`${num(activity.payments)} paiement(s)${who('buyers',buyers)}`,true)}
       ${kpi('Dont inscrits avant la période',num(older.length),`Anciens comptes revenus acheter${who('older-buyers',older)}`)}
-      </div>${data.plans?.unavailable||data.plans?.estimated?'<p class="note">Historique Whop potentiellement incomplet : certaines dates et sommes peuvent être estimées à partir de la première activation.</p>':''}</div>`;
+      </div><p class="note">Comptes uniques par étape ; ne pas additionner les clics et les checkouts. Le suivi des visites répétées et des checkouts serveur commence le 29 décembre 2026 ; les données antérieures utilisent seulement les premières actions enregistrées. Un checkout créé ne garantit pas que la page a été vue ou que le paiement a abouti.</p>${data.plans?.unavailable||data.plans?.estimated?'<p class="note">Historique Whop potentiellement incomplet : certaines dates et sommes peuvent être estimées à partir de la première activation.</p>':''}</div>`;
   }
   function tunnelSection(){
     const t=data.tunnel;
@@ -587,6 +590,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     const pages=t.landing_pages||{};
     return `${paymentSummary(t.payment_activity)}<div class="tunnel-wrap">
       <div class="panel">
+        <h2>Tunnel d’acquisition</h2><p>Conversion des comptes acquis sur la période, indépendamment des achats des anciens inscrits.</p>
         <div class="tun-input">
           <label for="tunnel-videos">Vues des vidéos</label><input id="tunnel-videos" type="number" min="0" inputmode="numeric" placeholder="ex. 100000" value="${esc(videos)}">
           <small>À recopier depuis TikTok / Instagram pour la période (gardé dans ton navigateur).</small>
@@ -713,7 +717,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
         ${bestCard('Plus de payants du tunnel',b.paid,r=>`${num(r.paid)} client${r.paid>1?'s':''}`)}
         ${bestCard('Meilleur revenu total',b.revenue,revenueText)}
       </div>
-      <div class="table-wrap"><table><thead><tr><th>${name[0].toUpperCase()+name.slice(1)}</th><th class="n">Visiteurs</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Aperçu fini</th><th class="n">Paywall vu</th><th class="n">Clic Payer</th><th class="n">Payants du tunnel</th><th class="n">Revenu total</th></tr></thead><tbody>
+      <div class="table-wrap"><table><thead><tr><th>${name[0].toUpperCase()+name.slice(1)}</th><th class="n">Visiteurs</th><th class="n">Ont généré</th><th class="n">Comptes</th><th class="n">Aperçu fini</th><th class="n">Paywall vu</th><th class="n">Vers paiement</th><th class="n">Payants du tunnel</th><th class="n">Revenu total</th></tr></thead><tbody>
       ${rows.map(({r,prev})=>`<tr class="${bestKeys.has(r.key)?'best-row':''}${r.current?' now-row':''}"><td><b>${esc(r.label)}</b>${r.current?'<span class="rate-cell">en cours</span>':r.partial?'<span class="rate-cell">début coupé par la période choisie</span>':''}</td>
         <td class="n">${num(r.landing)}${deltaCount(r,prev,'landing')}</td>
         <td class="n">${num(r.generated)}<span class="rate-cell">${pct(r.generated_rate)} de la landing</span>${deltaRate(r,prev,'generated_rate','landing')}</td>
@@ -724,7 +728,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
         <td class="n">${num(r.paid)}<span class="rate-cell">${pct(r.paid_rate)} du paywall</span>${deltaRate(r,prev,'paid_rate','paywall')}</td>
         <td class="n"><b>${revenueText(r)}</b>${r.songs_revenue?`<span class="rate-cell">${money(r.songs_revenue)} à l’unité</span>`:''}${r.plans_revenue?`<span class="rate-cell">${money(r.plans_revenue)} abonn. / à vie</span>`:''}</td></tr>`).join('')}
       </tbody></table></div>
-      <p class="note">« Aperçu fini » : comptes dont la lecture est allée au bout des 30 s (mesuré depuis le 29 novembre 2026). « Clic Payer » : comptes qui ont choisi une offre, achat terminé ou non. Les payants du tunnel sont rattachés à la cohorte d’acquisition ; le revenu est rattaché à la date du paiement.</p>
+      <p class="note">« Aperçu fini » : comptes dont la lecture est allée au bout des 30 s (mesuré depuis le 29 novembre 2026). « Vers paiement » : clic observé ou checkout créé, achat terminé ou non. Les payants du tunnel sont rattachés à la cohorte d’acquisition ; le revenu est rattaché à la date du paiement.</p>
       <p class="note">★ : meilleure période sur au moins un critère (période en cours et première période incomplète exclues). Un taux n’est désigné « meilleur » qu’à partir de 20 visiteurs (inscription) ou 10 comptes (paywall) ; les écarts de taux s’affichent à partir de 10 personnes de chaque côté.</p>`;
   }
   function paintTunnel(){
@@ -738,7 +742,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       {key:'preview_end',name:'Aperçu écouté en entier',sub:'Lecture arrivée au bout des 30 s',value:st.preview_end||0,rate:{v:st.preview_end_rate||0,of:'des comptes'},muted:true},
       {key:'offer_open',name:'Fenêtre d’offre ouverte',sub:'Invitation sans prix · depuis le 23 déc., uniquement après la lecture',value:st.offer_open||0,rate:{v:st.offer_open_rate||0,of:'des comptes'},muted:true},
       {key:'paywall',name:'Paywall vu',sub:'Offres avec prix consultées (ou déduites d’un paiement)',value:st.paywall,rate:{v:st.paywall_rate,of:'des comptes'}},
-      {key:'checkout',name:'Clic vers le paiement',sub:'Choix d’une offre · aucun paiement confirmé',value:st.checkout,rate:{v:st.checkout_rate,of:'du paywall'},muted:true},
+      {key:'checkout',name:'Vers le paiement',sub:'Clic observé ou checkout Whop créé · sans présumer du paiement',value:st.checkout,rate:{v:st.checkout_rate,of:'du paywall'},muted:true},
       {key:'paid',name:'Clients payants du tunnel',sub:'Comptes acquis sur la période devenus payants',value:st.paid,rate:{v:st.paid_rate,of:'du paywall'}}
     ];
     // Les parts qui partent entre deux étapes principales (A généré est une étape à côté, pas dans la chaîne).
@@ -757,13 +761,13 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
         <div class="tun-bar"><span style="width:${width(row.value,row.key)}%">${num(row.value)}</span></div>
         <div class="tun-rate">${row.rate?rateText(row.rate.v):'—'}<small>${row.rate?row.rate.of:'point de départ'}</small>${['paywall','checkout','paid'].includes(row.key)&&row.value?`<button type="button" class="tun-who" data-show-users="${row.key}">Voir qui →</button>`:''}</div></div>`;
     }).join('')}</div>
-    <p class="note">Chaque personne est comptée une fois, robots exclus. Ce tunnel suit les comptes acquis sur la période. Un ancien compte qui achète aujourd’hui apparaît dans « Achats sur la période », mais ne modifie pas le taux du tunnel. Le paywall compte les comptes inscrits ayant consulté les prix (fenêtre ou page Tarifs), ou dont un clic paiement/achat confirme le passage. L’invitation sans prix ne compte pas comme paywall. Jusqu’au 23 décembre 2026, les prix ont aussi pu s’ouvrir automatiquement ; ces vues historiques restent incluses. « A généré un son » est mesuré à côté (on peut créer son compte avant ou après), comme « Aperçu écouté en entier » (comptes gratuits dont la lecture est allée au bout des 30 s ; on peut voir le paywall sans aller au bout).</p>`;
+    <p class="note">Chaque personne est comptée une fois, robots exclus. Ce tunnel suit les comptes acquis sur la période. Un ancien compte qui achète aujourd’hui apparaît dans « Activité de paiement sur la période », mais ne modifie pas le taux du tunnel. Le paywall compte les comptes inscrits ayant consulté les prix (fenêtre ou page Tarifs), ou dont un clic paiement/achat confirme le passage. L’invitation sans prix ne compte pas comme paywall. Jusqu’au 23 décembre 2026, les prix ont aussi pu s’ouvrir automatiquement ; ces vues historiques restent incluses. « A généré un son » est mesuré à côté (on peut créer son compte avant ou après), comme « Aperçu écouté en entier » (comptes gratuits dont la lecture est allée au bout des 30 s ; on peut voir le paywall sans aller au bout).</p>`;
     $('tunnel-facts').innerHTML=`<h2>À retenir</h2><p>Sur la période.</p><ul class="facts">
       <li><b>${num(st.generated_without_account)}</b> ont généré un son sans créer de compte.</li>
       <li><b>${num(st.account_without_generation)}</b> ont créé un compte sans jamais générer.</li>
       <li><b>${num(Math.max(0,st.account-(st.preview_end||0)))}</b> comptes n’ont jamais écouté leur aperçu jusqu’au bout.</li>
       <li><b>${num(Math.max(0,st.account-st.paywall))}</b> comptes n’ont jamais vu le paywall.</li>
-      <li><b>${num(st.checkout_unpaid||0)}</b> ont cliqué sur Payer et ne sont pas clients payants.</li>
+      <li><b>${num(st.checkout_unpaid||0)}</b> sont allés vers le paiement et ne sont pas clients payants.</li>
       <li>De la landing au paiement : <b>${pct(st.overall_rate)}</b>.</li></ul>`;
   }
 
@@ -782,9 +786,12 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     ['paid-tunnel','Clients payants du tunnel',u=>(data.tunnel?.paid_users||[]).includes(u.id)],
     ['buyers','Acheteurs sur la période',u=>(data.tunnel?.payment_activity?.buyer_users||[]).includes(u.id)],
     ['older-buyers','Acheteurs inscrits avant la période',u=>(data.tunnel?.payment_activity?.older_buyer_users||[]).includes(u.id)],
-    ['paywall','Paywall vu sur la période',u=>(data.tunnel?.paywall_users||[]).includes(u.id)],
-    ['checkout-period','Clic Payer sur la période',u=>(data.tunnel?.checkout_users||[]).includes(u.id)],
-    ['checkout','Clic Payer sans achat',u=>u.checkout_clicked&&!u.is_paying],
+    ['paywall','Paywall du tunnel',u=>(data.tunnel?.paywall_users||[]).includes(u.id)],
+    ['checkout-period','Vers paiement du tunnel',u=>(data.tunnel?.checkout_users||[]).includes(u.id)],
+    ['activity-paywall','Paywall consulté sur la période',u=>(data.tunnel?.payment_activity?.viewed_users||[]).includes(u.id)],
+    ['activity-clicked','Clic Payer observé sur la période',u=>(data.tunnel?.payment_activity?.clicked_users||[]).includes(u.id)],
+    ['activity-created','Checkout créé sur la période',u=>(data.tunnel?.payment_activity?.created_users||[]).includes(u.id)],
+    ['checkout','Vers paiement sans achat',u=>(u.checkout_clicked||u.checkout_created_at)&&!u.is_paying],
     ['gift','Offres gratuites',u=>u.is_gift&&!u.is_paying],
     ['back','Revenus',u=>u.return_days>0],
     ['generated','Ont généré',u=>u.previews+u.full>0],
@@ -838,19 +845,19 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
   function openClient(id){
     const u=(data.users||[]).find(x=>x.id===id);if(!u)return;
     const field=(label,value)=>`<div><span>${esc(label)}</span>${esc(value||'Non renseigné')}</div>`;
-    const status=u.is_paying?'Client payant':u.is_gift?'Offre gratuite':u.checkout_clicked?'Clic Payer sans achat':'Gratuit';
+    const status=u.is_paying?'Client payant':u.is_gift?'Offre gratuite':(u.checkout_clicked||u.checkout_created_at)?'Vers paiement sans achat':'Gratuit';
     const events=u.events||[];
     $('drawer-body').innerHTML=`<h2 id="drawer-title">${esc(u.pseudo||u.email)}</h2><p class="muted">${esc(u.email)} · ${esc(status)}</p>
       <div class="drawer-metrics">${[['Aperçus',u.previews],['Morceaux entiers',u.full],['Écoutes',u.plays],['Retours',u.return_days],['Échecs',u.failed],['Note',u.rating==null?'—':u.rating+'/5']].map(([l,v])=>`<div><span>${l}</span><b>${esc(v??0)}</b></div>`).join('')}</div>
       <h3>Profil & acquisition</h3><div class="drawer-meta">${field('Source',u.source)}${field('Vidéo / lien',u.content)}${field('Pays',u.country)}${field('Appareil',u.device)}${field('Inscription',u.created_at?date(u.created_at):'')}${field('Dernier passage',u.last_seen_at?date(u.last_seen_at):'')}${field('Téléphone',u.phone)}${field('Accord marketing',u.consent?'Oui':'Non enregistré')}</div>
-      <h3>Conversion</h3><div class="drawer-meta">${field('Statut',status)}${field('Offre',PLAN_LABEL[u.plan]||u.plan)}${field('Paywall',u.paywall_seen?'Vu':'Non enregistré')}${field('Clic Payer',u.checkout_clicked?'Oui':'Non enregistré')}${field('Achats à l’unité',u.song?num(u.song.count)+' · '+u.song.amount+' €':'Aucun enregistré')}${field('Dernier achat',u.song?.last_at?date(u.song.last_at):'')}</div>
+      <h3>Conversion</h3><div class="drawer-meta">${field('Statut',status)}${field('Offre',PLAN_LABEL[u.plan]||u.plan)}${field('Paywall',u.paywall_seen?'Vu':'Non enregistré')}${field('Clic Payer observé',u.checkout_clicked?'Oui':'Non enregistré')}${field('Checkout Whop créé',u.checkout_created_at?date(u.checkout_created_at):'Non enregistré')}${field('Achats à l’unité',u.song?num(u.song.count)+' · '+u.song.amount+' €':'Aucun enregistré')}${field('Dernier achat',u.song?.last_at?date(u.song.last_at):'')}</div>
       <h3>Activité · ${num(u.event_count||0)} événements</h3><div class="timeline">${events.length?events.map(e=>`<div class="timeline-item"><b>${esc(e.label)}</b><time>${esc(date(e.at))}</time><p>${esc(e.detail)}</p></div>`).join(''):'Aucun événement enregistré.'}</div>${u.event_count>events.length?'<p class="muted">100 événements les plus récents affichés.</p>':''}`;
     const drawer=$('client-drawer');if(!drawer.open)drawer.showModal();drawer.scrollTop=0;
   }
   function customerHistory(u){
     const events=u.events||[];
     return `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Parcours client · ${num(u.event_count||0)} événements</summary>
-      <p>Statut : <b>${u.is_paying?'Client payant':u.is_gift?'Offre gratuite':'Non payant'}</b> · Paywall : ${u.paywall_seen?'vu':'non enregistré'} · Clic Payer : ${u.checkout_clicked?'oui':'non enregistré'}</p><div style="max-height:420px;overflow:auto;margin-top:8px">
+      <p>Statut : <b>${u.is_paying?'Client payant':u.is_gift?'Offre gratuite':'Non payant'}</b> · Paywall : ${u.paywall_seen?'vu':'non enregistré'} · Clic Payer : ${u.checkout_clicked?'oui':'non enregistré'} · Checkout créé : ${u.checkout_created_at?esc(date(u.checkout_created_at)):'non enregistré'}</p><div style="max-height:420px;overflow:auto;margin-top:8px">
       ${events.length?events.map(e=>`<div style="padding:7px 0;border-bottom:1px solid #e8e5ee"><b>${esc(e.label)}</b><div class="line2">${esc(date(e.at))} · ${esc(e.detail)}</div></div>`).join(''):'Aucun événement enregistré.'}
       </div>${u.event_count>events.length?'<p>100 événements les plus récents affichés.</p>':''}</details>`;
   }
@@ -1067,7 +1074,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     if(chip){setDays(Number(chip.dataset.days));load();return;}
     const showUsers=event.target.closest('[data-show-users]');
     if(showUsers&&data){
-      const filters={checkout:'checkout-period',paywall:'paywall',paid:'paid-tunnel',buyers:'buyers','older-buyers':'older-buyers'};
+      const filters={checkout:'checkout-period',paywall:'paywall',paid:'paid-tunnel',buyers:'buyers','older-buyers':'older-buyers','activity-paywall':'activity-paywall','activity-clicked':'activity-clicked','activity-created':'activity-created'};
       if(!Object.hasOwn(filters,showUsers.dataset.showUsers))return;
       userView.filter=filters[showUsers.dataset.showUsers];userView.query='';userView.shown=50;$('user-search').value='';
       paintUsers();location.hash='#utilisateurs';return;

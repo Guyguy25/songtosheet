@@ -1,0 +1,51 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {latestPaymentStep,recordCheckoutCreated,actionsInPeriod}=require('../lib/payment-tracking');
+const {tunnel}=require('../lib/tunnel');
+const now=new Date('2026-12-29T22:00:00Z'),since=new Date(now-86400000);
+const yesterday=new Date('2026-12-28T10:00:00Z'),today=new Date('2026-12-29T16:00:00Z');
+test('checkout creation is an account-level observation and never a payment',async()=>{
+  const calls=[];
+  const db={collection:name=>({updateOne:async(filter,update)=>calls.push({name,filter,update})})};
+  assert.equal(await recordCheckoutCreated(db,{_id:'a'},today),true);
+  assert.deepEqual(calls,[{name:'users',filter:{_id:'a'},update:{$min:{'payment_tracking.first_checkout_at':today},$max:{'payment_tracking.last_checkout_at':today}}}]);
+  assert.equal(await recordCheckoutCreated(db,{_id:'admin',role:'admin'},today),false);
+  assert.equal(calls.length,1);
+  assert.deepEqual(latestPaymentStep('pricing',today),{$max:{'last_steps.pricing':today}});
+  assert.deepEqual(latestPaymentStep('checkout',today),{$max:{'last_steps.checkout':today}});
+  assert.deepEqual(latestPaymentStep('start',today),{});
+});
+test('deduplicates multiple devices and distinguishes observed clicks, server checkouts and actual paywall views',()=>{
+  const users=[{_id:'a',payment_tracking:{first_checkout_at:yesterday,last_checkout_at:today}},{_id:'b',payment_tracking:{first_checkout_at:today,last_checkout_at:today}},{_id:'c'},{_id:'admin',role:'admin'}];
+  const v=(id,steps,last_steps)=>({user_id:id,steps,last_steps});
+  const visits=[v('a',{pricing:yesterday,checkout:yesterday}),v('a',{pricing:yesterday},{pricing:today}),v('a',{pricing:today}),v('b',{checkout:today}),v('b',{checkout:today}),v('c',{pricing:yesterday}),v('admin',{pricing:today}),v('unknown',{pricing:today})];
+  const a=actionsInPeriod(users,visits,since,now);
+  assert.deepEqual([...a.viewed],['a']);
+  assert.deepEqual([...a.clicked],['b']);
+  assert.deepEqual([...a.created],['a','b']);
+  assert.deepEqual([...a.towards].sort(),['a','b']);
+});
+test('a returning buyer may pay today without viewing a paywall today',()=>{
+  const old={_id:'old',created_at:yesterday,payment_tracking:{first_checkout_at:yesterday,last_checkout_at:today}};
+  const visits=[{user_id:'old',first_seen:yesterday,steps:{pricing:yesterday}}];
+  const u=[old],ctx={userById:new Map([['old',old]]),jobsOf:new Map(),paying:()=>true,planRows:[{user_id:'old',paid_at:today,amount:78}]};
+  const t=tunnel([],ctx,{channelOf:()=> 'direct',users:u,now,since,signups:[],activityVisits:visits});
+  assert.equal(t.all.account,0);assert.equal(t.all.paywall,0);assert.equal(t.all.paid,0);
+  assert.deepEqual(t.payment_activity.viewed_users,[]);
+  assert.deepEqual(t.payment_activity.clicked_users,[]);
+  assert.deepEqual(t.payment_activity.created_users,['old']);
+  assert.deepEqual(t.payment_activity.buyer_users,['old']);
+  assert.deepEqual(t.payment_activity.older_buyer_users,['old']);
+  assert.equal(t.payment_activity.payments,1);
+});
+test('server checkout rescues missing browser click in the acquisition funnel but does not mark a sale',()=>{
+  const fresh={_id:'fresh',created_at:today,payment_tracking:{first_checkout_at:today,last_checkout_at:today}};
+  const visitors=[{user_id:'fresh',first_seen:today,steps:{pricing:today},human:true}];
+  const t=tunnel(visitors,{userById:new Map([['fresh',fresh]]),jobsOf:new Map(),paying:()=>false},{channelOf:()=> 'direct',users:[fresh],now,since,signups:[fresh]});
+  assert.equal(t.all.account,1);assert.equal(t.all.paywall,1);assert.equal(t.all.checkout,1);assert.equal(t.all.paid,0);
+  assert.deepEqual(t.checkout_users,['fresh']);
+  assert.deepEqual(t.payment_activity.clicked_users,[]);
+  assert.deepEqual(t.payment_activity.created_users,['fresh']);
+  assert.deepEqual(t.payment_activity.buyer_users,[]);
+});

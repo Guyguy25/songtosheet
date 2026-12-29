@@ -10,7 +10,7 @@ const root=path.join(__dirname,'..');
 const SECRET='ws_endpoint_secret_123';
 
 function load(db){
-  for(const id of ['lib/mongodb.js','api/billing.js','lib/billing-store.js'])delete require.cache[require.resolve(path.join(root,id))];
+  for(const id of ['lib/mongodb.js','api/billing.js','lib/billing-store.js','lib/session.js'])delete require.cache[require.resolve(path.join(root,id))];
   require.cache[require.resolve(path.join(root,'lib/mongodb.js'))]={exports:{database:async()=>db,configured:()=>true}};
   return require(path.join(root,'api/billing.js'));
 }
@@ -36,7 +36,7 @@ function fakeDb(users){
     const docs=data[name]??=[];
     return {createIndex:async()=>null,findOne:async f=>docs.find(d=>matches(d,f))||null,
       insertOne:async d=>{if(docs.some(o=>o._id===d._id))throw Object.assign(new Error('dup'),{code:11000});docs.push(d);},
-      updateOne:async(f,u,o={})=>{let d=docs.find(x=>matches(x,f));if(!d&&o.upsert){d={...f};docs.push(d);}if(d)Object.assign(d,u.$set||{});}};
+      updateOne:async(f,u,o={})=>{let d=docs.find(x=>matches(x,f));if(!d&&o.upsert){d={...f};docs.push(d);}if(d){Object.assign(d,u.$set||{});for(const [op,compare] of [['$min',(a,b)=>a<b],['$max',(a,b)=>a>b]])for(const [key,value] of Object.entries(u[op]||{})){const parts=key.split('.');let target=d;for(const part of parts.slice(0,-1))target=target[part]??={};const field=parts.at(-1);if(target[field]==null||compare(value,target[field]))target[field]=value;}}}};
   }};
 }
 
@@ -101,4 +101,31 @@ test('payment events point to the membership: a refund received as payment.refun
   res=response();await handler(request(refund,signed(refund)),res);
   assert.strictEqual(res.code,200);
   assert.strictEqual(account.billing?.active,false);
+});
+
+test('authenticated Whop checkout creation is recorded even without a browser click',async()=>{
+  const prevSecret=process.env.AUTH_SESSION_SECRET,prevKey=process.env.WHOP_API_KEY,realFetch=global.fetch;
+  process.env.AUTH_SESSION_SECRET='test-session-secret-long-enough';process.env.WHOP_API_KEY='test_whop_key';
+  try{
+    const account={_id:new ObjectId(),email:'buyer@example.test'};
+    const db=fakeDb([account]),handler=load(db);
+    const {serialize}=require('../lib/session');
+    const req={method:'POST',headers:{host:'tablurio.com',origin:'https://tablurio.com',cookie:'sts_session='+serialize({uid:String(account._id),exp:Date.now()+60000})},body:{action:'checkout',plan:'starter',period:'annual'}};
+    global.fetch=async()=>new Response(JSON.stringify({purchase_url:'https://whop.com/checkout/plan_test'}),{status:200});
+    const res=response();await handler(req,res);
+    assert.strictEqual(res.code,200);
+    assert.strictEqual(res.payload.url,'https://whop.com/checkout/plan_test');
+    assert.ok(account.payment_tracking.first_checkout_at instanceof Date);
+    assert.ok(account.payment_tracking.last_checkout_at instanceof Date);
+    const first=account.payment_tracking.first_checkout_at;
+    global.fetch=async()=>new Response(JSON.stringify({error:'test failure'}),{status:500});
+    const failed=response();await handler(req,failed);
+    assert.strictEqual(failed.code,502);
+    assert.strictEqual(account.payment_tracking.first_checkout_at,first);
+    assert.strictEqual(account.payment_tracking.last_checkout_at,first);
+  }finally{
+    global.fetch=realFetch;
+    if(prevSecret===undefined)delete process.env.AUTH_SESSION_SECRET;else process.env.AUTH_SESSION_SECRET=prevSecret;
+    if(prevKey===undefined)delete process.env.WHOP_API_KEY;else process.env.WHOP_API_KEY=prevKey;
+  }
 });

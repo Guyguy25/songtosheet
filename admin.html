@@ -173,6 +173,19 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
 @media(max-width:760px){main{margin:0;padding:16px 14px 30px}.nav{position:sticky;inset:0;width:auto;flex-direction:row;align-items:center;overflow-x:auto;margin:0 -14px 18px;padding:9px 14px;border:0;border-bottom:1px solid var(--line)}.nav-brand,.nav-group,.nav-footer{display:none}.nav a{flex:none;padding:8px}.nav a svg{display:none}.top{margin-bottom:12px}.overview-actions{grid-template-columns:1fr}.drawer-body{padding:16px}.drawer-meta{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:12px}.kpi b{font-size:23px}.panel{padding:12px}.controls{gap:5px}.chips button{padding:7px 8px}}
 @media(prefers-reduced-motion:no-preference){.section:not([hidden]){animation:appear .18s ease-out}@keyframes appear{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:none}}}
+
+.remove-account{margin:auto;width:min(460px,94vw);max-height:90dvh;padding:24px;border:0;border-radius:16px;color:var(--ink);overflow-wrap:anywhere;font-size:14px;line-height:1.55}
+.remove-account::backdrop{background:#10182888}
+.remove-account h2{font-size:21px;margin:6px 0}
+.remove-account label,.remove-account p{display:block;margin:16px 0}
+.remove-account input:not([type=checkbox]),.remove-account select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #ccd1da;border-radius:8px;font-size:16px}
+.remove-account footer{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.remove-account .warning{background:#fff1ef;padding:12px;border-radius:8px}
+.remove-trigger.btn,.remove-account small,.remove-account [role=alert],.remove-account .warning{color:#ae251b}
+.remove-trigger.btn{margin-top:24px}
+.remove-account .danger{background:#b42318;color:white}
+.remove-account button:disabled{opacity:.45;cursor:not-allowed}
+.remove-account [hidden]{display:none}
 </style>
 </head>
 <body>
@@ -800,6 +813,79 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
   ];
   const USER_SORTS={created:['Inscription la plus récente',u=>-new Date(u.created_at||0)],seen:['Passage le plus récent',u=>-new Date(u.last_seen_at||0)],
     gens:['Le plus de générations',u=>-(u.previews+u.full)],plays:['Le plus d’écoutes',u=>-u.plays],back:['Le plus de retours',u=>-u.return_days]};
+  function confirmRemoval(u){
+    const modal=document.createElement('dialog');
+    modal.className='remove-account';
+    modal.setAttribute('aria-labelledby','remove-title');
+    document.body.append(modal);
+    modal.onclose=()=>modal.remove();
+    let busy=false;
+    modal.oncancel=e=>{if(busy)e.preventDefault()};
+    const field=id=>modal.querySelector('#'+id);
+    function step(n,title,content,label,submit){
+      modal.innerHTML=`<small>SUPPRESSION DU COMPTE · ${n}/3</small>
+        <h2 id="remove-title">${title}</h2><strong>${esc(u.email)}</strong>
+        ${content}<p role="alert" id="remove-error"></p>
+        <footer><button class="btn" id="cancel-remove" autofocus>Annuler</button>
+        <button class="btn ${n===3?'danger':''}" id="continue-remove">${label}</button></footer>`;
+      field('cancel-remove').onclick=()=>modal.close();
+      field('cancel-remove').focus();
+      const next=field('continue-remove');
+      next.onclick=async()=>{
+        if(busy)return;
+        busy=true;
+        next.disabled=field('cancel-remove').disabled=true;
+        try{await submit()}
+        catch(e){
+          field('remove-error').textContent=e.message;
+          if(n===3)next.hidden=true;
+        }finally{
+          busy=false;
+          if(next.isConnected)next.disabled=field('cancel-remove').disabled=false;
+        }
+      };
+    }
+    async function send(payload){
+      const response=await fetch('/api/health?route=delete-account',{method:'POST',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({id:u.id,...payload})});
+      const result=await response.json();
+      if(!response.ok)throw Error(result.detail||'Action impossible.');
+      return result;
+    }
+    step(1,'Pourquoi supprimer ce compte ?',`<label>Motif obligatoire<select id="remove-reason">
+      <option value="">Choisir un motif</option><option value="test">Utilisateur test</option>
+      <option value="request">Demande de l’utilisateur</option><option value="duplicate">Compte en double</option>
+      <option value="other">Autre motif</option></select></label>`,'Vérifier les données',async()=>{
+      const reason=field('remove-reason').value;
+      if(!reason)throw Error('Choisis un motif pour continuer.');
+      field('remove-reason').disabled=true;
+      let review;
+      try{review=await send({action:'review',reason})}finally{field('remove-reason').disabled=false}
+      if(!review.token||review.email!==u.email)throw Error('La fiche a changé. Actualise le tableau de bord.');
+      const {jobs,visits,purchases,plan}=review.summary;
+      const test=reason==='test',phrase=test?'SUPPRIMER TEST':'SUPPRIMER';
+      step(2,'Vérifie les conséquences',`<p>Offre · ${esc(plan)}<br>Générations · ${jobs}<br>Visites liées · ${visits}<br>Achats à l’unité · ${purchases}</p>
+        <p>Le compte, ses partitions, sa progression et ses accès seront supprimés définitivement.</p>
+        <p class="warning">${test?'Utilisateur test · Les visites, le tunnel, le jeu et les ventes liés au compte disparaîtront des statistiques.':'Les visites seront anonymisées. Les achats à l’unité resteront en base. Les statistiques liées au profil, dont les abonnements, seront recalculées.'}</p>
+        <p>Aucun remboursement ni changement dans Whop.</p>
+        <label><input id="remove-check" type="checkbox"> J’ai vérifié le compte et je comprends que cette action est irréversible.</label>`,'Continuer',()=>{
+        if(!field('remove-check').checked)throw Error('Confirme avoir vérifié le compte.');
+        step(3,'Dernière confirmation',`<label>Recopie l’adresse e-mail du compte<input autocomplete="off" id="remove-email"></label>
+          <label>Saisis <b>${phrase}</b><input autocomplete="off" id="remove-phrase"></label>`,'Supprimer définitivement',async()=>{
+          const email=field('remove-email').value,typed=field('remove-phrase').value;
+          const result=await send({action:'delete',reason,token:review.token,email,phrase:typed,confirmed:true});
+          if(!result.deleted)throw Error('Suppression non confirmée. Actualise la page.');
+          modal.close();
+          $('client-drawer').close();
+          location.reload();
+        });
+        const validate=()=>field('continue-remove').disabled=field('remove-email').value!==u.email||field('remove-phrase').value!==phrase;
+        field('remove-email').oninput=field('remove-phrase').oninput=validate;
+        validate();
+      });
+    });
+    modal.showModal();
+  }
   function usersSection(){
     return `<div class="panel"><div class="toolbar">
         <input type="search" id="user-search" placeholder="Chercher un email, un pseudo, un téléphone, un morceau…" value="${esc(userView.query)}" aria-label="Chercher un utilisateur">
@@ -852,6 +938,10 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       <h3>Profil & acquisition</h3><div class="drawer-meta">${field('Source',u.source)}${field('Vidéo / lien',u.content)}${field('Pays',u.country)}${field('Appareil',u.device)}${field('Inscription',u.created_at?date(u.created_at):'')}${field('Dernier passage',u.last_seen_at?date(u.last_seen_at):'')}${field('Téléphone',u.phone)}${field('Accord marketing',u.consent?'Oui':'Non enregistré')}</div>
       <h3>Conversion</h3><div class="drawer-meta">${field('Statut',status)}${field('Offre',PLAN_LABEL[u.plan]||u.plan)}${field('Paywall',u.paywall_seen?'Vu':'Non enregistré')}${field('Clic Payer observé',u.checkout_clicked?'Oui':'Non enregistré')}${field('Checkout Whop créé',u.checkout_created_at?date(u.checkout_created_at):'Non enregistré')}${field('Achats à l’unité',u.song?num(u.song.count)+' · '+u.song.amount+' €':'Aucun enregistré')}${field('Dernier achat',u.song?.last_at?date(u.song.last_at):'')}</div>
       <h3>Activité · ${num(u.event_count||0)} événements</h3><div class="timeline">${events.length?events.map(e=>`<div class="timeline-item"><b>${esc(e.label)}</b><time>${esc(date(e.at))}</time><p>${esc(e.detail)}</p></div>`).join(''):'Aucun événement enregistré.'}</div>${u.event_count>events.length?'<p class="muted">100 événements les plus récents affichés.</p>':''}`;
+    const remove=document.createElement('button');
+    remove.type='button';remove.className='btn remove-trigger';remove.textContent='Supprimer cet utilisateur…';
+    remove.onclick=()=>confirmRemoval(u);
+    $('drawer-body').append(remove);
     const drawer=$('client-drawer');if(!drawer.open)drawer.showModal();drawer.scrollTop=0;
   }
   function customerHistory(u){

@@ -11,6 +11,7 @@ function test1(actual,cond){
   if('$in' in cond)return cond.$in.some(v=>same(actual,v));
   if('$exists' in cond)return (actual!==undefined)===cond.$exists&&(!('$ne' in cond)||actual!==cond.$ne);
   if('$regex' in cond)return new RegExp(cond.$regex).test(String(actual));
+  if('$ne' in cond)return !same(actual,cond.$ne);
   return same(actual,cond);
 }
 const matches=(doc,filter)=>Object.entries(filter).every(([k,v])=>k==='$or'?v.some(p=>matches(doc,p)):test1(doc[k],v));
@@ -20,6 +21,7 @@ function fakeDb(seed={}){
     const docs=()=>data[name]??=[];
     const remove=f=>{const before=docs().length;data[name]=docs().filter(d=>!matches(d,f));return {deletedCount:before-data[name].length};};
     return {
+      findOne:async f=>docs().find(d=>matches(d,f)),
       find:f=>({toArray:async()=>docs().filter(d=>matches(d,f))}),
       countDocuments:async f=>docs().filter(d=>matches(d,f)).length,
       distinct:async(field,f={})=>[...new Map(docs().filter(d=>matches(d,f)&&d[field]!==undefined).map(d=>[String(d[field]),d[field]])).values()],
@@ -95,4 +97,47 @@ test('stopRenewals also covers the plan stored on the account itself, and skips 
   const stopped=await stopRenewals(db,{_id:'x',email:'a@b.fr',billing:{membership_id:'mem_own',tier:'starter',active:true}});
   assert.deepStrictEqual(stopped,['mem_own']);
   assert.strictEqual(calls.length,1);
+});
+
+const remove=require('../lib/admin-delete');
+const admin={role:'admin',_id:new ObjectId()};
+function scenario(){
+  process.env.AUTH_SESSION_SECRET='test-only-'.repeat(4);
+  const db=fakeDb({...seed(),users:[{_id:gone,email:'test@ex.fr'},{_id:kept,role:'admin'}],
+    billing_memberships:[],song_purchases:[{user_id:gone},{user_id:kept}],
+    song_checkouts:[{user_id:String(gone)}],learn_events:[{user:String(gone)},{user:String(kept)}],
+    social_import_errors:[{visitor:'v1'},{visitor:'v2'}],feedback_responses:[{_id:gone}]});
+  db.client={withSession:fn=>fn({withTransaction:cb=>cb()})};
+  return db;
+}
+const review={action:'review',id:String(gone),reason:'test'};
+const request=token=>({...review,action:'delete',confirmed:true,email:'test@ex.fr',phrase:'SUPPRIMER TEST',token});
+test('admin test purge is scoped to one account and linked visits',async()=>{
+  const db=scenario();
+  const {token}=await remove(db,admin,review);
+  assert.equal((await remove(db,admin,request(token))).deleted,true);
+  for(const key of ['users','song_purchases','learn_events','social_import_errors','generations'])assert.equal(db.data[key].length,1,key);
+  assert.equal(db.data.social_import_errors[0].visitor,'v2');
+  assert.equal(db.data.song_purchases[0].user_id,kept);
+  for(const key of ['feedback_responses','song_checkouts','track_chunks'])assert.equal(db.data[key].length,0);
+  assert.equal((await remove(db,admin,request(token))).status,403);
+});
+test('rejects forgery, account changes, protected users and ongoing renewals',async()=>{
+  const db=scenario();
+  const {token}=await remove(db,admin,review);
+  for(const change of [{confirmed:false},{phrase:'SUPPRIMER'},{email:'x'},{token:''},{reason:'other'}])
+    assert.equal((await remove(db,admin,{...request(token),...change})).status,409);
+  assert.equal((await remove(db,{},review)).status,403);
+  assert.equal((await remove(db,admin,{...review,id:String(kept)})).status,403);
+  db.data.users[0].billing={active:true,tier:'pro'};
+  assert.equal((await remove(db,admin,request(token))).status,409);
+  assert.equal(db.data.users.length,2);
+});
+test('ordinary deletion anonymizes visits and retains purchase records',async()=>{
+  const db=scenario(),reason='request';
+  const {token}=await remove(db,admin,{...review,reason});
+  assert.equal((await remove(db,admin,{...request(token),reason,phrase:'SUPPRIMER'})).deleted,true);
+  assert.equal(db.data.analytics_visitors.length,3);
+  assert.equal(db.data.analytics_visitors[0].user_id,undefined);
+  assert.equal(db.data.song_purchases.length,2);
 });

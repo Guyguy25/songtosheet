@@ -170,6 +170,17 @@ module.exports=async(req,res)=>{
     if(!method(req,res,'POST'))return;
     try{return await nudgesRoute(req,res);}catch(error){console.error('relances :',error.message);return json(res,500,{detail:error.message});}
   }
+  if(route==='delete-account'){
+    if(!method(req,res,'POST'))return;
+    try{
+      const admin=await authenticated(req);
+      if(admin?.role!=='admin')return json(res,403,{detail:'Accès refusé.'});
+      const result=await require('../lib/admin-delete')(await database(),admin,req.body);
+      return json(res,result.status,result);
+    }catch{
+      return json(res,503,{detail:'Suppression non confirmée. Actualise la fiche avant de réessayer.'});
+    }
+  }
   if(route==='cleanup'){
     try{return await cleanupRoute(req,res);}
     catch(error){console.error('nettoyage :',error.message);return json(res,500,{detail:'Nettoyage indisponible.'});}

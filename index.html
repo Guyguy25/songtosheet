@@ -88,7 +88,7 @@
   <link rel="stylesheet" href="/assets/account.css?v=11" />
   <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=20" />
   <script src="/assets/audio-source.js?v=9" defer></script>
-  <script src="/backend/web/track-onboarding.js?v=38" defer></script>
+  <script src="/backend/web/track-onboarding.js?v=39" defer></script>
   <link rel="stylesheet" href="/backend/web/score-player.css?v=32" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
   <script src="/assets/score-studio.js?v=3" defer></script>
@@ -3137,12 +3137,12 @@
     });
   }
   function adminDirect(){try{return localStorage.getItem('tb-admin-direct')==='1';}catch{return false;}}
-  async function submitTrack({file,audioUrl,title,instrument,format,source,capo,guitarGoal,guitarPresence,guitarSound,excerpt,authorized},setStatus){
+  async function submitTrack({file,audioUrl,youtubeChannel,title,instrument,format,source,capo,guitarGoal,guitarPresence,guitarSound,excerpt,authorized},setStatus){
     if(freeLimitReached()){showFreeLimit();return;}
     setStatus(audioUrl?'Mise en file du lien audio…':'Préparation de l’envoi…');
     let id,queued=false;
     try{
-      const input=audioUrl?{audioUrl}:{extension:file.name.split('.').at(-1).toLowerCase(),size:file.size,sourceName:file.name};
+      const input=audioUrl?{audioUrl,youtubeChannel}:{extension:file.name.split('.').at(-1).toLowerCase(),size:file.size,sourceName:file.name};
       const guidance=guitarGoal?{guitar_goal:guitarGoal,guitar_presence:guitarPresence}:{};
       // Admin: whole song straight away only when "Morceau entier direct" is ticked.
       const direct=state.user?.role==='admin'&&adminDirect()?{direct:true}:{};

@@ -225,6 +225,7 @@ async function begin(db,req,res,user,body){
     // the whole song straight away only when the admin ticks "Morceau entier direct".
     const direct=user.role==='admin'&&body.direct===true&&Boolean(source?.youtubeId)&&!excerptKey;
     const doc={queue_version:2,user_id:user._id,title,instrument,...input,format,source_name,capo,
+      ...(source?.youtubeId&&typeof body.youtubeChannel==='string'?{youtube_channel:body.youtubeChannel.trim().slice(0,80)}:{}),
       ...(instrument==='guitare'?{guitar_sound:guitarSound}:{}),
       ...(user.guest?{guest_expires_at:new Date(now.getTime()+GUEST_MS)}:{}),
       ...(excerpt&&!direct?{excerpt:{start_ms:excerpt.start_ms,end_ms:excerpt.end_ms}}:{}),

@@ -191,6 +191,12 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
 .remove-account .danger{background:#b42318;color:white}
 .remove-account button:disabled{opacity:.45;cursor:not-allowed}
 .remove-account [hidden]{display:none}
+.music-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px}
+.music-grid h3{font-size:14px;margin:12px 0 4px}
+.music-row{display:grid;grid-template-columns:minmax(0,1fr) 48px 72px;gap:6px;align-items:center;text-align:right;font-size:12px;border-bottom:1px solid var(--line);padding:9px 0;font-variant-numeric:tabular-nums}
+.music-row>:first-child{text-align:left;overflow-wrap:anywhere}
+.music-row small{display:block;color:var(--muted)}
+.music-row .pulse-track{height:4px;margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -997,6 +1003,23 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
       ${u?`<button class="btn" type="button" data-client="${esc(u.id)}">Voir la fiche client →</button>`:''}</div>`}).join(''):'<p>Aucun achat à l’unité retrouvé sur la période.</p>'}
     </div>`;
   }
+  function musicRankings(m){
+    if(!m)return '';
+    function list(heading,rows){
+      return `<div><h3>${heading}</h3>${rows.length?`<div class="music-row muted"><span>Top 10</span><span>Génér.</span><span>Comptes</span></div>
+        ${rows.map((r,i)=>`<div class="music-row">
+          <div><strong>${i+1}. ${esc(r.label)}</strong>${r.artist?`<div class="muted">${esc(r.artist)}</div>`:''}
+          <div class="pulse-track"><i style="width:${100*r.count/rows[0].count}%"></i></div></div>
+          <b>${num(r.count)}</b><span>${num(r.accounts)}${r.guests?`<small>+ ${num(r.guests)} invité${r.guests>1?'s':''}*</small>`:''}</span>
+        </div>`).join('')}`:'<p>Aucun résultat identifiable sur cette période.</p>'}</div>`;
+    }
+    return `<div class="panel" style="margin-top:14px">
+      <h2>Morceaux et artistes les plus générés</h2>
+      <p><b>${num(m.shared)} ${m.shared===1?'morceau demandé':'morceaux demandés'} par au moins 2 comptes</b> · ${num(m.named)} titres renseignés sur ${num(m.total)} générations réussies · Artiste estimé pour ${num(m.attributed)} générations.</p>
+      <div class="music-grid">${list('Morceaux',m.songs)}${list('Artistes estimés',m.artists)}</div>
+      <p style="margin:14px 0 0">Chaque demande réussie compte une fois, même en cache. Les déblocages sont exclus. Les artistes sont estimés à partir des titres et des chaînes YouTube. Sans artiste, les vidéos distinctes restent séparées.<br>Comptes distincts par ligne. * Les générations sans compte sont déjà incluses dans le total et peuvent venir du même visiteur.</p>
+    </div>`;
+  }
   function sounds(){
     const p=data.plays||{plays:0,listeners:0,songs:0,recent:[]};
     const k=data.kpis;
@@ -1006,6 +1029,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
         ${kpi('Morceaux écoutés',num(p.songs),'Partitions différentes écoutées')}
         ${kpi('Générations',num(k.previews+k.full_songs),`${num(k.previews)} aperçus · ${num(k.full_songs)} morceaux entiers`,true)}
       </div>
+      ${musicRankings(data.music)}
       <div class="panel" style="margin-top:14px"><h2>Sons écoutés récemment</h2><p>Une ligne par compte, morceau et jour, la plus récente en haut. Ton compte admin est exclu.</p>
       <div class="table-wrap"><table><thead><tr><th>Quand</th><th>Morceau</th><th>Instrument</th><th>Type</th><th>Compte</th><th class="n">Lectures</th></tr></thead><tbody>
         ${p.recent.length?p.recent.map(r=>`<tr><td class="muted" title="${esc(date(r.at))}">${ago(r.at)}</td>

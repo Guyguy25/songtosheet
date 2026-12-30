@@ -760,6 +760,7 @@
         const source=solo.checked&&draft.source==='instrumental'?'instrument':draft.source;
         await onSubmit({...draft,instrument:selectedInstrument(),guitarSound:selectedInstrument()==='guitare'?(draft.instrument==='guitare-classique'?'nylon':'studio'):undefined,capo:draft.capo??0,source,authorized:rights.checked,
           file:mode==='file'?draft.file:null,audioUrl:mode==='link'?link?.url.href:undefined,
+          youtubeChannel:mode==='link'&&link?.youtubeId&&!titleEdited?metadata?.artist:undefined,
           title:title.value.trim()||sourceTitle()},setStatus);
         setMode(allowLink?'link':'file');
         title.value='';

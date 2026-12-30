@@ -80,6 +80,16 @@ def test_a_running_container_takes_the_next_job_unless_stuck_on_a_long_one():
     assert cloud.engine_busy({"state": "idle", "since": now}, now) is None
 
 
+def test_only_confirmed_jobs_can_expand_a_busy_pool():
+    state, clock, log = FakeDict(), Clock(), []
+    state["engine"] = {"state": "running", "since": clock.now - 100, "job_since": clock.now - 30}
+    def send(wait):
+        return cloud.dispatch(state, spawner(log, "main", state, 3, clock), spawner(log, "fallback"),
+                              idle_wait=wait, clock=clock, sleep=lambda s: clock.sleep(s), owner="warm")
+    assert send(35).startswith("skipped") and not log
+    assert send(0).startswith("started: main") and len(log) == 1
+
+
 def test_two_dispatchers_at_once_launch_one_call():
     state, clock = FakeDict(), Clock()
     assert cloud.take_lock(state, clock.now, "a")

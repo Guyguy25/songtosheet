@@ -88,7 +88,7 @@
   <link rel="stylesheet" href="/assets/account.css?v=11" />
   <link rel="stylesheet" href="/backend/web/track-onboarding.css?v=20" />
   <script src="/assets/audio-source.js?v=9" defer></script>
-  <script src="/backend/web/track-onboarding.js?v=37" defer></script>
+  <script src="/backend/web/track-onboarding.js?v=38" defer></script>
   <link rel="stylesheet" href="/backend/web/score-player.css?v=32" />
   <link rel="stylesheet" href="/backend/web/learn-mode.css?v=1" />
   <script src="/assets/score-studio.js?v=3" defer></script>
@@ -4090,14 +4090,6 @@ function tab(t,p,complete=false){const base=ctx.globalAlpha;const w=Math.min(W*.
       if(e.target.closest('[data-start-close]')||e.target===$('start-dialog'))$('start-dialog').close();
     });
     // A music link pasted anywhere: wake the GPU now, it is ready when the generation starts.
-    let warmedAt=0,warmTimer=null;
-    const MUSIC_LINK=/(youtube\.com|youtu\.be|spotify\.com|deezer\.com|deezer\.page\.link)\//i;
-    document.addEventListener('input',event=>{
-      const field=event.target;
-      if(!(field instanceof HTMLInputElement)||!MUSIC_LINK.test(field.value)||Date.now()-warmedAt<70000)return;
-      clearTimeout(warmTimer);
-      warmTimer=setTimeout(()=>{warmedAt=Date.now();post('/api/track',{action:'warm'}).catch(()=>{});},400);
-    },true);
     $('auth-verify-submit').addEventListener('click',submitVerifyStep);
     $('auth-code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitVerifyStep();}});
     $('auth-code').addEventListener('input',e=>{paintAuthDigits();if(e.target.value.length===6)submitVerifyStep();});

@@ -721,7 +721,7 @@ def claim_payload(engines, guided_guitar_only=False, piano_only=False):
     youtube = find_spec("yt_dlp") is not None and find_spec("yt_dlp_ejs") is not None and shutil.which("node") is not None
     piano = engines.piano is not None
     guitar = engines.guitar is not None and engines.solo is not None
-    return dict(pipeline_version=2, pdf=True, links=True, youtube=youtube, capo=True, auto_capo=True,
+    return dict(pipeline_version=2, engine_revision=5, pdf=True, links=True, youtube=youtube, capo=True, auto_capo=True,
                 guitar_goals=True, guitar_chords=piano, guitar_compare=piano and guitar,
                 guitar_judge=True, guitar_vocals=True, guided_guitar_only=guided_guitar_only,
                 piano_only=piano_only, piano_compare=piano, piano_playable=piano,
@@ -771,7 +771,7 @@ def drain(call, engines, cache, *, max_jobs=50, time_budget=None, guided_guitar_
     job's audio downloads in the background (an empty queue never pays for it).
 
     idle_wait: seconds to keep asking for a first job when the queue is empty (the engine
-    was woken early, when a link was pasted, so the job arrives a few seconds later).
+    was woken early, after excerpt confirmation, so the job arrives a few seconds later).
 
     time_budget: seconds the container may still run; no job is claimed unless a full
     JOB_LIMIT_SECONDS remains.  A failing job does not stop the others; a connection

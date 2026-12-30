@@ -327,7 +327,7 @@ async function worker(db,res,body){
     const job=await jobs.findOneAndUpdate({...compatible,active:true,status:'queued',expires_at:{$gt:deadline},
       $nor:[expiredQueue(now)]},
       {$set:{status:'processing',lease,lease_until:deadline,processing_deadline:deadline,stage:'audio',stages:['audio'],
-        claimed_at:now,stage_at:{audio:now},pipeline_version:body.pipeline_version===2?2:1},
+        claimed_at:now,stage_at:{audio:now},...(body.engine_revision===5?{preview_revision:5}:{}),pipeline_version:body.pipeline_version===2?2:1},
         $min:{first_claimed_at:now}},
       {sort:{created_at:1},returnDocument:'after'});
     return json(res,200,{job:job?{id:String(job._id),lease,title:job.title,instrument:job.instrument,parallel_preview:job.parallel_preview===true,
@@ -622,6 +622,7 @@ module.exports=async(req,res)=>{
       return await worker(await database(),res,body);
     }
     if(req.method==='POST'&&body.action==='warm'){
+      if(body.stage!=='excerpt-confirmed')return json(res,200,{warm:false});
       const db=await database();
       if(!await allow(db,`warm:${clientIp(req)}`,15,3600000))return json(res,200,{warm:false});
       return json(res,200,{warm:await warmEngine(db)});

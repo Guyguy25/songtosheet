@@ -447,21 +447,22 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     const groups=data.preview_speed||[];
     if(!groups.length)return '';
     const line=(label,x)=>`<tr><td>${label}</td><td class="n"><b>${latency(x.avg)}</b></td>
+      <td class="n">${x.delivered30==null?'—':pct(x.delivered30)} <span class="muted">(${x.under30}/${x.closed})</span></td>
       <td class="n">${x.fastRate==null?'—':pct(x.fastRate)} <span class="muted">(${x.fast}/${x.n})</span></td>
       <td class="n">${latency(x.median)}</td><td class="n">${latency(x.p90)}</td>
       <td class="n">${latency(x.wait)}</td><td class="n">${latency(x.retryTime)}</td>
       <td class="n">${latency(x.prep)}</td><td class="n">${latency(x.compute)}</td>
       <td class="n">${x.retries} · ${x.retryRate==null?'—':pct(x.retryRate)}</td><td class="n">${x.failed} / ${x.closed} · ${x.failureRate==null?'—':pct(x.failureRate)}</td></tr>`;
     return `<h3>Aperçus YouTube de 30 s</h3>
-      <p>Durée entre la demande et le résultat prêt sur le serveur, relances incluses. Les temps et le taux sous la minute portent sur les réussites chronométrées hors cache.</p>
-      ${groups.map(({group,current,before,after,diff,change})=>`
+      <p>Durée entre la demande et le résultat prêt sur le serveur, relances incluses. L’objectif de 30 s inclut les échecs au dénominateur. Les durées et le taux sous la minute portent sur les réussites chronométrées hors cache.</p>
+      ${groups.map(({group,current,version=current?4:3,before,after,diff,change})=>`
         <h3>${esc(group)} · ${diff==null?'Comparaison en attente':diff===0?'Moyenne stable':
           latency(Math.abs(diff))+(diff<0?' de moins':' de plus')+' ('+(change>0?'+':'')+pct(change)+')'}</h3>
         ${Math.min(before.n,after.n)<30?'<p class="muted">Échantillon limité. Pour comparer, sélectionne une période couvrant la mise à jour.</p>':''}
-        <div class="table-wrap"><table><thead><tr><th>Version</th><th>Moyenne</th><th>Moins de 60 s</th>
+        <div class="table-wrap"><table><thead><tr><th>Version</th><th>Moyenne</th><th>Livrées en moins de 30 s</th><th>Moins de 60 s</th>
         <th>Médiane</th><th>P90</th><th>Attente</th><th>Temps de relance¹</th><th>Préparation</th>
         <th>Traitement</th><th>Relancées</th><th>Échecs / terminées</th></tr></thead>
-        <tbody>${line(current?'Avant · V3':'Avant · V2',before)}${line(current?'Après · V4':'Après · V3',after)}</tbody></table></div>
+        <tbody>${line('Avant · V'+(version-1),before)}${line('Après · V'+version,after)}</tbody></table></div>
         ${current?reliability(after):''}
         <p>Après · ${after.active} en cours · ${after.measured} réussites avec suivi audio sur ${after.n} · ${after.parallel} extraits préparés en parallèle · ${after.reused} réutilisés · ${after.fallback} retours au moteur classique · ${after.full} téléchargements complets.</p>
         <p class="muted">Téléchargement anticipé moyen ${latency(after.cpu)} · Attente audio moyenne après prise en charge ${latency(before.fetch)} avant et ${latency(after.fetch)} après.</p>`).join('')}

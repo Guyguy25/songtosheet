@@ -100,13 +100,19 @@ def warm_engines(loaded):
     # This runs while the job's audio downloads (8 cores: no contention with it).
     import stem_separation
 
-    stem_separation.warm()
+    # CPU-only analysis setup can overlap GPU model initialization. Wait for
+    # both before inference, even on an exception in one of the warmups.
+    import threading
+    separation = threading.Thread(target=stem_separation.warm, daemon=True)
+    separation.start()
     try:
         from audio_warmup import warm_audio_analysis
 
         print(f"process_queue: analyses audio prêtes en {warm_audio_analysis():.1f}s", flush=True)
     except Exception as error:
         print(f"Préchauffage des analyses audio impossible : {error}", flush=True)
+    finally:
+        separation.join()
     _warmed = True
 
 
@@ -117,7 +123,7 @@ def engines():
     return loaded
 
 
-def run_drain(cache=Path("/tmp/songtosheet-cache"), time_budget=570, idle_wait=0, on_job=None):
+def run_drain(cache=Path("/tmp/songtosheet-cache"), time_budget=570, idle_wait=0, on_job=None, idle_window=0):
     """Process the queue until it is empty. Returns the number of jobs taken.
 
     time_budget stays under process_queue's 600 s timeout."""
@@ -135,6 +141,14 @@ def run_drain(cache=Path("/tmp/songtosheet-cache"), time_budget=570, idle_wait=0
     import threading
 
     started = time.monotonic()
+    first_claim = None
+
+    def observe(job_id):
+        nonlocal first_claim
+        if job_id and first_claim is None:
+            first_claim = time.monotonic() - started
+        on_job(job_id)
+
     loaded = prepare_engines()
     print(f"process_queue: conteneur préparé en {time.monotonic() - started:.1f}s", flush=True)
     # A container is only woken when a job waits (site wake call, or the watchdog's peek): warm the
@@ -144,11 +158,13 @@ def run_drain(cache=Path("/tmp/songtosheet-cache"), time_budget=570, idle_wait=0
     call, session = make_call(os.environ["SITE_URL"], os.environ["TRACK_WORKER_TOKEN"])
     with session:
         taken = drain(call, loaded, cache, time_budget=time_budget - (time.monotonic() - started),
-                      warm=warming.join, idle_wait=idle_wait, **({"on_job": on_job} if on_job else {}))
-    seconds = time.monotonic() - started + 60  # upper estimate including the 60 s idle window if not reused
-    # L4 + 8 cores + 16 GiB ≈ 0.000362 $/s (A10: ~25 % more); container boot not included.
-    print(f"process_queue: {seconds:.0f}s de machine pour {taken} demande(s), coût estimé "
-          f"{100 * seconds * 0.000362:.2f} centime(s) de dollar (hors démarrage du conteneur)", flush=True)
+                      warm=warming.join, idle_wait=idle_wait, **({"on_job": observe} if on_job else {}))
+    elapsed = time.monotonic() - started
+    # Idle time is shared when a subsequent call reuses this container.
+    print(f"engine_v5 warm={int(idle_wait > 0)} jobs={taken} runtime_s={elapsed:.2f} "
+          f"before_first_job_s={elapsed if first_claim is None else first_claim:.2f} "
+          f"idle_window_s={idle_window} coût estimé L4 hors démarrage et attente finale "
+          f"{elapsed * 0.00034632:.5f} USD", flush=True)
     return taken
 
 
@@ -215,7 +231,11 @@ def dispatch(state, spawn_main, spawn_fallback, *, idle_wait=0, clock=None, slee
     if not take_lock(state, now, owner):
         return "skipped: un autre répartiteur est en cours"
     try:
-        reason = engine_busy(state.get("engine"), now)
+        entry = state.get("engine")
+        # Only a confirmed job may start a second GPU during a long transcription.
+        if idle_wait and entry and entry.get("state") == "running" and now - entry.get("since", 0) < RUNNING_TTL:
+            return "skipped: préchauffage inutile, GPU actif"
+        reason = engine_busy(entry, now)
         if reason:
             return f"skipped: {reason}"
         spawned_at = now

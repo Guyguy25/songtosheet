@@ -4,7 +4,7 @@
 - `process_queue`: GPU container that processes queued jobs with track_worker, then stops.
 - `dispatch`: starts `process_queue` (L4, A10G, T4, L40S) unless a call already waits or runs;
   after 20 s without a GPU, moves the work to `process_queue_fallback` (T4, A10G, L40S).
-- `watchdog`: every 5 minutes, asks `dispatch` to start if a job is waiting (lost wake-up).
+- `watchdog`: every minute, asks `dispatch` to start if a job is waiting (lost wake-up).
 - `benchmark`: `modal run backend/modal_app.py::benchmark --url <YouTube>` measures real timings.
 
 Secret `custom-secret` (created by the owner in Modal): TRACK_WORKER_TOKEN,
@@ -109,7 +109,7 @@ GPUS = ["L4", "A10G", "T4", "L40S"]
 FALLBACK_GPUS = ["T4", "A10G", "L40S"]
 # Shared state: is a GPU call waiting or running? Read by the dispatcher (no duplicate calls).
 state = modal.Dict.from_name("songtosheet-engine-state", create_if_missing=True)
-QUEUE_OPTIONS = dict(image=engine, cpu=8.0, memory=16384, timeout=600, scaledown_window=60,
+QUEUE_OPTIONS = dict(image=engine, cpu=8.0, memory=16384, timeout=600, scaledown_window=12,
                      max_containers=2, secrets=[secret, proxy_secret])
 
 
@@ -118,7 +118,7 @@ clips = modal.Queue.from_name("songtosheet-preview-v3", create_if_missing=True)
 
 
 @app.function(image=engine, cpu=2, memory=2048, secrets=[proxy_secret],
-              timeout=45, max_containers=4, scaledown_window=60)
+              timeout=45, max_containers=4, scaledown_window=10)
 def prepare_clip(payload):
     from preview_transfer import prefetch
     prefetch(clips, payload)
@@ -137,7 +137,7 @@ def serve_queue(idle_wait, spawned_at, request):
 
         from engine_cloud import run_drain
 
-        taken = run_drain(idle_wait=idle_wait, on_job=on_job)
+        taken = run_drain(idle_wait=idle_wait, on_job=on_job, idle_window=QUEUE_OPTIONS["scaledown_window"])
         print(f"File traitée : {taken} demande(s).", flush=True)
         return taken
     finally:
@@ -192,7 +192,7 @@ def wake(request: Request):
     if not wake_allowed(request.headers.get("authorization"), os.environ.get("ENGINE_WAKE_SECRET", "")):
         print("wake: secret refusé", flush=True)
         raise HTTPException(status_code=403, detail="Accès refusé.")
-    # ?warm=1: woken when a link is pasted; waits up to 90 s for the job to arrive.
+    # ?warm=1: woken on excerpt confirmation; waits up to 35 s for the job to arrive.
     warm = request.query_params.get("warm") == "1"
     raw = request.headers.get("x-preview-job")
     if raw and not warm:
@@ -206,7 +206,7 @@ def wake(request: Request):
             except Exception as exc:
                 print("prefetch unavailable", type(exc).__name__, flush=True)
     else:
-        dispatch.spawn(idle_wait=90 if warm else 0)
+        dispatch.spawn(idle_wait=35 if warm else 0)
     print("wake: moteur préchauffé" if warm else "wake: moteur lancé", flush=True)
     return {"started": True, "warm": warm}
 

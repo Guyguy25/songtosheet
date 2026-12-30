@@ -84,7 +84,9 @@ def receive(job, directory, original):
         if data and "running" in data:
             remaining = max(0, min(24, 24 - (time.time()-data["running"])))
             stats["route"] = "timeout"
-            data = get(queue, job, remaining) if remaining else None
+            # A slow GPU can arrive after the producer deadline, with both
+            # the running marker and a finished packet already queued.
+            data = get(queue, job, remaining)
         elif not data:
             # Warm GPU got here before the CPU. Skip the redundant CPU request.
             put(queue, job, dict(local=True))

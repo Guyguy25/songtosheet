@@ -2,6 +2,13 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {describe,previewSpeed}=require('../lib/generation-performance');
+test('V5 compares to V4, counts failed deliveries and excludes cache from the 30s target',()=>{
+  const row=(revision,seconds,extra={})=>describe({...base,parallel_preview:true,preview_revision:revision,finished_at:at(seconds),...extra});
+  const [{version,before,after}]=previewSpeed([row(3,10),row(4,45),row(5,29.9),row(5,30),
+    row(5,15,{status:'failed'}),row(5,1,{cached_from:'old'})]);
+  assert.deepEqual([version,before.n,before.avg,after.closed,after.under30,after.delivered30],
+    [5,1,45,3,1,33.3]);
+});
 const at=s=>new Date(100000+s*1000);
 const base={youtube_id:'abcdefghijk',instrument:'guitare',preview_limit:30,queue_version:2,status:'completed',created_at:at(0),claimed_at:at(10),stage_at:{decode:at(30)},finished_at:at(60)};
 test('matched preview populations, strict minute, retries, failures and warm cache',()=>{

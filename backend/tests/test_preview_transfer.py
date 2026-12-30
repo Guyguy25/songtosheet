@@ -70,6 +70,13 @@ class Transfer(unittest.TestCase):
             self.receive()
         self.local.assert_called_once()
 
+    def test_late_gpu_consumes_completed_clip_behind_stale_marker(self):
+        clips.put(self.bus, self.job, dict(running=0))
+        clips.put(self.bus, self.job, dict(blob=b"ready", suffix=".m4a", duration=90, route="parallel"))
+        audio, section = self.receive()
+        self.assertEqual((audio.read_bytes(), section[1]), (b"ready", 90))
+        self.local.assert_not_called()
+
     def test_stalled_section(self):
         clips.put(self.bus, self.job, dict(miss=True, elapsed=22000))
         self.receive()

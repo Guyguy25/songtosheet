@@ -44,16 +44,21 @@ h1{margin:6px 0 4px;font-size:clamp(28px,4vw,40px);letter-spacing:-.045em}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;min-width:0}
 .panel h2{margin:0 0 3px;font-size:17px;letter-spacing:-.02em}
 .panel>p{margin:0 0 14px;color:var(--muted);font-size:13px}
-.funnel{display:grid;gap:9px}
-.step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-.step .label{font-size:13.5px;font-weight:700;min-width:0}
-.step .num{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
-.step .track{grid-column:1/-1;height:10px;border-radius:6px;background:#f1edf8;overflow:hidden}
-.step .fill{height:100%;border-radius:6px;background:var(--purple)}
-.step .rate{grid-column:1/-1;font-size:12px;color:var(--muted)}
-.drop{color:#b4361f;font-weight:750}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pulse{display:flex;flex-direction:column;min-width:0;gap:14px}
+.pulse.panel>p,.pulse.panel h2{margin:0}
+.pulse.panel h2+p{margin-top:-9px}
+.pulse-stat{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.pulse-stat b{font-size:26px;letter-spacing:-.7px;color:var(--ink)}
+.pulse-row>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;flex-wrap:wrap}
+.pulse-row b{overflow-wrap:anywhere;font-weight:600}
+.pulse-row span{color:var(--muted);font-variant-numeric:tabular-nums}
+.pulse-row strong{color:var(--ink)}
+.pulse-track{height:8px;background:#f0edf8;border-radius:6px;margin-top:6px;overflow:hidden}
+.pulse-track i{height:100%;display:block;background:var(--purple);border-radius:inherit}
+.pulse-play .pulse-track{background:#e8f4f1}
+.pulse-play .pulse-track i{background:#0d9377}
+.pulse>a,.pulse>.tun-who{margin-top:auto;align-self:flex-start;text-align:left;color:var(--purple);font-size:13px;font-weight:600;padding:8px 0 0;text-decoration:none}
+.pulse>a:hover{text-decoration:underline}
 svg text{font-family:inherit}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
 .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:750;color:var(--muted);cursor:pointer}
@@ -362,31 +367,42 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     return `<div class="kpi${accent?' accent':''}"><span>${title}</span><b>${value}</b><small>${detail}</small></div>`;
   }
 
-  function chart(series){
-    const keys=[['visitors','Visiteurs','var(--s1)'],['signups','Inscriptions','var(--s2)'],['previews','Aperçus','var(--s3)'],['full','Morceaux entiers','var(--s4)'],['returns','Comptes revenus','var(--s5)']];
-    const W=620,H=210,L=34,B=24,T=10;
-    const max=Math.max(1,...series.flatMap(row=>keys.map(([k])=>row[k])));
-    const nice=Math.max(1,Math.ceil(max/4))*4;
-    const x=i=>L+(series.length===1?(W-L)/2:i*(W-L-10)/(series.length-1));
-    const y=v=>T+(H-T-B)*(1-v/nice);
-    const grid=[0,.25,.5,.75,1].map(f=>{const v=Math.round(nice*f);return `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#eee9f6"/><text x="${L-6}" y="${y(v)+4}" font-size="10" fill="#8b81a0" text-anchor="end">${v}</text>`;}).join('');
-    const every=Math.max(1,Math.ceil(series.length/8));
-    const ticks=series.map((row,i)=>i%every===0||i===series.length-1?`<text x="${x(i)}" y="${H-6}" font-size="10" fill="#8b81a0" text-anchor="middle">${row.day.slice(8,10)}/${row.day.slice(5,7)}</text>`:'').join('');
-    const lines=keys.map(([k,,color])=>{
-      const pts=series.map((row,i)=>`${x(i).toFixed(1)},${y(row[k]).toFixed(1)}`).join(' ');
-      const dots=series.length<=31?series.map((row,i)=>row[k]?`<circle cx="${x(i)}" cy="${y(row[k])}" r="2.6" fill="${color}"><title>${row.day} · ${row[k]}</title></circle>`:'').join(''):'';
-      return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
-    }).join('');
-    return `<div class="legend">${keys.map(([,name,color])=>`<span><i style="background:${color}"></i>${name}</span>`).join('')}</div>
-      <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Évolution jour par jour">${grid}${ticks}${lines}</svg>`;
+  function recentAccount(u){
+    return !!u.created_at&&new Date(u.created_at)>=new Date(data.since)&&new Date(u.created_at)<=new Date(data.generated_at);
   }
-
-  function funnel(steps){
-    const top=Math.max(1,steps[0].value);
-    return `<div class="funnel">${steps.map((step,index)=>`
-      <div class="step"><span class="label">${esc(step.label)}</span><span class="num">${num(step.value)}</span>
-        <div class="track"><div class="fill" style="width:${Math.max(step.value?2:0,step.value/top*100)}%;opacity:${1-index*.11}"></div></div>
-        <span class="rate">${index?`${pct(step.rate_from_previous)} de l’étape précédente · ${pct(step.rate_from_visit)} des visiteurs`:'Point de départ'}${index&&steps[index-1].value>step.value?` · <span class="drop">−${num(steps[index-1].value-step.value)}</span>`:''}</span></div>`).join('')}</div>`;
+  function overviewCharts(){
+    const accounts=(data.users||[]).filter(recentAccount);
+    const sources=new Map(),devices=new Map();
+    let ready=0,listened=0;
+    for(const u of accounts){
+      const source=u.source||'inconnue';
+      sources.set(source,(sources.get(source)||0)+1);
+      if(!u.preview_ready)continue;
+      const device=u.device||'Non renseigné';
+      const group=devices.get(device)||{total:0,played:0};
+      ready++;group.total++;
+      if(u.plays>0){listened++;group.played++}
+      devices.set(device,group);
+    }
+    const ratio=(n,total)=>total?Math.round(n*1000/total)/10:0;
+    const bar=(title,n,total,detail)=>`<div class="pulse-row">
+      <div><b>${title}</b><span>${detail} · <strong>${pct(ratio(n,total))}</strong></span></div>
+      <div class="pulse-track" aria-hidden="true"><i style="width:${ratio(n,total)}%"></i></div></div>`;
+    const ranking=[...sources].sort((a,b)=>b[1]-a[1]);
+    const rows=ranking.slice(0,5).map(([key,n])=>bar(key==='direct'?'Direct':key==='inconnue'?'Non attribué':label('source',key),n,accounts.length,num(n)));
+    const rest=ranking.slice(5).reduce((sum,[,n])=>sum+n,0);
+    if(rest)rows.push(bar('Autres sources',rest,accounts.length,num(rest)));
+    const byDevice=[...devices].sort((a,b)=>b[1].total-a[1].total).map(([name,g])=>bar(esc(name),g.played,g.total,`${num(g.played)} / ${num(g.total)}`));
+    return `<section class="panel pulse"><h2>D’où viennent les nouveaux inscrits ?</h2>
+      <p>Part des inscriptions par source de première visite.</p>
+      ${accounts.length?`<div class="pulse-stat"><b>${num(accounts.length)}</b> ${accounts.length===1?'inscription':'inscriptions'} sur la période</div>${rows.join('')}`:'<p>Aucune inscription sur cette période.</p>'}
+      <a href="#acquisition">Détail de l’acquisition →</a></section>
+      <section class="panel pulse pulse-play"><h2>Première écoute par appareil</h2>
+      <p>Nouveaux inscrits avec un aperçu prêt, par appareil de première visite.</p>
+      ${ready?`<div class="pulse-stat"><b>${pct(ratio(listened,ready))}</b> ${num(listened)} sur ${num(ready)} ont lancé une écoute</div>
+      ${byDevice.join('')}
+      ${ready>listened?`<button type="button" class="tun-who" data-show-users="unplayed">Voir les comptes sans écoute (${num(ready-listened)}) →</button>`:'<p>Tous ont lancé une écoute.</p>'}`:'<p>Aucun nouvel inscrit avec un aperçu prêt sur cette période.</p>'}
+      </section>`;
   }
 
   const TABS=[['channel','Canal'],['source','Source'],['content','Vidéo / lien'],['device','Appareil'],['country','Pays'],['os','Système'],['browser','Navigateur'],['landing','Page d’arrivée']];
@@ -793,6 +809,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     const d=Math.round(minutes/1440);return d===1?'hier':`il y a ${d} j`;
   };
   const USER_FILTERS=[
+    ['unplayed','Nouveaux inscrits · aperçu prêt sans écoute',u=>recentAccount(u)&&u.preview_ready&&u.plays===0],
     ['all','Tous',()=>true],
     ['period','Inscrits sur la période',u=>new Date(u.created_at)>=new Date(data.since)],
     ['paying','Clients payants',u=>u.is_paying===true],
@@ -1057,8 +1074,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
         
       </div>
       <div class="grid">
-        <section class="panel"><h2>Entonnoir de conversion</h2><p>Des visiteurs arrivés sur la période, combien sont allés jusqu’à chaque étape.</p>${funnel(data.funnel)}</section>
-        <section class="panel"><h2>Jour par jour</h2><p>Visiteurs réels, inscriptions, générations et comptes revenus.</p>${chart(data.series)}</section>
+        ${overviewCharts()}
       </div></section>
       <section class="section" id="tunnel"><div class="section-head"><h2>Tunnel</h2><p>Combien de personnes arrivent, jusqu’où elles vont, et où elles partent.</p></div>${data.tunnel?tunnelSection():'<div class="state">Pas encore de donnée.</div>'}</section>
       <section class="section" id="utilisateurs"><div class="section-head"><h2>Utilisateurs</h2><p>Tous les comptes depuis le début, avec leur activité. Recherche, filtres et tri.</p></div>${usersSection()}
@@ -1164,7 +1180,7 @@ table th{background:#f9fafb;font-size:11px;letter-spacing:0;text-transform:none;
     if(chip){setDays(Number(chip.dataset.days));load();return;}
     const showUsers=event.target.closest('[data-show-users]');
     if(showUsers&&data){
-      const filters={checkout:'checkout-period',paywall:'paywall',paid:'paid-tunnel',buyers:'buyers','older-buyers':'older-buyers','activity-paywall':'activity-paywall','activity-clicked':'activity-clicked','activity-created':'activity-created'};
+      const filters={unplayed:'unplayed',checkout:'checkout-period',paywall:'paywall',paid:'paid-tunnel',buyers:'buyers','older-buyers':'older-buyers','activity-paywall':'activity-paywall','activity-clicked':'activity-clicked','activity-created':'activity-created'};
       if(!Object.hasOwn(filters,showUsers.dataset.showUsers))return;
       userView.filter=filters[showUsers.dataset.showUsers];userView.query='';userView.shown=50;$('user-search').value='';
       paintUsers();location.hash='#utilisateurs';return;

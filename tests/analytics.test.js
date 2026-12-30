@@ -222,3 +222,13 @@ test('a returning account revisiting the paywall counts in period activity, not 
   assert.deepStrictEqual(r.tunnel.payment_activity.buyer_users,[String(user._id)]);
   assert.deepStrictEqual(r.tunnel.payment_activity.older_buyer_users,[String(user._id)]);
 });
+
+test('overview distinguishes ready previews, failed attempts and full songs across midnight',async()=>{
+  const db=fakeDb(),now=new Date('2026-12-30T04:00:00Z'),created_at=new Date('2026-12-29T15:00:00Z');
+  const users=db.data.users=[0,1,2].map(n=>({_id:new ObjectId(),email:n+'@example.test',created_at}));
+  db.data.track_jobs=users.map(({_id},i)=>({_id:new ObjectId(),user_id:_id,created_at,status:i===1?'failed':'completed',
+    ...(i===2?{variant:'solo'}:{preview_limit:30})}));
+  const result=await stats(db,{days:1},now);
+  assert.strictEqual(result.kpis.signups,3);
+  assert.deepStrictEqual(result.users.filter(u=>u.preview_ready).map(u=>u.email),['0@example.test']);
+});

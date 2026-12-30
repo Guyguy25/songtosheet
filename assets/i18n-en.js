@@ -1,5 +1,18 @@
 /* Dictionnaire FR -> EN de l'interface Tablurio (landing, parcours, onboarding, studio). Clé = texte français exact (espaces normalisés). */
 window.TABLURIO_EN={
+"Crée ton compte ou connecte-toi pour retrouver tes partitions.":"Create an account or sign in to find your sheet music.",
+"Recevoir mon code":"Send me a code",
+"Sans mot de passe":"No password",
+"Sans carte bancaire":"No credit card",
+"En continuant, tu acceptes les":"By continuing, you accept the",
+"Code de connexion":"Sign-in code",
+"Tu n’as pas reçu le code ?":"Didn’t receive the code?",
+"Pense aussi à vérifier tes courriers indésirables.":"Remember to check your spam folder too.",
+"Se connecter avec un mot de passe":"Sign in with a password",
+"Utiliser un code email":"Use an email code",
+"Modifier mon adresse":"Change my email address",
+"Tu fournis une adresse email valide, confirmée par un code ou un fournisseur de connexion. Garde tes codes de connexion et ton éventuel mot de passe secrets.":"You provide a valid email address, confirmed with a code or a sign-in provider. Keep your sign-in codes and any password secret.",
+"ton email, ton éventuel numéro de téléphone, ton éventuel mot de passe (uniquement sous forme hachée irréversible)":"your email, any phone number you provided, any password (only as an irreversible hash)",
 "Guitare acoustique":"Acoustic guitar",
 "Guitare classique":"Classical guitar",
 "Clavier · partition":"Keyboard · sheet music",

@@ -13,7 +13,7 @@ process.env.APPLE_KEY_ID='KEY1234567';
 process.env.APPLE_PRIVATE_KEY=privateKey.export({type:'pkcs8',format:'pem'}).replace(/\n/g,'\\n');
 
 const oauth=require('../lib/oauth.js');
-const {publicUser}=require('../lib/session.js');
+const {publicUser,unseal}=require('../lib/session.js');
 
 const token=claims=>['e30',Buffer.from(JSON.stringify(claims)).toString('base64url'),'sig'].join('.');
 const NOW=Date.parse('2026-11-26T12:00:00Z');
@@ -61,16 +61,16 @@ function fakeUsers(initial=[]){
   return {docs,db:{collection:()=>users}};
 }
 
-test('a new Google identity creates a verified account that still owes its phone number',async()=>{
+test('a new Google identity creates a verified account without a phone step',async()=>{
   const {db,docs}=fakeUsers();
   const result=await oauth.findOrCreateUser(db,'google',{sub:'g-1',email:'ana@example.com',email_verified:true},{lang:'en',country:'BE'});
   assert.strictEqual(result.created,true);
   assert.strictEqual(docs[0].oauth.google,'g-1');
   assert.strictEqual(docs[0].email_verified,true);
-  assert.strictEqual(docs[0].phone_pending,true);
+  assert.strictEqual(docs[0].phone_pending,undefined);
   assert.strictEqual(docs[0].password_hash,undefined);
   const pub=publicUser(result.user);
-  assert.strictEqual(pub.phone_pending,true);assert.strictEqual(pub.has_password,false);assert.strictEqual(pub.email_verified,true);
+  assert.strictEqual(pub.phone_pending,false);assert.strictEqual(pub.has_password,false);assert.strictEqual(pub.email_verified,true);
   // Coming back: same account, found by the provider id.
   const again=await oauth.findOrCreateUser(db,'google',{sub:'g-1',email:'changed@example.com',email_verified:true});
   assert.strictEqual(again.created,false);assert.strictEqual(String(again.user._id),String(result.user._id));
@@ -128,4 +128,16 @@ test('callback with a wrong state goes back to the login page without signing in
   const cancelled=fakeRes();
   await oauth.callback({method:'POST',headers:{host:'tablurio.com',cookie},query:{},body:'error=user_cancelled_authorize'},cancelled,'apple');
   assert.strictEqual(cancelled.headers.location,'/connexion?oauth_error=cancelled');
+});
+
+test('Google return state preserves only a valid guest result ID and format',async()=>{
+  const guest='0123456789abcdef01234567',res=fakeRes();
+  await oauth.start({headers:{host:'tablurio.com',cookie:''},query:{track:guest,format:'tablature'}},res,'google');
+  const value=[].concat(res.headers['set-cookie'])[0].split(';')[0].split('=')[1];
+  const state=unseal(value);
+  assert.equal(state.g,guest);assert.equal(state.gf,'tablature');
+  const invalid=fakeRes();
+  await oauth.start({headers:{host:'tablurio.com',cookie:''},query:{track:'https://example.com',format:'tablature'}},invalid,'google');
+  const token=[].concat(invalid.headers['set-cookie'])[0].split(';')[0].split('=')[1];
+  assert.equal(unseal(token).g,undefined);
 });

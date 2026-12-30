@@ -635,6 +635,7 @@ module.exports=async(req,res)=>{
       return await guestTeaser(await database(),req,res,user,{locked:true});
     }
     if(req.method==='POST'&&body.action==='claim_guest'&&user){
+      if(user.email_verified===false)return json(res,403,{detail:'Confirme ton adresse email pour accéder à ton aperçu.',reason:'email_unverified'});
       return await claimGuestTrack(await database(),res,user,guestSession(req,res),body.id);
     }
     const uploadAction=req.method==='POST'&&['begin','chunk','queue','cancel'].includes(body.action);

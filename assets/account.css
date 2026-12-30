@@ -182,3 +182,54 @@ button.user-avatar:hover,button.user-avatar[aria-expanded="true"]{box-shadow:0 0
 .oauth-apple{background:#000;color:#fff;border:1px solid #000}
 .auth-or{display:flex;align-items:center;gap:12px;margin:12px 0 0!important;color:#b0aabb;font-size:12px!important}
 .auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:#ece7f4}
+
+/* Passwordless sign-in: the same account screen for Google or a one-time email code. */
+#auth-view .auth-ready-icon{display:inline-grid;place-items:center;width:57px;height:57px;border-radius:17px;background:#e8f8ef;color:#188655;margin:0 auto 20px}
+#auth-view .auth-ready-icon[hidden]{display:none!important}
+#auth-view .auth-ready-icon svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#auth-view .auth-ready-mail{background:#f0ebff;color:#7549eb}
+#auth-view .auth-card h1{font-weight:850;letter-spacing:-.045em;line-height:1.13}
+#auth-view #auth-subtitle{font-size:15px;color:#7a718a;line-height:1.6;margin:0 auto 28px;max-width:355px}
+#auth-view #auth-subtitle b{color:#3f315e;font-weight:750}
+#auth-view .oauth-btn{min-height:53px}
+#auth-view .oauth-btn svg{width:20px;height:20px}
+#auth-view .auth-or{margin:21px 0 19px!important;color:#8f879f}
+#auth-view .auth-card form label,#auth-view .auth-verify label{font-size:13px;margin:0 0 9px}
+#auth-view .auth-card .field{font-size:15px;min-height:52px}
+#auth-view .auth-card .btn{position:relative;min-height:51px;justify-content:center;gap:14px;margin-top:13px;font-size:14px}
+#auth-view .auth-card .btn .auth-arrow{position:absolute;right:20px;font-size:19px;font-weight:500;line-height:1}
+#auth-view .auth-reassure{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin:20px 0 0;color:#6d667d;font-size:12px;line-height:1.45}
+#auth-view .auth-reassure[hidden]{display:none}
+#auth-view .auth-reassure>span{display:inline-flex;align-items:center;gap:6px}
+#auth-view .auth-reassure svg{width:14px;height:14px;stroke:#20935c;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#auth-view .auth-terms{margin:21px auto 0;font-size:11.5px;color:#938ba1;line-height:1.6;max-width:390px}
+#auth-view .auth-code-address{display:block;margin:7px 0 0;font-size:14px;overflow-wrap:anywhere}
+#auth-view .auth-change-address,#auth-view .auth-legacy-password{border:0;background:none;color:#6d3ddc;font:inherit;font-size:13px;font-weight:750;cursor:pointer;padding:0}
+#auth-view .auth-change-address{display:block;margin:9px auto 0}
+#auth-view .auth-legacy-password{margin:19px auto 0}
+#auth-view .auth-legacy-password[hidden]{display:none}
+#auth-view .auth-code-slots{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;isolation:isolate}
+#auth-view .auth-code-slots .code-input{position:absolute;inset:0;z-index:2;width:100%;height:100%;min-height:0;opacity:0;cursor:text;caret-color:transparent;padding:0}
+#auth-view .auth-code-digit{min-width:0;aspect-ratio:1/1.08;max-height:61px;display:grid;place-items:center;border:1px solid #e2dce9;border-radius:11px;background:#fff;color:#c7c0d3;font-weight:450;font-size:21px}
+#auth-view .auth-code-digit.is-filled{border-color:#bca5f6;background:#fbf9ff;color:#3f315e;font-size:27px;font-weight:820}
+#auth-view .auth-code-slots:focus-within .auth-code-digit.is-current{border-color:#7549eb;box-shadow:0 0 0 3px #e9e0ff}
+#auth-view .auth-verify .btn{margin-top:20px}
+#auth-view .auth-verify-links{margin:18px 0 0;text-align:center;color:#8a819b;font-size:13px;gap:5px}
+#auth-view .auth-verify-help{font-size:12px;color:#938ba1;margin:17px 0 0;text-align:center;line-height:1.55}
+@media(max-width:850px){
+  #auth-view .auth-container{padding:114px 26px 74px}
+  #auth-view .auth-card h1{font-size:31px}
+  #auth-view #auth-subtitle{font-size:14px;margin-bottom:26px}
+  #auth-view .auth-ready-icon{width:54px;height:54px;margin-bottom:19px}
+  #auth-view .auth-card .field{font-size:16px}
+}
+@media(max-width:420px){
+  #auth-view .auth-container{padding:112px 24px 70px}
+  #auth-view .auth-card h1{font-size:29px}
+  #auth-view .auth-code-slots{gap:7px}
+  #auth-view .auth-code-digit{max-height:55px;border-radius:9px}
+  #auth-view .auth-code-digit.is-filled{font-size:23px}
+  #auth-view .auth-reassure{gap:12px}
+  #auth-view .auth-terms{font-size:11px}
+}
+@media(max-height:650px){#auth-view .auth-container{padding-top:100px;padding-bottom:61px}}

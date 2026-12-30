@@ -41,6 +41,7 @@
     send('view',entered?null:{entry:1});entered=true;
     if(/^\/(en\/)?(tarifs|upgrade|pricing)/.test(lastPath))send('pricing');
     if(/^\/inscription/.test(lastPath))send('signup_open');
+    if(/^\/(inscription|connexion)(?:\/|$)/.test(lastPath))send('auth_open');
   }
   ['pushState','replaceState'].forEach(function(name){
     var original=history[name];

@@ -219,9 +219,11 @@ def watchdog():
     import sys
 
     sys.path.insert(0, CODE)
-    from engine_cloud import queue_has_job, site_call
+    from engine_cloud import site_call, watchdog_queue_has_job
 
-    waiting = queue_has_job(site_call(os.environ["SITE_URL"], os.environ["TRACK_WORKER_TOKEN"]))
+    # Bound each attempt so three peeks and the backoff fit the 60 s watchdog budget.
+    waiting = watchdog_queue_has_job(site_call(os.environ["SITE_URL"], os.environ["TRACK_WORKER_TOKEN"],
+                                               timeout=(3, 10)))
     print(f"watchdog: demande en attente = {waiting}", flush=True)
     if waiting:
         # dispatch() itself refuses to start a call while another waits for a GPU or runs.

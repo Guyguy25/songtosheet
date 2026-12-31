@@ -16,13 +16,13 @@ def wake_allowed(authorization, secret):
     return hmac.compare_digest(authorization[len("Bearer "):].encode(), secret.encode())
 
 
-def site_call(url, token):
+def site_call(url, token, *, timeout=30):
     """Minimal client for the site's worker API: call(action, **fields) -> dict."""
     import requests
 
     def call(action, **fields):
         response = requests.post(url.rstrip("/") + "/api/track", json={"action": action, **fields},
-                                 headers={"Authorization": f"Bearer {token}"}, timeout=30, allow_redirects=False)
+                                 headers={"Authorization": f"Bearer {token}"}, timeout=timeout, allow_redirects=False)
         response.raise_for_status()
         return response.json()
     return call
@@ -30,6 +30,37 @@ def site_call(url, token):
 
 def queue_has_job(call):
     return bool(call("peek").get("queued"))
+
+
+def watchdog_queue_has_job(call, *, sleep=None):
+    """Retry only the read-only queue peek; never repeat a mutating worker action."""
+    import time
+    import requests
+
+    sleep = sleep or time.sleep
+    delays = (2, 5)
+    for attempt in range(1, len(delays) + 2):
+        try:
+            result = queue_has_job(call)
+        except (requests.exceptions.HTTPError, requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout) as error:
+            response = getattr(error, "response", None)
+            status = response.status_code if response is not None else None
+            transient = (isinstance(error, (requests.exceptions.ConnectionError,
+                                           requests.exceptions.Timeout)) or
+                         status in (408, 429, 500, 502, 503, 504))
+            retry = transient and attempt <= len(delays)
+            # Do not log request headers, response bodies, or credentials.
+            print(f"watchdog_peek status={status} error={type(error).__name__} "
+                  f"attempt={attempt} retry={retry}", flush=True)
+            if not retry:
+                # Preserve Modal's native alert on a persistent or non-transient failure.
+                raise
+            sleep(delays[attempt - 1])
+        else:
+            if attempt > 1:
+                print(f"watchdog_peek recovered attempt={attempt}", flush=True)
+            return result
 
 
 _pot_server = None

@@ -620,7 +620,17 @@ module.exports=async(req,res)=>{
     const body=req.body||{};
     if(req.method==='POST'&&WORKER_ACTIONS.has(body.action)){
       if(!workerAuthorized(req))return json(res,403,{detail:'Accès refusé.'});
-      return await worker(await database(),res,body);
+      try{
+        return await worker(await database(),res,body);
+      }catch(error){
+        // Keep the response generic, but expose safe diagnostic metadata in Vercel logs.
+        // Never log headers, bodies, connection strings or the driver error message.
+        const safe=value=>typeof value==='number'?value:typeof value==='string'&&/^[a-zA-Z0-9_.-]{1,80}$/.test(value)?value:null;
+        console.error('track worker failed',{action:body.action,name:safe(error?.name),code:safe(error?.code),
+          codeName:safe(error?.codeName),causeName:safe(error?.cause?.name),causeCode:safe(error?.cause?.code),
+          mongoConfigured:Boolean(process.env.MONGODB_URI)});
+        throw error;
+      }
     }
     if(req.method==='POST'&&body.action==='warm'){
       if(body.stage!=='excerpt-confirmed')return json(res,200,{warm:false});

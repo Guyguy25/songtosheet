@@ -106,7 +106,7 @@ for(const instrument of ['piano','guitare'])for(const mobile of [false,true])for
     assert.equal(players[1].position(),13);assert.ok(players[1].playing());
   }
   bar.querySelector('.tb-rewind').click();assert.equal(players[1].position(),8);
-  root.querySelector('.tb-focus').click();assert.ok(root.classList.contains('tb-reading'));
+  assert.equal(root.querySelector('.tb-focus'),null);assert.ok(!root.classList.contains('is-picking'));
   if(mobile){picker.open=true;compare.click();assert.equal(picker.open,false)}
   else root.querySelector('.cmp-change').click();
   assert.ok(root.classList.contains('is-picking'));assert.ok(!root.classList.contains('tb-reading'));

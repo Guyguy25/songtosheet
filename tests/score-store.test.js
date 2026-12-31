@@ -60,7 +60,7 @@ test('unverified R2 writes keep compressed Mongo files readable',async()=>{
 });
 test('a corrupt hit queues normal processing without granting access',async()=>{
   const {db,io}=fixture();
-  await archive(db,ready,io);
+  await archive(db,{...ready,exports:{...exportsA,mid:base.youtube_id}},io);
   const j={...base,status:'queued',active:true};
   assert.equal(await lookup(db,j,async()=>Buffer.from('corrupt')),false);
   assert.ok(j.active&&!j.score_ref);
@@ -83,4 +83,14 @@ test('signed requests target only the private bucket and preserve bytes',async t
   await io('b'.repeat(64),Buffer.from('abc'));
   assert.equal(String(await io('b'.repeat(64))),'abc');
   await assert.rejects(io('../test'));
+});
+test('concurrent playback fetches one bundle and retries failed reads',async()=>{
+  const {db,io}=fixture(),rec=await archive(db,ready,io);
+  const load=require('../lib/score-store').sharedReads();
+  await assert.rejects(load(rec,async()=>Buffer.from('bad')));
+  let calls=0;
+  const fetchObject=k=>{calls++;return io(k)};
+  const results=await Promise.all(Array.from({length:6},()=>load(rec,fetchObject)));
+  assert.equal(calls,1);
+  for(const result of results)assert.deepEqual(result,exportsA);
 });

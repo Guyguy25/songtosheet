@@ -16,7 +16,7 @@ async function run(){
  console.log('Score check R2 PUT GET OK ms',Date.now()-t);
  const db=await database(),jobs=db.collection('track_jobs');
  const docs=await jobs.find({youtube_id:{$exists:true},status:'completed',exports:{$exists:true},cached_from:{$exists:false}},
- {projection:{exports:0,user_id:0,lease:0,audio_url:0}}).sort({created_at:-1}).limit(3000).toArray();
+ {projection:{exports:0,user_id:0,lease:0,audio_url:0}}).limit(3000).toArray(); docs.sort((a,b)=>b.created_at-a.created_at);
  const ids=[...new Set(docs.filter(identity).map(j=>j.youtube_id))],titles=new Map();
  for(let i=0;i<ids.length;i+=50){
   const res=await fetch('https://www.googleapis.com/youtube/v3/videos?part=status,snippet&fields=items(id,status(privacyStatus),snippet(title))&id='+ids.slice(i,i+50).join(',')+'&key='+encodeURIComponent(key),{signal:AbortSignal.timeout(6000)});
@@ -56,4 +56,4 @@ async function run(){
   console.log('Score check',group,JSON.stringify({count:list.length,bytes:avg('size'),raw:avg('raw'),samples:list.filter(x=>x.hit!=null).length,hit_ms:avg('hit'),with_export_ms:avg('total')}));
  }
 }
-run().then(()=>process.exit(0)).catch(e=>{console.error('Score check failed',e.name,/^(R2 |YouTube HTTP |missing configuration|lookup failed|export mismatch)/.test(e.message)?e.message:'');process.exit(1)});
+run().then(()=>process.exit(0)).catch(e=>{console.error('Score check failed',e.name,e.code,e.codeName,/^(R2 |YouTube HTTP |missing configuration|lookup failed|export mismatch)/.test(e.message)?e.message:'');process.exit(1)});

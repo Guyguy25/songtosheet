@@ -737,7 +737,7 @@
           // Speculative only. The actual submit always wakes the worker independently.
           if(link?.youtubeId && !draft.tooLong){
             fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},
-              body:JSON.stringify({action:'warm',stage:'excerpt-confirmed'})}).catch(()=>{});
+              body:JSON.stringify({action:'warm',stage:'excerpt-confirmed',video:link.youtubeId})}).catch(()=>{});
           }
           if(onExcerpt)onExcerpt(draft.excerpt,{audioUrl:link.url.href,versionLabel:link.versionLabel,
             alternatives:link.alternatives||[]});

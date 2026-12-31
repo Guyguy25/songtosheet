@@ -31,6 +31,15 @@
     throw new Error(`Les liens ${platform} seront disponibles à partir du 10 janvier.`);
   }
 
+  // Deezer et Spotify passent par une version YouTube : on compte seulement qui essaie, sans rien bloquer.
+  // Le même lien relu par l'étape suivante du parcours ne compte pas deux fois.
+  let lastStreamingLink='';
+  function countStreamingImport(source){
+    if(!needsVersion(source)||source.url.href===lastStreamingLink)return;
+    lastStreamingLink=source.url.href;
+    try{window.tbTrack?.('streaming_import',{platform:source.provider});}catch{}
+  }
+
   function parseForImport(value){
     const source=parse(value);
     const host=source?.url.hostname.replace(/\.$/,'');
@@ -38,6 +47,7 @@
       blockedImport('TikTok');
     if(/(^|\.)(instagram\.com|instagr\.am)$/.test(host))
       blockedImport('Instagram');
+    countStreamingImport(source);
     return source;
   }
 
